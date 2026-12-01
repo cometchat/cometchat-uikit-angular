@@ -380,11 +380,13 @@ export class CometChatActionBubbleComponent {
     iconErrorColor: boolean;
     get iconStyles(): Record<string, string>;
     iconUrl: string;
+    protected readonly isMirroredIcon: typeof isMirroredIcon;
+    protected get labelDir(): CometChatTextDirection;
     messageText: string;
     get shouldRender(): boolean;
     get showIcon(): boolean;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatActionBubbleComponent, "cometchat-action-bubble", never, { "messageText": { "alias": "messageText"; "required": false; }; "iconUrl": { "alias": "iconUrl"; "required": false; }; "iconErrorColor": { "alias": "iconErrorColor"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatActionBubbleComponent, "cometchat-action-bubble", never, { "messageText": { "alias": "messageText"; "required": false; }; "iconUrl": { "alias": "iconUrl"; "required": false; }; "iconErrorColor": { "alias": "iconErrorColor"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatActionBubbleComponent, never>;
 }
@@ -404,10 +406,11 @@ export class CometChatActions {
 // @public
 export class CometChatActionSheetComponent implements AfterViewInit {
     constructor(elementRef: ElementRef);
-    actionItemClick: EventEmitter<CometChatActionsView | CometChatMessageComposerAction>;
+    actionItemClick: EventEmitter<CometChatMessageComposerAction | CometChatActionsView>;
     actionItems: QueryList<ElementRef<HTMLDivElement>>;
     actions: (CometChatMessageComposerAction | CometChatActionsView)[];
     closeSheet: EventEmitter<void>;
+    protected readonly isMirroredIcon: typeof isMirroredIcon;
     // (undocumented)
     ngAfterViewInit(): void;
     onActionClick(action: CometChatMessageComposerAction | CometChatActionsView): void;
@@ -415,7 +418,7 @@ export class CometChatActionSheetComponent implements AfterViewInit {
     onKeyDown(event: KeyboardEvent): void;
     trackByAction(index: number, action: CometChatMessageComposerAction | CometChatActionsView): string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatActionSheetComponent, "cometchat-action-sheet", never, { "actions": { "alias": "actions"; "required": false; }; }, { "actionItemClick": "actionItemClick"; "closeSheet": "closeSheet"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatActionSheetComponent, "cometchat-action-sheet", never, { "actions": { "alias": "actions"; "required": false; }; }, { "actionItemClick": "actionItemClick"; "closeSheet": "closeSheet"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatActionSheetComponent, never>;
 }
@@ -526,7 +529,7 @@ export class CometChatAIAssistantChat implements OnInit, AfterViewInit, OnDestro
     // (undocumented)
     readonly user: _angular_core.InputSignal<_cometchat_chat_sdk_javascript.User>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAIAssistantChat, "cometchat-ai-assistant-chat", never, { "user": { "alias": "user"; "required": true; "isSignal": true; }; "streamingSpeed": { "alias": "streamingSpeed"; "required": false; "isSignal": true; }; "aiAssistantTools": { "alias": "aiAssistantTools"; "required": false; "isSignal": true; }; "loadLastAgentConversation": { "alias": "loadLastAgentConversation"; "required": false; "isSignal": true; }; "showSuggestedMessages": { "alias": "showSuggestedMessages"; "required": false; "isSignal": true; }; "suggestedMessages": { "alias": "suggestedMessages"; "required": false; "isSignal": true; }; "showBackButton": { "alias": "showBackButton"; "required": false; "isSignal": true; }; "greetingTemplate": { "alias": "greetingTemplate"; "required": false; "isSignal": true; }; }, { "backClick": "backClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAIAssistantChat, "cometchat-ai-assistant-chat", never, { "user": { "alias": "user"; "required": true; "isSignal": true; }; "streamingSpeed": { "alias": "streamingSpeed"; "required": false; "isSignal": true; }; "aiAssistantTools": { "alias": "aiAssistantTools"; "required": false; "isSignal": true; }; "loadLastAgentConversation": { "alias": "loadLastAgentConversation"; "required": false; "isSignal": true; }; "showSuggestedMessages": { "alias": "showSuggestedMessages"; "required": false; "isSignal": true; }; "suggestedMessages": { "alias": "suggestedMessages"; "required": false; "isSignal": true; }; "showBackButton": { "alias": "showBackButton"; "required": false; "isSignal": true; }; "greetingTemplate": { "alias": "greetingTemplate"; "required": false; "isSignal": true; }; }, { "backClick": "backClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatAIAssistantChat, never>;
 }
@@ -584,7 +587,7 @@ export class CometChatAIAssistantChatHistory implements OnInit {
     // (undocumented)
     readonly user: _angular_core.InputSignal<_cometchat_chat_sdk_javascript.User | undefined>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAIAssistantChatHistory, "cometchat-ai-assistant-chat-history", never, { "user": { "alias": "user"; "required": false; "isSignal": true; }; "group": { "alias": "group"; "required": false; "isSignal": true; }; "loadLastAgentConversation": { "alias": "loadLastAgentConversation"; "required": false; "isSignal": true; }; "showNewChat": { "alias": "showNewChat"; "required": false; "isSignal": true; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; "isSignal": true; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; "isSignal": true; }; }, { "messageClick": "messageClick"; "newChatClick": "newChatClick"; "closeClick": "closeClick"; "empty": "empty"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAIAssistantChatHistory, "cometchat-ai-assistant-chat-history", never, { "user": { "alias": "user"; "required": false; "isSignal": true; }; "group": { "alias": "group"; "required": false; "isSignal": true; }; "loadLastAgentConversation": { "alias": "loadLastAgentConversation"; "required": false; "isSignal": true; }; "showNewChat": { "alias": "showNewChat"; "required": false; "isSignal": true; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; "isSignal": true; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; "isSignal": true; }; }, { "messageClick": "messageClick"; "newChatClick": "newChatClick"; "closeClick": "closeClick"; "empty": "empty"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatAIAssistantChatHistory, never>;
 }
@@ -601,7 +604,7 @@ export class CometChatAIAssistantMessageBubble {
     onCardAction(event: CometChatCardActionEvent): void;
     onImageClick(url: string): void;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAIAssistantMessageBubble, "cometchat-ai-assistant-message-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAIAssistantMessageBubble, "cometchat-ai-assistant-message-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatAIAssistantMessageBubble, never>;
 }
@@ -660,6 +663,7 @@ export class CometChatAudioBubbleComponent implements OnInit, OnChanges, OnDestr
     expandChange: EventEmitter<boolean>;
     // (undocumented)
     expandIndicator?: ElementRef<HTMLButtonElement>;
+    protected readonly formatCount: typeof formatCount;
     // (undocumented)
     protected formatTime(timeInSeconds: number): string;
     // (undocumented)
@@ -724,7 +728,7 @@ export class CometChatAudioBubbleComponent implements OnInit, OnChanges, OnDestr
     // (undocumented)
     waveformContainers: QueryList<ElementRef<HTMLDivElement>>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAudioBubbleComponent, "cometchat-audio-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, { "playStateChange": "playStateChange"; "downloadStart": "downloadStart"; "downloadComplete": "downloadComplete"; "downloadError": "downloadError"; "expandChange": "expandChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAudioBubbleComponent, "cometchat-audio-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, { "playStateChange": "playStateChange"; "downloadStart": "downloadStart"; "downloadComplete": "downloadComplete"; "downloadError": "downloadError"; "expandChange": "expandChange"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatAudioBubbleComponent, never>;
 }
@@ -791,7 +795,7 @@ export class CometChatAudiosBubbleComponent implements OnInit, OnChanges, OnDest
     readonly unsupportedIconUrl = "assets/unsupported.svg";
     protected get visibleAttachments(): AudioAttachment[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAudiosBubbleComponent, "cometchat-audios-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAudiosBubbleComponent, "cometchat-audios-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatAudiosBubbleComponent, never>;
 }
@@ -809,9 +813,22 @@ export class CometChatAvatarComponent implements OnChanges {
     resetImageError(): void;
     get showImage(): boolean;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAvatarComponent, "cometchat-avatar", never, { "image": { "alias": "image"; "required": false; }; "name": { "alias": "name"; "required": false; }; "loading": { "alias": "loading"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatAvatarComponent, "cometchat-avatar", never, { "image": { "alias": "image"; "required": false; }; "name": { "alias": "name"; "required": false; }; "loading": { "alias": "loading"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatAvatarComponent, never>;
+}
+
+// @internal
+export class CometChatBaseLayoutDirectionDirective implements OnInit, DoCheck {
+    readonly dir: Signal<string | undefined>;
+    // (undocumented)
+    ngDoCheck(): void;
+    // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<CometChatBaseLayoutDirectionDirective, "[cometchatBaseLayoutDirection]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatBaseLayoutDirectionDirective, never>;
 }
 
 // @public
@@ -824,6 +841,7 @@ export class CometChatButtonComponent implements OnChanges {
     iconOnly: boolean;
     iconURL?: string;
     get isDisabled(): boolean;
+    get isIconMirrored(): boolean;
     isLoading: boolean;
     readonly loadingIconURL = "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 22C10.6333 22 9.34167 21.7375 8.125 21.2125C6.90833 20.6875 5.84583 19.9708 4.9375 19.0625C4.02917 18.1542 3.3125 17.0917 2.7875 15.875C2.2625 14.6583 2 13.3667 2 12C2 10.6167 2.2625 9.32083 2.7875 8.1125C3.3125 6.90417 4.02917 5.84583 4.9375 4.9375C5.84583 4.02917 6.90833 3.3125 8.125 2.7875C9.34167 2.2625 10.6333 2 12 2C12.2833 2 12.5208 2.09583 12.7125 2.2875C12.9042 2.47917 13 2.71667 13 3C13 3.28333 12.9042 3.52083 12.7125 3.7125C12.5208 3.90417 12.2833 4 12 4C9.78333 4 7.89583 4.77917 6.3375 6.3375C4.77917 7.89583 4 9.78333 4 12C4 14.2167 4.77917 16.1042 6.3375 17.6625C7.89583 19.2208 9.78333 20 12 20C14.2167 20 16.1042 19.2208 17.6625 17.6625C19.2208 16.1042 20 14.2167 20 12C20 11.7167 20.0958 11.4792 20.2875 11.2875C20.4792 11.0958 20.7167 11 21 11C21.2833 11 21.5208 11.0958 21.7125 11.2875C21.9042 11.4792 22 11.7167 22 12C22 13.3667 21.7375 14.6583 21.2125 15.875C20.6875 17.0917 19.9708 18.1542 19.0625 19.0625C18.1542 19.9708 17.0958 20.6875 15.8875 21.2125C14.6792 21.7375 13.3833 22 12 22Z' fill='%23FFFFFF'/%3E%3C/svg%3E";
     ngOnChanges(changes: SimpleChanges): void;
@@ -832,7 +850,7 @@ export class CometChatButtonComponent implements OnChanges {
     onMouseEvent(event: MouseEvent): void;
     text?: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatButtonComponent, "cometchat-button", never, { "text": { "alias": "text"; "required": false; }; "hoverText": { "alias": "hoverText"; "required": false; }; "iconURL": { "alias": "iconURL"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "isLoading": { "alias": "isLoading"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "iconOnly": { "alias": "iconOnly"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatButtonComponent, "cometchat-button", never, { "text": { "alias": "text"; "required": false; }; "hoverText": { "alias": "hoverText"; "required": false; }; "iconURL": { "alias": "iconURL"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "isLoading": { "alias": "isLoading"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "iconOnly": { "alias": "iconOnly"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatButtonComponent, never>;
 }
@@ -850,6 +868,7 @@ export class CometChatCallBubbleComponent implements OnInit, OnChanges {
     disableInteraction: boolean;
     getAriaLabel(): string;
     iconUrl?: string;
+    protected readonly isMirroredIcon: typeof isMirroredIcon;
     protected isOutgoing: boolean;
     message: CometChat.Call;
     // (undocumented)
@@ -862,7 +881,7 @@ export class CometChatCallBubbleComponent implements OnInit, OnChanges {
     subtitle?: string;
     title?: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCallBubbleComponent, "cometchat-call-bubble", never, { "message": { "alias": "message"; "required": false; }; "alignment": { "alias": "alignment"; "required": false; }; "iconUrl": { "alias": "iconUrl"; "required": false; }; "title": { "alias": "title"; "required": false; }; "subtitle": { "alias": "subtitle"; "required": false; }; "buttonText": { "alias": "buttonText"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCallBubbleComponent, "cometchat-call-bubble", never, { "message": { "alias": "message"; "required": false; }; "alignment": { "alias": "alignment"; "required": false; }; "iconUrl": { "alias": "iconUrl"; "required": false; }; "title": { "alias": "title"; "required": false; }; "subtitle": { "alias": "subtitle"; "required": false; }; "buttonText": { "alias": "buttonText"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCallBubbleComponent, never>;
 }
@@ -946,7 +965,7 @@ export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestr
     // (undocumented)
     readonly voiceCallIconUrl = "assets/call.svg";
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCallButtonsComponent, "cometchat-call-buttons", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "hideVoiceCallButton": { "alias": "hideVoiceCallButton"; "required": false; }; "hideVideoCallButton": { "alias": "hideVideoCallButton"; "required": false; }; "onVoiceCallClick": { "alias": "onVoiceCallClick"; "required": false; }; "onVideoCallClick": { "alias": "onVideoCallClick"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "outgoingCallDisableSoundForCalls": { "alias": "outgoingCallDisableSoundForCalls"; "required": false; }; "outgoingCallCustomSoundForCalls": { "alias": "outgoingCallCustomSoundForCalls"; "required": false; }; "voiceCallButtonView": { "alias": "voiceCallButtonView"; "required": false; }; "videoCallButtonView": { "alias": "videoCallButtonView"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "hideOverlays": { "alias": "hideOverlays"; "required": false; }; }, { "error": "error"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCallButtonsComponent, "cometchat-call-buttons", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "hideVoiceCallButton": { "alias": "hideVoiceCallButton"; "required": false; }; "hideVideoCallButton": { "alias": "hideVideoCallButton"; "required": false; }; "onVoiceCallClick": { "alias": "onVoiceCallClick"; "required": false; }; "onVideoCallClick": { "alias": "onVideoCallClick"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "outgoingCallDisableSoundForCalls": { "alias": "outgoingCallDisableSoundForCalls"; "required": false; }; "outgoingCallCustomSoundForCalls": { "alias": "outgoingCallCustomSoundForCalls"; "required": false; }; "voiceCallButtonView": { "alias": "voiceCallButtonView"; "required": false; }; "videoCallButtonView": { "alias": "videoCallButtonView"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "hideOverlays": { "alias": "hideOverlays"; "required": false; }; }, { "error": "error"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCallButtonsComponent, never>;
 }
@@ -1111,7 +1130,7 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
     // (undocumented)
     trailingView: TemplateRef<any> | null;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCallLogsComponent, "cometchat-call-logs", never, { "activeCall": { "alias": "activeCall"; "required": false; }; "callLogRequestBuilder": { "alias": "callLogRequestBuilder"; "required": false; }; "callInitiatedDateTimeFormat": { "alias": "callInitiatedDateTimeFormat"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; }, { "itemClick": "itemClick"; "callButtonClicked": "callButtonClicked"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCallLogsComponent, "cometchat-call-logs", never, { "activeCall": { "alias": "activeCall"; "required": false; }; "callLogRequestBuilder": { "alias": "callLogRequestBuilder"; "required": false; }; "callInitiatedDateTimeFormat": { "alias": "callInitiatedDateTimeFormat"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; }, { "itemClick": "itemClick"; "callButtonClicked": "callButtonClicked"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCallLogsComponent, never>;
 }
@@ -1127,7 +1146,7 @@ export class CometChatCardBubbleComponent {
     themeMode: CometChatCardThemeMode;
     themeOverride?: CometChatCardThemeOverride;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCardBubbleComponent, "cometchat-card-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; "themeMode": { "alias": "themeMode"; "required": false; }; "themeOverride": { "alias": "themeOverride"; "required": false; }; }, { "onCardAction": "onCardAction"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCardBubbleComponent, "cometchat-card-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; "themeMode": { "alias": "themeMode"; "required": false; }; "themeOverride": { "alias": "themeOverride"; "required": false; }; }, { "onCardAction": "onCardAction"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCardBubbleComponent, never>;
 }
@@ -1164,7 +1183,7 @@ export class CometChatChangeScopeComponent implements OnInit, AfterViewInit, OnD
     setSuccess(): void;
     title: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatChangeScopeComponent, "cometchat-change-scope", never, { "title": { "alias": "title"; "required": false; }; "buttonText": { "alias": "buttonText"; "required": false; }; "options": { "alias": "options"; "required": false; }; "defaultSelection": { "alias": "defaultSelection"; "required": false; }; }, { "scopeChanged": "scopeChanged"; "closeClick": "closeClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatChangeScopeComponent, "cometchat-change-scope", never, { "title": { "alias": "title"; "required": false; }; "buttonText": { "alias": "buttonText"; "required": false; }; "options": { "alias": "options"; "required": false; }; "defaultSelection": { "alias": "defaultSelection"; "required": false; }; }, { "scopeChanged": "scopeChanged"; "closeClick": "closeClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatChangeScopeComponent, never>;
 }
@@ -1201,7 +1220,7 @@ export class CometChatCheckboxComponent implements ControlValueAccessor, OnInit,
     // (undocumented)
     writeValue(value: boolean): void;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCheckboxComponent, "cometchat-checkbox", never, { "checked": { "alias": "checked"; "required": false; }; "labelText": { "alias": "labelText"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "indeterminate": { "alias": "indeterminate"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "checkboxChanged": "checkboxChanged"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCheckboxComponent, "cometchat-checkbox", never, { "checked": { "alias": "checked"; "required": false; }; "labelText": { "alias": "labelText"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "indeterminate": { "alias": "indeterminate"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "checkboxChanged": "checkboxChanged"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCheckboxComponent, never>;
 }
@@ -1229,7 +1248,7 @@ export class CometChatCollaborativeDocumentBubbleComponent implements OnInit, On
     protected subtitle: string;
     protected title: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCollaborativeDocumentBubbleComponent, "cometchat-collaborative-document-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCollaborativeDocumentBubbleComponent, "cometchat-collaborative-document-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCollaborativeDocumentBubbleComponent, never>;
 }
@@ -1257,7 +1276,7 @@ export class CometChatCollaborativeWhiteboardBubbleComponent implements OnInit, 
     protected title: string;
     protected whiteboardUrl: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCollaborativeWhiteboardBubbleComponent, "cometchat-collaborative-whiteboard-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCollaborativeWhiteboardBubbleComponent, "cometchat-collaborative-whiteboard-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "buttonClick": "buttonClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCollaborativeWhiteboardBubbleComponent, never>;
 }
@@ -1287,7 +1306,7 @@ export class CometChatConfirmDialogComponent implements OnInit, AfterViewInit, O
     title: string;
     titleId: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConfirmDialogComponent, "cometchat-confirm-dialog", never, { "title": { "alias": "title"; "required": false; }; "messageText": { "alias": "messageText"; "required": false; }; "cancelButtonText": { "alias": "cancelButtonText"; "required": false; }; "confirmButtonText": { "alias": "confirmButtonText"; "required": false; }; "iconURL": { "alias": "iconURL"; "required": false; }; }, { "confirmClick": "confirmClick"; "cancelClick": "cancelClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConfirmDialogComponent, "cometchat-confirm-dialog", never, { "title": { "alias": "title"; "required": false; }; "messageText": { "alias": "messageText"; "required": false; }; "cancelButtonText": { "alias": "cancelButtonText"; "required": false; }; "confirmButtonText": { "alias": "confirmButtonText"; "required": false; }; "iconURL": { "alias": "iconURL"; "required": false; }; }, { "confirmClick": "confirmClick"; "cancelClick": "cancelClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatConfirmDialogComponent, never>;
 }
@@ -1332,6 +1351,7 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     hasChildren(item: ContextMenuItem): boolean;
     // (undocumented)
     isActionsView(item: ContextMenuItem): item is CometChatActionsView;
+    isIconMirrored(item: ContextMenuItem): boolean;
     // (undocumented)
     menuItemRefs: QueryList<ElementRef<HTMLDivElement>>;
     // (undocumented)
@@ -1359,7 +1379,6 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     openGroupId: string | null;
     // (undocumented)
     optionClick: EventEmitter<ContextMenuItem>;
-    // (undocumented)
     placement: Placement;
     // (undocumented)
     positionStyle: Record<string, string>;
@@ -1384,7 +1403,7 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     // (undocumented)
     useParentHeight: boolean;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatContextMenuComponent, "cometchat-context-menu", never, { "data": { "alias": "data"; "required": false; }; "topMenuSize": { "alias": "topMenuSize"; "required": false; }; "moreIconHoverText": { "alias": "moreIconHoverText"; "required": false; }; "placement": { "alias": "placement"; "required": false; }; "closeOnOutsideClick": { "alias": "closeOnOutsideClick"; "required": false; }; "disableBackgroundInteraction": { "alias": "disableBackgroundInteraction"; "required": false; }; "useParentContainer": { "alias": "useParentContainer"; "required": false; }; "useParentHeight": { "alias": "useParentHeight"; "required": false; }; "forceStaticPlacement": { "alias": "forceStaticPlacement"; "required": false; }; "anchorToHost": { "alias": "anchorToHost"; "required": false; }; }, { "optionClick": "optionClick"; "openChange": "openChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatContextMenuComponent, "cometchat-context-menu", never, { "data": { "alias": "data"; "required": false; }; "topMenuSize": { "alias": "topMenuSize"; "required": false; }; "moreIconHoverText": { "alias": "moreIconHoverText"; "required": false; }; "placement": { "alias": "placement"; "required": false; }; "closeOnOutsideClick": { "alias": "closeOnOutsideClick"; "required": false; }; "disableBackgroundInteraction": { "alias": "disableBackgroundInteraction"; "required": false; }; "useParentContainer": { "alias": "useParentContainer"; "required": false; }; "useParentHeight": { "alias": "useParentHeight"; "required": false; }; "forceStaticPlacement": { "alias": "forceStaticPlacement"; "required": false; }; "anchorToHost": { "alias": "anchorToHost"; "required": false; }; }, { "optionClick": "optionClick"; "openChange": "openChange"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatContextMenuComponent, never>;
 }
@@ -1415,6 +1434,7 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
     get avatarName(): string;
     // (undocumented)
     badgeClick: EventEmitter<_cometchat_chat_sdk_javascript.Conversation>;
+    protected get badgeCountText(): string;
     // (undocumented)
     contextMenuKeyboardOpen: EventEmitter<_cometchat_chat_sdk_javascript.Conversation>;
     // (undocumented)
@@ -1494,6 +1514,7 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
     get isPinned(): boolean;
     // (undocumented)
     isSelected: boolean;
+    get isSubtitleIconMirrored(): boolean;
     // (undocumented)
     get isTyping(): boolean;
     // (undocumented)
@@ -1505,6 +1526,7 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
         conversation: CometChat.Conversation;
         selected: boolean;
     }>;
+    get labelDir(): CometChatTextDirection;
     // (undocumented)
     get lastMessage(): CometChat.BaseMessage | undefined;
     // (undocumented)
@@ -1534,6 +1556,7 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
     get previewSendFailed(): boolean;
     // (undocumented)
     get receiptStatus(): 'wait' | 'sent' | 'delivered' | 'read' | null;
+    protected get senderName(): string;
     // (undocumented)
     get senderNamePrefix(): string;
     // (undocumented)
@@ -1542,6 +1565,8 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
     slots?: Partial<ConversationSlots>;
     // (undocumented)
     subtitleClick: EventEmitter<_cometchat_chat_sdk_javascript.Conversation>;
+    get subtitleDir(): CometChatTextDirection;
+    protected subtitleDirOf(text: string): CometChatTextDirection;
     // (undocumented)
     get subtitleHasHtml(): boolean;
     // (undocumented)
@@ -1576,7 +1601,7 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
     // (undocumented)
     get userStatus(): string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationItemComponent, "cometchat-conversation-item", never, { "conversation": { "alias": "conversation"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "typingIndicator": { "alias": "typingIndicator"; "required": false; }; "loggedInUser": { "alias": "loggedInUser"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "dateFormat": { "alias": "dateFormat"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "slots": { "alias": "slots"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemSelect": "itemSelect"; "avatarClick": "avatarClick"; "titleClick": "titleClick"; "subtitleClick": "subtitleClick"; "timestampClick": "timestampClick"; "badgeClick": "badgeClick"; "contextMenuOpen": "contextMenuOpen"; "contextMenuOptionClick": "contextMenuOptionClick"; "contextMenuKeyboardOpen": "contextMenuKeyboardOpen"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationItemComponent, "cometchat-conversation-item", never, { "conversation": { "alias": "conversation"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "typingIndicator": { "alias": "typingIndicator"; "required": false; }; "loggedInUser": { "alias": "loggedInUser"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "dateFormat": { "alias": "dateFormat"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "slots": { "alias": "slots"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemSelect": "itemSelect"; "avatarClick": "avatarClick"; "titleClick": "titleClick"; "subtitleClick": "subtitleClick"; "timestampClick": "timestampClick"; "badgeClick": "badgeClick"; "contextMenuOpen": "contextMenuOpen"; "contextMenuOptionClick": "contextMenuOptionClick"; "contextMenuKeyboardOpen": "contextMenuKeyboardOpen"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatConversationItemComponent, never>;
 }
@@ -1927,7 +1952,7 @@ export class CometChatConversationsComponent implements OnInit, OnDestroy {
     typingIndicators: Signal<Map<string, CometChat.TypingIndicator>>;
     get visibleOfflineNotices(): OfflineNotice[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationsComponent, "cometchat-conversations", never, { "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hidePinConversation": { "alias": "hidePinConversation"; "required": false; }; "hideDeleteConversation": { "alias": "hideDeleteConversation"; "required": false; }; "hideOfflineNotices": { "alias": "hideOfflineNotices"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "showSearchBar": { "alias": "showSearchBar"; "required": false; }; "conversationsRequestBuilder": { "alias": "conversationsRequestBuilder"; "required": false; }; "activeConversation": { "alias": "activeConversation"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "lastMessageDateTimeFormat": { "alias": "lastMessageDateTimeFormat"; "required": false; }; "options": { "alias": "options"; "required": false; }; "disableSoundForMessages": { "alias": "disableSoundForMessages"; "required": false; }; "customSoundForMessages": { "alias": "customSoundForMessages"; "required": false; }; "slots": { "alias": "slots"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "searchView": { "alias": "searchView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "itemClick": "itemClick"; "select": "select"; "error": "error"; "searchBarClick": "searchBarClick"; "contextMenuOpen": "contextMenuOpen"; "contextMenuClose": "contextMenuClose"; "scrollToTop": "scrollToTop"; "scrollToBottom": "scrollToBottom"; "selectionChange": "selectionChange"; }, ["headerViewContent", "menuViewContent", "loadingViewContent", "emptyViewContent", "errorViewContent", "searchViewContent", "itemViewContent", "leadingViewContent", "titleViewContent", "subtitleViewContent", "trailingViewContent"], never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationsComponent, "cometchat-conversations", never, { "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hidePinConversation": { "alias": "hidePinConversation"; "required": false; }; "hideDeleteConversation": { "alias": "hideDeleteConversation"; "required": false; }; "hideOfflineNotices": { "alias": "hideOfflineNotices"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "showSearchBar": { "alias": "showSearchBar"; "required": false; }; "conversationsRequestBuilder": { "alias": "conversationsRequestBuilder"; "required": false; }; "activeConversation": { "alias": "activeConversation"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "lastMessageDateTimeFormat": { "alias": "lastMessageDateTimeFormat"; "required": false; }; "options": { "alias": "options"; "required": false; }; "disableSoundForMessages": { "alias": "disableSoundForMessages"; "required": false; }; "customSoundForMessages": { "alias": "customSoundForMessages"; "required": false; }; "slots": { "alias": "slots"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "searchView": { "alias": "searchView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "itemClick": "itemClick"; "select": "select"; "error": "error"; "searchBarClick": "searchBarClick"; "contextMenuOpen": "contextMenuOpen"; "contextMenuClose": "contextMenuClose"; "scrollToTop": "scrollToTop"; "scrollToBottom": "scrollToBottom"; "selectionChange": "selectionChange"; }, ["headerViewContent", "menuViewContent", "loadingViewContent", "emptyViewContent", "errorViewContent", "searchViewContent", "itemViewContent", "leadingViewContent", "titleViewContent", "subtitleViewContent", "trailingViewContent"], never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatConversationsComponent, never>;
 }
@@ -1956,7 +1981,7 @@ export class CometChatConversationStarterComponent implements OnInit, OnDestroy,
     starters: _angular_core.WritableSignal<string[]>;
     user?: CometChat.User;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationStarterComponent, "cometchat-conversation-starter", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; }, { "starterClick": "starterClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationStarterComponent, "cometchat-conversation-starter", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; }, { "starterClick": "starterClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatConversationStarterComponent, never>;
 }
@@ -1972,7 +1997,7 @@ export class CometChatConversationSummaryComponent implements OnInit {
     readonly States: typeof States;
     summaryText: _angular_core.WritableSignal<string>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationSummaryComponent, "cometchat-conversation-summary", never, { "getConversationSummary": { "alias": "getConversationSummary"; "required": false; }; "closeCallback": { "alias": "closeCallback"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatConversationSummaryComponent, "cometchat-conversation-summary", never, { "getConversationSummary": { "alias": "getConversationSummary"; "required": false; }; "closeCallback": { "alias": "closeCallback"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatConversationSummaryComponent, never>;
 }
@@ -2046,7 +2071,7 @@ export class CometChatCreatePollComponent implements OnInit, OnDestroy, AfterVie
     // (undocumented)
     user?: CometChat.User;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCreatePollComponent, "cometchat-create-poll", never, { "title": { "alias": "title"; "required": false; }; "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "replyToMessage": { "alias": "replyToMessage"; "required": false; }; "defaultAnswers": { "alias": "defaultAnswers"; "required": false; }; "questionPlaceholderText": { "alias": "questionPlaceholderText"; "required": false; }; "answerPlaceholderText": { "alias": "answerPlaceholderText"; "required": false; }; "answerHelpText": { "alias": "answerHelpText"; "required": false; }; "addAnswerText": { "alias": "addAnswerText"; "required": false; }; "createPollButtonText": { "alias": "createPollButtonText"; "required": false; }; }, { "closeClick": "closeClick"; "pollCreated": "pollCreated"; "error": "error"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCreatePollComponent, "cometchat-create-poll", never, { "title": { "alias": "title"; "required": false; }; "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "replyToMessage": { "alias": "replyToMessage"; "required": false; }; "defaultAnswers": { "alias": "defaultAnswers"; "required": false; }; "questionPlaceholderText": { "alias": "questionPlaceholderText"; "required": false; }; "answerPlaceholderText": { "alias": "answerPlaceholderText"; "required": false; }; "answerHelpText": { "alias": "answerHelpText"; "required": false; }; "addAnswerText": { "alias": "addAnswerText"; "required": false; }; "createPollButtonText": { "alias": "createPollButtonText"; "required": false; }; }, { "closeClick": "closeClick"; "pollCreated": "pollCreated"; "error": "error"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCreatePollComponent, never>;
 }
@@ -2066,7 +2091,7 @@ export class CometChatDateComponent implements OnInit, OnDestroy, OnChanges {
     ngOnInit(): void;
     timestamp: number;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatDateComponent, "cometchat-date", never, { "timestamp": { "alias": "timestamp"; "required": false; }; "calendarObject": { "alias": "calendarObject"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatDateComponent, "cometchat-date", never, { "timestamp": { "alias": "timestamp"; "required": false; }; "calendarObject": { "alias": "calendarObject"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatDateComponent, never>;
 }
@@ -2078,7 +2103,7 @@ export class CometChatDeleteBubbleComponent {
     text?: string;
     get variantClass(): string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatDeleteBubbleComponent, "cometchat-delete-bubble", never, { "isSentByMe": { "alias": "isSentByMe"; "required": false; }; "text": { "alias": "text"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatDeleteBubbleComponent, "cometchat-delete-bubble", never, { "isSentByMe": { "alias": "isSentByMe"; "required": false; }; "text": { "alias": "text"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatDeleteBubbleComponent, never>;
 }
@@ -2128,7 +2153,7 @@ export class CometChatDropDownComponent implements OnInit, OnChanges, AfterViewI
     // (undocumented)
     typeAheadTimeout: ReturnType<typeof setTimeout> | null;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatDropDownComponent, "cometchat-dropdown", never, { "options": { "alias": "options"; "required": false; }; "selectedOption": { "alias": "selectedOption"; "required": false; }; "placeholder": { "alias": "placeholder"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "optionsChanged": "optionsChanged"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatDropDownComponent, "cometchat-dropdown", never, { "options": { "alias": "options"; "required": false; }; "selectedOption": { "alias": "selectedOption"; "required": false; }; "placeholder": { "alias": "placeholder"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "optionsChanged": "optionsChanged"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatDropDownComponent, never>;
 }
@@ -2249,7 +2274,7 @@ export class CometChatEmojiKeyboardComponent implements OnInit, AfterViewInit, O
     trackByEmojiName(_index: number, item: [string, CometChatEmoji]): string;
     trapFocus: boolean;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatEmojiKeyboardComponent, "cometchat-emoji-keyboard", never, { "emojiData": { "alias": "emojiData"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "autoFocus": { "alias": "autoFocus"; "required": false; }; "trapFocus": { "alias": "trapFocus"; "required": false; }; }, { "emojiClick": "emojiClick"; "closeKeyboard": "closeKeyboard"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatEmojiKeyboardComponent, "cometchat-emoji-keyboard", never, { "emojiData": { "alias": "emojiData"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "autoFocus": { "alias": "autoFocus"; "required": false; }; "trapFocus": { "alias": "trapFocus"; "required": false; }; }, { "emojiClick": "emojiClick"; "closeKeyboard": "closeKeyboard"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatEmojiKeyboardComponent, never>;
 }
@@ -2266,7 +2291,7 @@ export class CometChatErrorBoundaryComponent {
     hasError: _angular_core.WritableSignal<boolean>;
     retry(): void;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatErrorBoundaryComponent, "cometchat-error-boundary", never, { "fallbackView": { "alias": "fallbackView"; "required": false; }; "componentName": { "alias": "componentName"; "required": false; }; }, { "error": "error"; }, never, ["*"], true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatErrorBoundaryComponent, "cometchat-error-boundary", never, { "fallbackView": { "alias": "fallbackView"; "required": false; }; "componentName": { "alias": "componentName"; "required": false; }; }, { "error": "error"; }, never, ["*"], true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatErrorBoundaryComponent, never>;
 }
@@ -2312,7 +2337,7 @@ export class CometChatFileBubbleComponent implements OnInit, OnChanges, OnDestro
     protected trackByAttachment(index: number, attachment: FileAttachment): string;
     protected get visibleAttachments(): FileAttachment[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFileBubbleComponent, "cometchat-file-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFileBubbleComponent, "cometchat-file-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatFileBubbleComponent, never>;
 }
@@ -2326,7 +2351,7 @@ export class CometChatFilesBubbleComponent {
     message: CometChat.MediaMessage;
     textFormatters?: CometChatTextFormatter[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFilesBubbleComponent, "cometchat-files-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFilesBubbleComponent, "cometchat-files-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatFilesBubbleComponent, never>;
 }
@@ -2358,6 +2383,7 @@ export class CometChatFlagMessageDialogComponent implements OnInit, AfterViewIni
     get errorMessage(): string;
     // (undocumented)
     flagReasons: _angular_core.WritableSignal<FlagReason[]>;
+    protected readonly formatCount: typeof formatCount;
     getReasonLabel(reason: FlagReason): string;
     handleCancelClick(): void;
     handleSubmitClick(): void;
@@ -2373,6 +2399,7 @@ export class CometChatFlagMessageDialogComponent implements OnInit, AfterViewIni
     isLoadingReasons: _angular_core.WritableSignal<boolean>;
     // (undocumented)
     get isSubmitDisabled(): boolean;
+    protected get labelDir(): CometChatTextDirection;
     // (undocumented)
     readonly MAX_REMARK_LENGTH = 500;
     // (undocumented)
@@ -2402,7 +2429,7 @@ export class CometChatFlagMessageDialogComponent implements OnInit, AfterViewIni
     titleId: string;
     toggleReason(reason: FlagReason): void;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFlagMessageDialogComponent, "cometchat-flag-message-dialog", never, { "message": { "alias": "message"; "required": false; }; "hideRemarkField": { "alias": "hideRemarkField"; "required": false; }; }, { "confirm": "confirm"; "cancel": "cancel"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFlagMessageDialogComponent, "cometchat-flag-message-dialog", never, { "message": { "alias": "message"; "required": false; }; "hideRemarkField": { "alias": "hideRemarkField"; "required": false; }; }, { "confirm": "confirm"; "cancel": "cancel"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatFlagMessageDialogComponent, never>;
 }
@@ -2456,6 +2483,7 @@ export class CometChatFullScreenViewerComponent implements OnInit, OnChanges, Af
     fileName: string;
     // (undocumented)
     fileSize?: number;
+    formatCount(value: number): string;
     // (undocumented)
     get formattedDate(): string;
     // (undocumented)
@@ -2493,6 +2521,7 @@ export class CometChatFullScreenViewerComponent implements OnInit, OnChanges, Af
     isDownloading: boolean;
     // (undocumented)
     get isGalleryMode(): boolean;
+    protected readonly isMirroredIcon: typeof isMirroredIcon;
     // (undocumented)
     isOpen: boolean;
     // (undocumented)
@@ -2554,7 +2583,7 @@ export class CometChatFullScreenViewerComponent implements OnInit, OnChanges, Af
     // (undocumented)
     viewerContainer?: ElementRef<HTMLDivElement>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFullScreenViewerComponent, "cometchat-fullscreen-viewer", never, { "url": { "alias": "url"; "required": false; }; "mediaType": { "alias": "mediaType"; "required": false; }; "fileName": { "alias": "fileName"; "required": false; }; "fileSize": { "alias": "fileSize"; "required": false; }; "placeholderImage": { "alias": "placeholderImage"; "required": false; }; "message": { "alias": "message"; "required": false; }; "imageSentAtDateTimeFormat": { "alias": "imageSentAtDateTimeFormat"; "required": false; }; "attachments": { "alias": "attachments"; "required": false; }; "startIndex": { "alias": "startIndex"; "required": false; }; "isOpen": { "alias": "isOpen"; "required": false; }; "explicitSenderName": { "alias": "explicitSenderName"; "required": false; }; "explicitSenderAvatarUrl": { "alias": "explicitSenderAvatarUrl"; "required": false; }; "prevIconUrl": { "alias": "prevIconUrl"; "required": false; }; "nextIconUrl": { "alias": "nextIconUrl"; "required": false; }; "downloadIconUrl": { "alias": "downloadIconUrl"; "required": false; }; "enablePictureInPicture": { "alias": "enablePictureInPicture"; "required": false; }; "pipIconUrl": { "alias": "pipIconUrl"; "required": false; }; "pipExitIconUrl": { "alias": "pipExitIconUrl"; "required": false; }; }, { "closeClick": "closeClick"; "indexChange": "indexChange"; "downloadClick": "downloadClick"; "pipStateChange": "pipStateChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatFullScreenViewerComponent, "cometchat-fullscreen-viewer", never, { "url": { "alias": "url"; "required": false; }; "mediaType": { "alias": "mediaType"; "required": false; }; "fileName": { "alias": "fileName"; "required": false; }; "fileSize": { "alias": "fileSize"; "required": false; }; "placeholderImage": { "alias": "placeholderImage"; "required": false; }; "message": { "alias": "message"; "required": false; }; "imageSentAtDateTimeFormat": { "alias": "imageSentAtDateTimeFormat"; "required": false; }; "attachments": { "alias": "attachments"; "required": false; }; "startIndex": { "alias": "startIndex"; "required": false; }; "isOpen": { "alias": "isOpen"; "required": false; }; "explicitSenderName": { "alias": "explicitSenderName"; "required": false; }; "explicitSenderAvatarUrl": { "alias": "explicitSenderAvatarUrl"; "required": false; }; "prevIconUrl": { "alias": "prevIconUrl"; "required": false; }; "nextIconUrl": { "alias": "nextIconUrl"; "required": false; }; "downloadIconUrl": { "alias": "downloadIconUrl"; "required": false; }; "enablePictureInPicture": { "alias": "enablePictureInPicture"; "required": false; }; "pipIconUrl": { "alias": "pipIconUrl"; "required": false; }; "pipExitIconUrl": { "alias": "pipExitIconUrl"; "required": false; }; }, { "closeClick": "closeClick"; "indexChange": "indexChange"; "downloadClick": "downloadClick"; "pipStateChange": "pipStateChange"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatFullScreenViewerComponent, never>;
 }
@@ -2683,6 +2712,7 @@ export class CometChatGroupItemComponent {
         group: CometChat.Group;
         selected: boolean;
     }>;
+    get labelDir(): CometChatTextDirection;
     // (undocumented)
     leadingView?: TemplateRef<{
         $implicit: CometChat.Group;
@@ -2716,7 +2746,7 @@ export class CometChatGroupItemComponent {
         $implicit: CometChat.Group;
     }>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupItemComponent, "cometchat-group-item", never, { "group": { "alias": "group"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemSelect": "itemSelect"; "contextMenuOpen": "contextMenuOpen"; "contextMenuOptionClick": "contextMenuOptionClick"; "itemFocus": "itemFocus"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupItemComponent, "cometchat-group-item", never, { "group": { "alias": "group"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemSelect": "itemSelect"; "contextMenuOpen": "contextMenuOpen"; "contextMenuOptionClick": "contextMenuOptionClick"; "itemFocus": "itemFocus"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatGroupItemComponent, never>;
 }
@@ -2805,7 +2835,7 @@ export class CometChatGroupMemberItemComponent {
         $implicit: CometChat.GroupMember;
     }>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupMemberItemComponent, "cometchat-group-member-item", never, { "member": { "alias": "member"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemFocus": "itemFocus"; "contextMenuOptionClick": "contextMenuOptionClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupMemberItemComponent, "cometchat-group-member-item", never, { "member": { "alias": "member"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemFocus": "itemFocus"; "contextMenuOptionClick": "contextMenuOptionClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatGroupMemberItemComponent, never>;
 }
@@ -3017,7 +3047,7 @@ export class CometChatGroupMembersComponent implements OnInit, OnDestroy {
         $implicit: CometChat.GroupMember;
     }>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupMembersComponent, "cometchat-group-members", never, { "group": { "alias": "group"; "required": false; }; "hideSearch": { "alias": "hideSearch"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideKickMemberOption": { "alias": "hideKickMemberOption"; "required": false; }; "hideBanMemberOption": { "alias": "hideBanMemberOption"; "required": false; }; "hideScopeChangeOption": { "alias": "hideScopeChangeOption"; "required": false; }; "disableLoadingState": { "alias": "disableLoadingState"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "groupMemberRequestBuilder": { "alias": "groupMemberRequestBuilder"; "required": false; }; "searchRequestBuilder": { "alias": "searchRequestBuilder"; "required": false; }; "searchKeyword": { "alias": "searchKeyword"; "required": false; }; "options": { "alias": "options"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "error": "error"; "itemClick": "itemClick"; "selectionChange": "selectionChange"; "empty": "empty"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupMembersComponent, "cometchat-group-members", never, { "group": { "alias": "group"; "required": false; }; "hideSearch": { "alias": "hideSearch"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideKickMemberOption": { "alias": "hideKickMemberOption"; "required": false; }; "hideBanMemberOption": { "alias": "hideBanMemberOption"; "required": false; }; "hideScopeChangeOption": { "alias": "hideScopeChangeOption"; "required": false; }; "disableLoadingState": { "alias": "disableLoadingState"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "groupMemberRequestBuilder": { "alias": "groupMemberRequestBuilder"; "required": false; }; "searchRequestBuilder": { "alias": "searchRequestBuilder"; "required": false; }; "searchKeyword": { "alias": "searchKeyword"; "required": false; }; "options": { "alias": "options"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "error": "error"; "itemClick": "itemClick"; "selectionChange": "selectionChange"; "empty": "empty"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatGroupMembersComponent, never>;
 }
@@ -3218,7 +3248,7 @@ export class CometChatGroupsComponent implements OnInit, OnDestroy {
         $implicit: CometChat.Group;
     }>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupsComponent, "cometchat-groups", never, { "hideSearch": { "alias": "hideSearch"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "groupsRequestBuilder": { "alias": "groupsRequestBuilder"; "required": false; }; "searchRequestBuilder": { "alias": "searchRequestBuilder"; "required": false; }; "activeGroup": { "alias": "activeGroup"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "options": { "alias": "options"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "itemClick": "itemClick"; "select": "select"; "error": "error"; "selectionChange": "selectionChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatGroupsComponent, "cometchat-groups", never, { "hideSearch": { "alias": "hideSearch"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "groupsRequestBuilder": { "alias": "groupsRequestBuilder"; "required": false; }; "searchRequestBuilder": { "alias": "searchRequestBuilder"; "required": false; }; "activeGroup": { "alias": "activeGroup"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "options": { "alias": "options"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "itemClick": "itemClick"; "select": "select"; "error": "error"; "selectionChange": "selectionChange"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatGroupsComponent, never>;
 }
@@ -3238,7 +3268,6 @@ export class CometChatImageBubbleComponent implements OnInit, OnChanges, OnDestr
     // (undocumented)
     protected galleryStartIndex: number;
     protected getImageSrc(index: number): string;
-    // (undocumented)
     protected getOverflowText(): string;
     // (undocumented)
     protected get imageAriaLabel(): string;
@@ -3292,7 +3321,7 @@ export class CometChatImageBubbleComponent implements OnInit, OnChanges, OnDestr
     // (undocumented)
     viewerOpen: EventEmitter<void>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatImageBubbleComponent, "cometchat-image-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "imageClick": "imageClick"; "viewerOpen": "viewerOpen"; "viewerClose": "viewerClose"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatImageBubbleComponent, "cometchat-image-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "imageClick": "imageClick"; "viewerOpen": "viewerOpen"; "viewerClose": "viewerClose"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatImageBubbleComponent, never>;
 }
@@ -3307,7 +3336,7 @@ export class CometChatImagesBubbleComponent {
     message: CometChat.MediaMessage;
     textFormatters?: CometChatTextFormatter[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatImagesBubbleComponent, "cometchat-images-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatImagesBubbleComponent, "cometchat-images-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatImagesBubbleComponent, never>;
 }
@@ -3353,6 +3382,7 @@ export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterV
     handleRetryClick(): void;
     // (undocumented)
     get incomingCallIsAudioOnly(): boolean;
+    protected readonly isMirroredIcon: typeof isMirroredIcon;
     // (undocumented)
     get isOngoingCallActive(): boolean;
     // (undocumented)
@@ -3386,9 +3416,28 @@ export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterV
     // (undocumented)
     trailingView: TemplateRef<any> | null;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatIncomingCallComponent, "cometchat-incoming-call", never, { "call": { "alias": "call"; "required": false; }; "disableSoundForCalls": { "alias": "disableSoundForCalls"; "required": false; }; "customSoundForCalls": { "alias": "customSoundForCalls"; "required": false; }; "onAccept": { "alias": "onAccept"; "required": false; }; "onDecline": { "alias": "onDecline"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "acceptButtonView": { "alias": "acceptButtonView"; "required": false; }; "declineButtonView": { "alias": "declineButtonView"; "required": false; }; }, { "callAccepted": "callAccepted"; "callDeclined": "callDeclined"; "error": "error"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatIncomingCallComponent, "cometchat-incoming-call", never, { "call": { "alias": "call"; "required": false; }; "disableSoundForCalls": { "alias": "disableSoundForCalls"; "required": false; }; "customSoundForCalls": { "alias": "customSoundForCalls"; "required": false; }; "onAccept": { "alias": "onAccept"; "required": false; }; "onDecline": { "alias": "onDecline"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "acceptButtonView": { "alias": "acceptButtonView"; "required": false; }; "declineButtonView": { "alias": "declineButtonView"; "required": false; }; }, { "callAccepted": "callAccepted"; "callDeclined": "callDeclined"; "error": "error"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatIncomingCallComponent, never>;
+}
+
+// @public
+export type CometChatLayoutDirection = 'auto' | 'ltr' | 'rtl';
+
+// @internal
+export class CometChatLayoutDirectionDirective implements CometChatLayoutDirectionScope, OnInit, DoCheck {
+    constructor();
+    readonly attrDir: Signal<string | undefined>;
+    readonly dir: Signal<CometChatTextDirection | undefined>;
+    readonly layoutDirection: _angular_core.InputSignal<CometChatTextDirection | undefined>;
+    // (undocumented)
+    ngDoCheck(): void;
+    // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<CometChatLayoutDirectionDirective, "[cometchatLayoutDirection]", never, { "layoutDirection": { "alias": "layoutDirection"; "required": false; "isSignal": true; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatLayoutDirectionDirective, never>;
 }
 
 // @public
@@ -3420,7 +3469,7 @@ export class CometChatLinkDialogComponent implements OnInit, AfterViewInit, OnDe
     titleId: string;
     urlInput: ElementRef<HTMLInputElement>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatLinkDialogComponent, "cometchat-link-dialog", never, { "mode": { "alias": "mode"; "required": false; }; "initialText": { "alias": "initialText"; "required": false; }; "initialUrl": { "alias": "initialUrl"; "required": false; }; "selectedText": { "alias": "selectedText"; "required": false; }; }, { "save": "save"; "cancel": "cancel"; "remove": "remove"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatLinkDialogComponent, "cometchat-link-dialog", never, { "mode": { "alias": "mode"; "required": false; }; "initialText": { "alias": "initialText"; "required": false; }; "initialUrl": { "alias": "initialUrl"; "required": false; }; "selectedText": { "alias": "selectedText"; "required": false; }; }, { "save": "save"; "cancel": "cancel"; "remove": "remove"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatLinkDialogComponent, never>;
 }
@@ -3459,7 +3508,7 @@ export class CometChatLinkPopoverComponent implements OnInit, AfterViewInit, OnD
     x: number;
     y: number;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatLinkPopoverComponent, "cometchat-link-popover", never, { "url": { "alias": "url"; "required": false; }; "text": { "alias": "text"; "required": false; }; "x": { "alias": "x"; "required": false; }; "y": { "alias": "y"; "required": false; }; }, { "editClick": "editClick"; "removeClick": "removeClick"; "closeClick": "closeClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatLinkPopoverComponent, "cometchat-link-popover", never, { "url": { "alias": "url"; "required": false; }; "text": { "alias": "text"; "required": false; }; "x": { "alias": "x"; "required": false; }; "y": { "alias": "y"; "required": false; }; }, { "editClick": "editClick"; "removeClick": "removeClick"; "closeClick": "closeClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatLinkPopoverComponent, never>;
 }
@@ -3509,7 +3558,7 @@ export class CometChatListItemComponent implements OnChanges {
     // (undocumented)
     trailingViewContainer?: ElementRef;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatListItemComponent, "cometchat-list-item", never, { "id": { "alias": "id"; "required": false; }; "avatarURL": { "alias": "avatarURL"; "required": false; }; "avatarName": { "alias": "avatarName"; "required": false; }; "title": { "alias": "title"; "required": false; }; "subtitle": { "alias": "subtitle"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "stopEventPropagation": { "alias": "stopEventPropagation"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "disableTabIndex": { "alias": "disableTabIndex"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "menuShortcutKey": { "alias": "menuShortcutKey"; "required": false; }; }, { "listItemClick": "listItemClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatListItemComponent, "cometchat-list-item", never, { "id": { "alias": "id"; "required": false; }; "avatarURL": { "alias": "avatarURL"; "required": false; }; "avatarName": { "alias": "avatarName"; "required": false; }; "title": { "alias": "title"; "required": false; }; "subtitle": { "alias": "subtitle"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "stopEventPropagation": { "alias": "stopEventPropagation"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "disableTabIndex": { "alias": "disableTabIndex"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "menuShortcutKey": { "alias": "menuShortcutKey"; "required": false; }; }, { "listItemClick": "listItemClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatListItemComponent, never>;
 }
@@ -3526,6 +3575,7 @@ export class CometChatLocalize {
     static getDateLocaleLanguage(): string;
     static getDatePattern(style?: 'numeric' | 'monthName'): string;
     static getDefaultLanguage(): string;
+    static getDirection(language?: string): 'ltr' | 'rtl';
     static getLocalizedString(key: string): string;
     static getTimePattern(): string;
     static getTimezone(): string;
@@ -3578,7 +3628,7 @@ export class CometChatMarkdownRenderer {
     // (undocumented)
     readonly text: _angular_core.InputSignal<string>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMarkdownRenderer, "cometchat-markdown-renderer", never, { "text": { "alias": "text"; "required": true; "isSignal": true; }; "streaming": { "alias": "streaming"; "required": false; "isSignal": true; }; }, { "imageClick": "imageClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMarkdownRenderer, "cometchat-markdown-renderer", never, { "text": { "alias": "text"; "required": true; "isSignal": true; }; "streaming": { "alias": "streaming"; "required": false; "isSignal": true; }; }, { "imageClick": "imageClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMarkdownRenderer, never>;
 }
@@ -3659,7 +3709,7 @@ export class CometChatMediaRecorderComponent implements OnInit, OnDestroy {
     // (undocumented)
     waveformHeights: number[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMediaRecorderComponent, "cometchat-media-recorder", never, { "autoRecording": { "alias": "autoRecording"; "required": false; }; }, { "closeRecording": "closeRecording"; "submitRecording": "submitRecording"; "recordingError": "recordingError"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMediaRecorderComponent, "cometchat-media-recorder", never, { "autoRecording": { "alias": "autoRecording"; "required": false; }; }, { "closeRecording": "closeRecording"; "submitRecording": "submitRecording"; "recordingError": "recordingError"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMediaRecorderComponent, never>;
 }
@@ -4006,7 +4056,7 @@ export class CometChatMessageBubbleComponent implements OnInit, OnChanges, OnDes
     get unreadReplyCount(): number;
     variant?: 'incoming' | 'outgoing';
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageBubbleComponent, "cometchat-message-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "variant": { "alias": "variant"; "required": false; }; "group": { "alias": "group"; "required": false; }; "options": { "alias": "options"; "required": false; }; "quickOptionsCount": { "alias": "quickOptionsCount"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "replyView": { "alias": "replyView"; "required": false; }; "contentView": { "alias": "contentView"; "required": false; }; "bottomView": { "alias": "bottomView"; "required": false; }; "footerView": { "alias": "footerView"; "required": false; }; "statusInfoView": { "alias": "statusInfoView"; "required": false; }; "threadView": { "alias": "threadView"; "required": false; }; "hideThreadView": { "alias": "hideThreadView"; "required": false; }; "bubbleView": { "alias": "bubbleView"; "required": false; }; "hideAvatar": { "alias": "hideAvatar"; "required": false; }; "hideSenderName": { "alias": "hideSenderName"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideTimestamp": { "alias": "hideTimestamp"; "required": false; }; "hideStatusInfoView": { "alias": "hideStatusInfoView"; "required": false; }; "showError": { "alias": "showError"; "required": false; }; "hideModerationView": { "alias": "hideModerationView"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "dateFormat": { "alias": "dateFormat"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "ariaPosinset": { "alias": "ariaPosinset"; "required": false; }; "ariaSetsize": { "alias": "ariaSetsize"; "required": false; }; "translatedText": { "alias": "translatedText"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; "reserveLeadingSpace": { "alias": "reserveLeadingSpace"; "required": false; }; }, { "optionClick": "optionClick"; "replyPreviewClick": "replyPreviewClick"; "avatarClick": "avatarClick"; "threadRepliesClick": "threadRepliesClick"; "reactionClick": "reactionClick"; "reactionListItemClick": "reactionListItemClick"; "mediaToggle": "mediaToggle"; "messageActionsOpen": "messageActionsOpen"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageBubbleComponent, "cometchat-message-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "variant": { "alias": "variant"; "required": false; }; "group": { "alias": "group"; "required": false; }; "options": { "alias": "options"; "required": false; }; "quickOptionsCount": { "alias": "quickOptionsCount"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "replyView": { "alias": "replyView"; "required": false; }; "contentView": { "alias": "contentView"; "required": false; }; "bottomView": { "alias": "bottomView"; "required": false; }; "footerView": { "alias": "footerView"; "required": false; }; "statusInfoView": { "alias": "statusInfoView"; "required": false; }; "threadView": { "alias": "threadView"; "required": false; }; "hideThreadView": { "alias": "hideThreadView"; "required": false; }; "bubbleView": { "alias": "bubbleView"; "required": false; }; "hideAvatar": { "alias": "hideAvatar"; "required": false; }; "hideSenderName": { "alias": "hideSenderName"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideTimestamp": { "alias": "hideTimestamp"; "required": false; }; "hideStatusInfoView": { "alias": "hideStatusInfoView"; "required": false; }; "showError": { "alias": "showError"; "required": false; }; "hideModerationView": { "alias": "hideModerationView"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "dateFormat": { "alias": "dateFormat"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "ariaPosinset": { "alias": "ariaPosinset"; "required": false; }; "ariaSetsize": { "alias": "ariaSetsize"; "required": false; }; "translatedText": { "alias": "translatedText"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; "reserveLeadingSpace": { "alias": "reserveLeadingSpace"; "required": false; }; }, { "optionClick": "optionClick"; "replyPreviewClick": "replyPreviewClick"; "avatarClick": "avatarClick"; "threadRepliesClick": "threadRepliesClick"; "reactionClick": "reactionClick"; "reactionListItemClick": "reactionListItemClick"; "mediaToggle": "mediaToggle"; "messageActionsOpen": "messageActionsOpen"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMessageBubbleComponent, never>;
 }
@@ -4070,7 +4120,7 @@ export class CometChatMessageComposerComponent implements OnInit, OnDestroy, OnC
     // (undocumented)
     composerText: _angular_core.WritableSignal<string>;
     // (undocumented)
-    contentToDisplay: _angular_core.WritableSignal<"none" | "ai" | "attachments" | "stickers" | "voiceRecording" | "emojiKeyboard">;
+    contentToDisplay: _angular_core.WritableSignal<"none" | "attachments" | "emojiKeyboard" | "voiceRecording" | "stickers" | "ai">;
     // (undocumented)
     createCollaborativeDocument(): Promise<void>;
     // (undocumented)
@@ -4078,7 +4128,7 @@ export class CometChatMessageComposerComponent implements OnInit, OnDestroy, OnC
     // (undocumented)
     protected currentGroup: _angular_core.WritableSignal<_cometchat_chat_sdk_javascript.Group | null>;
     // (undocumented)
-    protected currentLayoutMode: _angular_core.Signal<"multiline" | "single-line">;
+    protected currentLayoutMode: _angular_core.Signal<"single-line" | "multiline">;
     // (undocumented)
     protected currentUser: _angular_core.WritableSignal<_cometchat_chat_sdk_javascript.User | null>;
     // (undocumented)
@@ -4351,6 +4401,7 @@ export class CometChatMessageComposerComponent implements OnInit, OnDestroy, OnC
     isLinkPopoverOpen: _angular_core.WritableSignal<boolean>;
     // (undocumented)
     isMentionSuggestionsOpen: _angular_core.WritableSignal<boolean>;
+    protected readonly isMirroredIcon: typeof isMirroredIcon;
     // (undocumented)
     protected isMobileView: _angular_core.WritableSignal<boolean>;
     // (undocumented)
@@ -4512,6 +4563,7 @@ export class CometChatMessageComposerComponent implements OnInit, OnDestroy, OnC
     text: string;
     // (undocumented)
     textChange: EventEmitter<string>;
+    protected textDir(html: string): CometChatTextDirection;
     // (undocumented)
     textFormatterArray: _angular_core.WritableSignal<CometChatTextFormatter[]>;
     set textFormatters(value: CometChatTextFormatter[]);
@@ -4560,7 +4612,7 @@ export class CometChatMessageComposerComponent implements OnInit, OnDestroy, OnC
     // (undocumented)
     voiceRecordingIconView?: TemplateRef<unknown>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageComposerComponent, "cometchat-message-composer", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "parentMessageId": { "alias": "parentMessageId"; "required": false; }; "placeholderText": { "alias": "placeholderText"; "required": false; }; "initialComposerText": { "alias": "initialComposerText"; "required": false; }; "text": { "alias": "text"; "required": false; }; "maxHeight": { "alias": "maxHeight"; "required": false; }; "enterKeyBehavior": { "alias": "enterKeyBehavior"; "required": false; }; "attachmentOptions": { "alias": "attachmentOptions"; "required": false; }; "maxAttachments": { "alias": "maxAttachments"; "required": false; }; "allowedFileTypes": { "alias": "allowedFileTypes"; "required": false; }; "maxFileSize": { "alias": "maxFileSize"; "required": false; }; "showAttachmentPreview": { "alias": "showAttachmentPreview"; "required": false; }; "enableDragDrop": { "alias": "enableDragDrop"; "required": false; }; "hideAttachmentButton": { "alias": "hideAttachmentButton"; "required": false; }; "enableMultipleAttachments": { "alias": "enableMultipleAttachments"; "required": false; }; "hideImageAttachmentOption": { "alias": "hideImageAttachmentOption"; "required": false; }; "hideVideoAttachmentOption": { "alias": "hideVideoAttachmentOption"; "required": false; }; "hideAudioAttachmentOption": { "alias": "hideAudioAttachmentOption"; "required": false; }; "hideFileAttachmentOption": { "alias": "hideFileAttachmentOption"; "required": false; }; "hidePollsOption": { "alias": "hidePollsOption"; "required": false; }; "hideCollaborativeDocumentOption": { "alias": "hideCollaborativeDocumentOption"; "required": false; }; "hideCollaborativeWhiteboardOption": { "alias": "hideCollaborativeWhiteboardOption"; "required": false; }; "hideEmojiKeyboardButton": { "alias": "hideEmojiKeyboardButton"; "required": false; }; "hideVoiceRecordingButton": { "alias": "hideVoiceRecordingButton"; "required": false; }; "hideStickersButton": { "alias": "hideStickersButton"; "required": false; }; "hideLiveReaction": { "alias": "hideLiveReaction"; "required": false; }; "hideSendButton": { "alias": "hideSendButton"; "required": false; }; "disableMentions": { "alias": "disableMentions"; "required": false; }; "disableMentionAll": { "alias": "disableMentionAll"; "required": false; }; "mentionAllLabel": { "alias": "mentionAllLabel"; "required": false; }; "mentionsUsersRequestBuilder": { "alias": "mentionsUsersRequestBuilder"; "required": false; }; "mentionsGroupMembersRequestBuilder": { "alias": "mentionsGroupMembersRequestBuilder"; "required": false; }; "enableRichText": { "alias": "enableRichText"; "required": false; }; "hideRichTextToolbar": { "alias": "hideRichTextToolbar"; "required": false; }; "showBubbleMenuOnSelection": { "alias": "showBubbleMenuOnSelection"; "required": false; }; "layout": { "alias": "layout"; "required": false; }; "disableAutoFocusOnMobile": { "alias": "disableAutoFocusOnMobile"; "required": false; }; "disableTypingEvents": { "alias": "disableTypingEvents"; "required": false; }; "disableSoundForMessage": { "alias": "disableSoundForMessage"; "required": false; }; "customSoundForMessage": { "alias": "customSoundForMessage"; "required": false; }; "messageToEdit": { "alias": "messageToEdit"; "required": false; }; "messageToReply": { "alias": "messageToReply"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "footerView": { "alias": "footerView"; "required": false; }; "sendButtonView": { "alias": "sendButtonView"; "required": false; }; "auxiliaryButtonView": { "alias": "auxiliaryButtonView"; "required": false; }; "secondaryButtonView": { "alias": "secondaryButtonView"; "required": false; }; "attachmentIconView": { "alias": "attachmentIconView"; "required": false; }; "voiceRecordingIconView": { "alias": "voiceRecordingIconView"; "required": false; }; "emojiIconView": { "alias": "emojiIconView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "toolbarTrailingView": { "alias": "toolbarTrailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; }, { "textChange": "textChange"; "sendButtonClick": "sendButtonClick"; "error": "error"; "closePreview": "closePreview"; "attachmentAdded": "attachmentAdded"; "attachmentRemoved": "attachmentRemoved"; "mentionSelected": "mentionSelected"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageComposerComponent, "cometchat-message-composer", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "parentMessageId": { "alias": "parentMessageId"; "required": false; }; "placeholderText": { "alias": "placeholderText"; "required": false; }; "initialComposerText": { "alias": "initialComposerText"; "required": false; }; "text": { "alias": "text"; "required": false; }; "maxHeight": { "alias": "maxHeight"; "required": false; }; "enterKeyBehavior": { "alias": "enterKeyBehavior"; "required": false; }; "attachmentOptions": { "alias": "attachmentOptions"; "required": false; }; "maxAttachments": { "alias": "maxAttachments"; "required": false; }; "allowedFileTypes": { "alias": "allowedFileTypes"; "required": false; }; "maxFileSize": { "alias": "maxFileSize"; "required": false; }; "showAttachmentPreview": { "alias": "showAttachmentPreview"; "required": false; }; "enableDragDrop": { "alias": "enableDragDrop"; "required": false; }; "hideAttachmentButton": { "alias": "hideAttachmentButton"; "required": false; }; "enableMultipleAttachments": { "alias": "enableMultipleAttachments"; "required": false; }; "hideImageAttachmentOption": { "alias": "hideImageAttachmentOption"; "required": false; }; "hideVideoAttachmentOption": { "alias": "hideVideoAttachmentOption"; "required": false; }; "hideAudioAttachmentOption": { "alias": "hideAudioAttachmentOption"; "required": false; }; "hideFileAttachmentOption": { "alias": "hideFileAttachmentOption"; "required": false; }; "hidePollsOption": { "alias": "hidePollsOption"; "required": false; }; "hideCollaborativeDocumentOption": { "alias": "hideCollaborativeDocumentOption"; "required": false; }; "hideCollaborativeWhiteboardOption": { "alias": "hideCollaborativeWhiteboardOption"; "required": false; }; "hideEmojiKeyboardButton": { "alias": "hideEmojiKeyboardButton"; "required": false; }; "hideVoiceRecordingButton": { "alias": "hideVoiceRecordingButton"; "required": false; }; "hideStickersButton": { "alias": "hideStickersButton"; "required": false; }; "hideLiveReaction": { "alias": "hideLiveReaction"; "required": false; }; "hideSendButton": { "alias": "hideSendButton"; "required": false; }; "disableMentions": { "alias": "disableMentions"; "required": false; }; "disableMentionAll": { "alias": "disableMentionAll"; "required": false; }; "mentionAllLabel": { "alias": "mentionAllLabel"; "required": false; }; "mentionsUsersRequestBuilder": { "alias": "mentionsUsersRequestBuilder"; "required": false; }; "mentionsGroupMembersRequestBuilder": { "alias": "mentionsGroupMembersRequestBuilder"; "required": false; }; "enableRichText": { "alias": "enableRichText"; "required": false; }; "hideRichTextToolbar": { "alias": "hideRichTextToolbar"; "required": false; }; "showBubbleMenuOnSelection": { "alias": "showBubbleMenuOnSelection"; "required": false; }; "layout": { "alias": "layout"; "required": false; }; "disableAutoFocusOnMobile": { "alias": "disableAutoFocusOnMobile"; "required": false; }; "disableTypingEvents": { "alias": "disableTypingEvents"; "required": false; }; "disableSoundForMessage": { "alias": "disableSoundForMessage"; "required": false; }; "customSoundForMessage": { "alias": "customSoundForMessage"; "required": false; }; "messageToEdit": { "alias": "messageToEdit"; "required": false; }; "messageToReply": { "alias": "messageToReply"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "footerView": { "alias": "footerView"; "required": false; }; "sendButtonView": { "alias": "sendButtonView"; "required": false; }; "auxiliaryButtonView": { "alias": "auxiliaryButtonView"; "required": false; }; "secondaryButtonView": { "alias": "secondaryButtonView"; "required": false; }; "attachmentIconView": { "alias": "attachmentIconView"; "required": false; }; "voiceRecordingIconView": { "alias": "voiceRecordingIconView"; "required": false; }; "emojiIconView": { "alias": "emojiIconView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "toolbarTrailingView": { "alias": "toolbarTrailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; }, { "textChange": "textChange"; "sendButtonClick": "sendButtonClick"; "error": "error"; "closePreview": "closePreview"; "attachmentAdded": "attachmentAdded"; "attachmentRemoved": "attachmentRemoved"; "mentionSelected": "mentionSelected"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMessageComposerComponent, never>;
 }
@@ -4817,6 +4869,7 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
     error: EventEmitter<_cometchat_chat_sdk_javascript.CometChatException>;
     // (undocumented)
     errorStateTemplate: TemplateRef<any> | null;
+    protected readonly formatCount: typeof formatCount;
     // (undocumented)
     getAvatarImage(): string;
     // (undocumented)
@@ -4833,6 +4886,7 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
     getLastActiveTimestamp(): number | null;
     // (undocumented)
     getMemberCount(): number;
+    getMemberCountLabel(): string;
     // (undocumented)
     getMemberCountText(): string;
     // (undocumented)
@@ -4908,6 +4962,7 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
         user?: CometChat.User;
         group?: CometChat.Group;
     }>;
+    get labelDir(): CometChatTextDirection;
     // (undocumented)
     lastActiveAtDateTimeFormat?: CalendarObject;
     // (undocumented)
@@ -5008,7 +5063,7 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
     // (undocumented)
     voiceCallClick: EventEmitter<_cometchat_chat_sdk_javascript.User | _cometchat_chat_sdk_javascript.Group>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageHeaderComponent, "cometchat-message-header", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "showBackButton": { "alias": "showBackButton"; "required": false; }; "hideVoiceCallButton": { "alias": "hideVoiceCallButton"; "required": false; }; "hideVideoCallButton": { "alias": "hideVideoCallButton"; "required": false; }; "showSearchOption": { "alias": "showSearchOption"; "required": false; }; "showConversationSummaryButton": { "alias": "showConversationSummaryButton"; "required": false; }; "showPinnedMessagesOption": { "alias": "showPinnedMessagesOption"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "summaryGenerationMessageCount": { "alias": "summaryGenerationMessageCount"; "required": false; }; "enableAutoSummaryGeneration": { "alias": "enableAutoSummaryGeneration"; "required": false; }; "lastActiveAtDateTimeFormat": { "alias": "lastActiveAtDateTimeFormat"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "backButtonView": { "alias": "backButtonView"; "required": false; }; "auxiliaryButtonView": { "alias": "auxiliaryButtonView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "backClick": "backClick"; "itemClick": "itemClick"; "searchClick": "searchClick"; "conversationSummaryClick": "conversationSummaryClick"; "error": "error"; "voiceCallClick": "voiceCallClick"; "videoCallClick": "videoCallClick"; "pinnedMessagesClick": "pinnedMessagesClick"; }, ["headerViewContent", "itemViewContent", "leadingViewContent", "titleViewContent", "subtitleViewContent", "trailingViewContent", "backButtonViewContent", "auxiliaryButtonViewContent"], never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageHeaderComponent, "cometchat-message-header", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "showBackButton": { "alias": "showBackButton"; "required": false; }; "hideVoiceCallButton": { "alias": "hideVoiceCallButton"; "required": false; }; "hideVideoCallButton": { "alias": "hideVideoCallButton"; "required": false; }; "showSearchOption": { "alias": "showSearchOption"; "required": false; }; "showConversationSummaryButton": { "alias": "showConversationSummaryButton"; "required": false; }; "showPinnedMessagesOption": { "alias": "showPinnedMessagesOption"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "summaryGenerationMessageCount": { "alias": "summaryGenerationMessageCount"; "required": false; }; "enableAutoSummaryGeneration": { "alias": "enableAutoSummaryGeneration"; "required": false; }; "lastActiveAtDateTimeFormat": { "alias": "lastActiveAtDateTimeFormat"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "backButtonView": { "alias": "backButtonView"; "required": false; }; "auxiliaryButtonView": { "alias": "auxiliaryButtonView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "backClick": "backClick"; "itemClick": "itemClick"; "searchClick": "searchClick"; "conversationSummaryClick": "conversationSummaryClick"; "error": "error"; "voiceCallClick": "voiceCallClick"; "videoCallClick": "videoCallClick"; "pinnedMessagesClick": "pinnedMessagesClick"; }, ["headerViewContent", "itemViewContent", "leadingViewContent", "titleViewContent", "subtitleViewContent", "trailingViewContent", "backButtonViewContent", "auxiliaryButtonViewContent"], never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMessageHeaderComponent, never>;
 }
@@ -5080,7 +5135,7 @@ export class CometChatMessageInformationComponent implements OnInit, OnChanges, 
     trackByUserReceipt(index: number, receipt: UserReceiptInfo): string;
     userReceipts: _angular_core.WritableSignal<UserReceiptInfo[]>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageInformationComponent, "cometchat-message-information", never, { "message": { "alias": "message"; "required": false; }; "dateTimeFormat": { "alias": "dateTimeFormat"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; }, { "closeClick": "closeClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageInformationComponent, "cometchat-message-information", never, { "message": { "alias": "message"; "required": false; }; "dateTimeFormat": { "alias": "dateTimeFormat"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; }, { "closeClick": "closeClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMessageInformationComponent, never>;
 }
@@ -5191,6 +5246,7 @@ export class CometChatMessageListComponent implements OnInit, OnDestroy, OnChang
     footerPanelConfig: _angular_core.WritableSignal<IPanel | null>;
     // (undocumented)
     footerView?: TemplateRef<any>;
+    protected readonly formatCount: typeof formatCount;
     // (undocumented)
     getDefaultMessageDateFormat(): CalendarObject;
     // (undocumented)
@@ -5649,7 +5705,7 @@ export class CometChatMessageListComponent implements OnInit, OnDestroy, OnChang
     user?: CometChat.User;
     get visibleOfflineNotices(): OfflineNotice[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageListComponent, "cometchat-message-list", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "parentMessage": { "alias": "parentMessage"; "required": false; }; "parentMessageId": { "alias": "parentMessageId"; "required": false; }; "isAgentChat": { "alias": "isAgentChat"; "required": false; }; "loadLastAgentConversation": { "alias": "loadLastAgentConversation"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messageAlignment": { "alias": "messageAlignment"; "required": false; }; "scrollToBottomOnNewMessages": { "alias": "scrollToBottomOnNewMessages"; "required": false; }; "quickOptionsCount": { "alias": "quickOptionsCount"; "required": false; }; "disableSoundForMessages": { "alias": "disableSoundForMessages"; "required": false; }; "customSoundForMessages": { "alias": "customSoundForMessages"; "required": false; }; "goToMessageId": { "alias": "goToMessageId"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideDateSeparator": { "alias": "hideDateSeparator"; "required": false; }; "hideOfflineNotices": { "alias": "hideOfflineNotices"; "required": false; }; "hideStickyDate": { "alias": "hideStickyDate"; "required": false; }; "hideAvatar": { "alias": "hideAvatar"; "required": false; }; "hideGroupActionMessages": { "alias": "hideGroupActionMessages"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hideReplyInThreadOption": { "alias": "hideReplyInThreadOption"; "required": false; }; "hideThreadSubscriptionOption": { "alias": "hideThreadSubscriptionOption"; "required": false; }; "hidePinMessageOption": { "alias": "hidePinMessageOption"; "required": false; }; "hideUnpinMessageOption": { "alias": "hideUnpinMessageOption"; "required": false; }; "hideSaveMessageOption": { "alias": "hideSaveMessageOption"; "required": false; }; "hideUnsaveMessageOption": { "alias": "hideUnsaveMessageOption"; "required": false; }; "hideTranslateMessageOption": { "alias": "hideTranslateMessageOption"; "required": false; }; "hideEditMessageOption": { "alias": "hideEditMessageOption"; "required": false; }; "hideDeleteMessageOption": { "alias": "hideDeleteMessageOption"; "required": false; }; "hideReactionOption": { "alias": "hideReactionOption"; "required": false; }; "hideMessagePrivatelyOption": { "alias": "hideMessagePrivatelyOption"; "required": false; }; "hideCopyMessageOption": { "alias": "hideCopyMessageOption"; "required": false; }; "hideMessageInfoOption": { "alias": "hideMessageInfoOption"; "required": false; }; "additionalOptions": { "alias": "additionalOptions"; "required": false; }; "optionsOverride": { "alias": "optionsOverride"; "required": false; }; "hideModerationView": { "alias": "hideModerationView"; "required": false; }; "hideFlagRemarkField": { "alias": "hideFlagRemarkField"; "required": false; }; "hideFlagMessageOption": { "alias": "hideFlagMessageOption"; "required": false; }; "showMarkAsUnreadOption": { "alias": "showMarkAsUnreadOption"; "required": false; }; "startFromUnreadMessages": { "alias": "startFromUnreadMessages"; "required": false; }; "hideReplyOption": { "alias": "hideReplyOption"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "footerView": { "alias": "footerView"; "required": false; }; "hideTimestamp": { "alias": "hideTimestamp"; "required": false; }; "bubbleFooterView": { "alias": "bubbleFooterView"; "required": false; }; "appendView": { "alias": "appendView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; "separatorDateTimeFormat": { "alias": "separatorDateTimeFormat"; "required": false; }; "stickyDateTimeFormat": { "alias": "stickyDateTimeFormat"; "required": false; }; "messageSentAtDateTimeFormat": { "alias": "messageSentAtDateTimeFormat"; "required": false; }; "messageInfoDateTimeFormat": { "alias": "messageInfoDateTimeFormat"; "required": false; }; "showConversationStarters": { "alias": "showConversationStarters"; "required": false; }; "showSmartReplies": { "alias": "showSmartReplies"; "required": false; }; "smartRepliesKeywords": { "alias": "smartRepliesKeywords"; "required": false; }; "smartRepliesDelayDuration": { "alias": "smartRepliesDelayDuration"; "required": false; }; }, { "error": "error"; "threadRepliesClick": "threadRepliesClick"; "reactionClick": "reactionClick"; "reactionListItemClick": "reactionListItemClick"; "smartReplyClick": "smartReplyClick"; "conversationStarterClick": "conversationStarterClick"; "messagePrivatelyClick": "messagePrivatelyClick"; "replyClick": "replyClick"; "threadSubscriptionChange": "threadSubscriptionChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessageListComponent, "cometchat-message-list", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "parentMessage": { "alias": "parentMessage"; "required": false; }; "parentMessageId": { "alias": "parentMessageId"; "required": false; }; "isAgentChat": { "alias": "isAgentChat"; "required": false; }; "loadLastAgentConversation": { "alias": "loadLastAgentConversation"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messageAlignment": { "alias": "messageAlignment"; "required": false; }; "scrollToBottomOnNewMessages": { "alias": "scrollToBottomOnNewMessages"; "required": false; }; "quickOptionsCount": { "alias": "quickOptionsCount"; "required": false; }; "disableSoundForMessages": { "alias": "disableSoundForMessages"; "required": false; }; "customSoundForMessages": { "alias": "customSoundForMessages"; "required": false; }; "goToMessageId": { "alias": "goToMessageId"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "hideDateSeparator": { "alias": "hideDateSeparator"; "required": false; }; "hideOfflineNotices": { "alias": "hideOfflineNotices"; "required": false; }; "hideStickyDate": { "alias": "hideStickyDate"; "required": false; }; "hideAvatar": { "alias": "hideAvatar"; "required": false; }; "hideGroupActionMessages": { "alias": "hideGroupActionMessages"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "hideReplyInThreadOption": { "alias": "hideReplyInThreadOption"; "required": false; }; "hideThreadSubscriptionOption": { "alias": "hideThreadSubscriptionOption"; "required": false; }; "hidePinMessageOption": { "alias": "hidePinMessageOption"; "required": false; }; "hideUnpinMessageOption": { "alias": "hideUnpinMessageOption"; "required": false; }; "hideSaveMessageOption": { "alias": "hideSaveMessageOption"; "required": false; }; "hideUnsaveMessageOption": { "alias": "hideUnsaveMessageOption"; "required": false; }; "hideTranslateMessageOption": { "alias": "hideTranslateMessageOption"; "required": false; }; "hideEditMessageOption": { "alias": "hideEditMessageOption"; "required": false; }; "hideDeleteMessageOption": { "alias": "hideDeleteMessageOption"; "required": false; }; "hideReactionOption": { "alias": "hideReactionOption"; "required": false; }; "hideMessagePrivatelyOption": { "alias": "hideMessagePrivatelyOption"; "required": false; }; "hideCopyMessageOption": { "alias": "hideCopyMessageOption"; "required": false; }; "hideMessageInfoOption": { "alias": "hideMessageInfoOption"; "required": false; }; "additionalOptions": { "alias": "additionalOptions"; "required": false; }; "optionsOverride": { "alias": "optionsOverride"; "required": false; }; "hideModerationView": { "alias": "hideModerationView"; "required": false; }; "hideFlagRemarkField": { "alias": "hideFlagRemarkField"; "required": false; }; "hideFlagMessageOption": { "alias": "hideFlagMessageOption"; "required": false; }; "showMarkAsUnreadOption": { "alias": "showMarkAsUnreadOption"; "required": false; }; "startFromUnreadMessages": { "alias": "startFromUnreadMessages"; "required": false; }; "hideReplyOption": { "alias": "hideReplyOption"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "footerView": { "alias": "footerView"; "required": false; }; "hideTimestamp": { "alias": "hideTimestamp"; "required": false; }; "bubbleFooterView": { "alias": "bubbleFooterView"; "required": false; }; "appendView": { "alias": "appendView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; "separatorDateTimeFormat": { "alias": "separatorDateTimeFormat"; "required": false; }; "stickyDateTimeFormat": { "alias": "stickyDateTimeFormat"; "required": false; }; "messageSentAtDateTimeFormat": { "alias": "messageSentAtDateTimeFormat"; "required": false; }; "messageInfoDateTimeFormat": { "alias": "messageInfoDateTimeFormat"; "required": false; }; "showConversationStarters": { "alias": "showConversationStarters"; "required": false; }; "showSmartReplies": { "alias": "showSmartReplies"; "required": false; }; "smartRepliesKeywords": { "alias": "smartRepliesKeywords"; "required": false; }; "smartRepliesDelayDuration": { "alias": "smartRepliesDelayDuration"; "required": false; }; }, { "error": "error"; "threadRepliesClick": "threadRepliesClick"; "reactionClick": "reactionClick"; "reactionListItemClick": "reactionListItemClick"; "smartReplyClick": "smartReplyClick"; "conversationStarterClick": "conversationStarterClick"; "messagePrivatelyClick": "messagePrivatelyClick"; "replyClick": "replyClick"; "threadSubscriptionChange": "threadSubscriptionChange"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMessageListComponent, never>;
 }
@@ -5674,9 +5730,11 @@ export class CometChatMessagePreviewComponent implements OnInit, OnChanges, Afte
     handleClose(): void;
     hideCloseButton: boolean;
     get isDeleted(): boolean;
+    get isMediaIconMirrored(): boolean;
     isMessageModerated: boolean;
     get mediaIconClass(): string;
     message?: CometChat.BaseMessage | null;
+    // (undocumented)
     get messageContentPreview(): string;
     get messageContentPreviewHtml(): string;
     get messagePreviewHasHtml(): boolean;
@@ -5691,6 +5749,8 @@ export class CometChatMessagePreviewComponent implements OnInit, OnChanges, Afte
     ngOnInit(): void;
     onCloseKeyDown(event: KeyboardEvent): void;
     onEscapeKey(): void;
+    get previewDir(): CometChatTextDirection;
+    protected readonly previewDirOf: (text: string) => CometChatTextDirection;
     previewSubtitle: TemplateRef<any> | null;
     previewTitle: TemplateRef<any> | null;
     get senderName(): string;
@@ -5702,7 +5762,7 @@ export class CometChatMessagePreviewComponent implements OnInit, OnChanges, Afte
     get textFormatters(): CometChatTextFormatter[];
     width: number;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessagePreviewComponent, "cometchat-message-preview", never, { "previewTitle": { "alias": "previewTitle"; "required": false; }; "previewSubtitle": { "alias": "previewSubtitle"; "required": false; }; "hideCloseButton": { "alias": "hideCloseButton"; "required": false; }; "message": { "alias": "message"; "required": false; }; "isMessageModerated": { "alias": "isMessageModerated"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; }, { "closeClick": "closeClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatMessagePreviewComponent, "cometchat-message-preview", never, { "previewTitle": { "alias": "previewTitle"; "required": false; }; "previewSubtitle": { "alias": "previewSubtitle"; "required": false; }; "hideCloseButton": { "alias": "hideCloseButton"; "required": false; }; "message": { "alias": "message"; "required": false; }; "isMessageModerated": { "alias": "isMessageModerated"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; }, { "closeClick": "closeClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatMessagePreviewComponent, never>;
 }
@@ -5719,7 +5779,7 @@ export class CometChatNotificationBadgeComponent implements OnInit, OnDestroy {
     ngOnInit(): void;
     style: NotificationBadgeStyle | undefined;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatNotificationBadgeComponent, "cometchat-notification-badge", never, { "category": { "alias": "category"; "required": false; }; "max": { "alias": "max"; "required": false; }; "style": { "alias": "style"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatNotificationBadgeComponent, "cometchat-notification-badge", never, { "category": { "alias": "category"; "required": false; }; "max": { "alias": "max"; "required": false; }; "style": { "alias": "style"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatNotificationBadgeComponent, never>;
 }
@@ -5790,7 +5850,7 @@ export class CometChatNotificationFeedComponent implements OnInit, OnDestroy, Af
     trackByGroup(index: number, group: TimestampGroup): string;
     trackByItem(index: number, item: NotificationFeedItem): string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatNotificationFeedComponent, "cometchat-notification-feed", never, { "title": { "alias": "title"; "required": false; }; "showHeader": { "alias": "showHeader"; "required": false; }; "showBackButton": { "alias": "showBackButton"; "required": false; }; "showFilterChips": { "alias": "showFilterChips"; "required": false; }; "scrollToItemId": { "alias": "scrollToItemId"; "required": false; }; "notificationFeedRequestBuilder": { "alias": "notificationFeedRequestBuilder"; "required": false; }; "notificationCategoriesRequestBuilder": { "alias": "notificationCategoriesRequestBuilder"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "emptyStateView": { "alias": "emptyStateView"; "required": false; }; "errorStateView": { "alias": "errorStateView"; "required": false; }; "loadingStateView": { "alias": "loadingStateView"; "required": false; }; "style": { "alias": "style"; "required": false; }; "cardThemeMode": { "alias": "cardThemeMode"; "required": false; }; "cardThemeOverride": { "alias": "cardThemeOverride"; "required": false; }; }, { "itemClick": "itemClick"; "actionClick": "actionClick"; "error": "error"; "backClick": "backClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatNotificationFeedComponent, "cometchat-notification-feed", never, { "title": { "alias": "title"; "required": false; }; "showHeader": { "alias": "showHeader"; "required": false; }; "showBackButton": { "alias": "showBackButton"; "required": false; }; "showFilterChips": { "alias": "showFilterChips"; "required": false; }; "scrollToItemId": { "alias": "scrollToItemId"; "required": false; }; "notificationFeedRequestBuilder": { "alias": "notificationFeedRequestBuilder"; "required": false; }; "notificationCategoriesRequestBuilder": { "alias": "notificationCategoriesRequestBuilder"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "emptyStateView": { "alias": "emptyStateView"; "required": false; }; "errorStateView": { "alias": "errorStateView"; "required": false; }; "loadingStateView": { "alias": "loadingStateView"; "required": false; }; "style": { "alias": "style"; "required": false; }; "cardThemeMode": { "alias": "cardThemeMode"; "required": false; }; "cardThemeOverride": { "alias": "cardThemeOverride"; "required": false; }; }, { "itemClick": "itemClick"; "actionClick": "actionClick"; "error": "error"; "backClick": "backClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatNotificationFeedComponent, never>;
 }
@@ -5898,7 +5958,7 @@ export class CometChatOngoingCallComponent implements OnInit, AfterViewInit, OnC
         };
     };
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatOngoingCallComponent, "cometchat-ongoing-call", never, { "sessionID": { "alias": "sessionID"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "callWorkflow": { "alias": "callWorkflow"; "required": false; }; "isAudioOnly": { "alias": "isAudioOnly"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "callScreenView": { "alias": "callScreenView"; "required": false; }; }, { "callEnded": "callEnded"; "error": "error"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatOngoingCallComponent, "cometchat-ongoing-call", never, { "sessionID": { "alias": "sessionID"; "required": false; }; "callSettingsBuilder": { "alias": "callSettingsBuilder"; "required": false; }; "callWorkflow": { "alias": "callWorkflow"; "required": false; }; "isAudioOnly": { "alias": "isAudioOnly"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "callScreenView": { "alias": "callScreenView"; "required": false; }; }, { "callEnded": "callEnded"; "error": "error"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatOngoingCallComponent, never>;
 }
@@ -5947,7 +6007,7 @@ export class CometChatOutgoingCallComponent implements OnInit, OnDestroy, AfterV
     };
     titleView: TemplateRef<any> | null;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatOutgoingCallComponent, "cometchat-outgoing-call", never, { "call": { "alias": "call"; "required": false; }; "disableSoundForCalls": { "alias": "disableSoundForCalls"; "required": false; }; "customSoundForCalls": { "alias": "customSoundForCalls"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "avatarView": { "alias": "avatarView"; "required": false; }; "cancelButtonView": { "alias": "cancelButtonView"; "required": false; }; }, { "callCanceled": "callCanceled"; "error": "error"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatOutgoingCallComponent, "cometchat-outgoing-call", never, { "call": { "alias": "call"; "required": false; }; "disableSoundForCalls": { "alias": "disableSoundForCalls"; "required": false; }; "customSoundForCalls": { "alias": "customSoundForCalls"; "required": false; }; "onError": { "alias": "onError"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "avatarView": { "alias": "avatarView"; "required": false; }; "cancelButtonView": { "alias": "cancelButtonView"; "required": false; }; }, { "callCanceled": "callCanceled"; "error": "error"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatOutgoingCallComponent, never>;
 }
@@ -6077,7 +6137,7 @@ export class CometChatPaginatedListComponent<T> implements OnInit, OnDestroy, Af
     // (undocumented)
     trackByFn: (index: number, item: T) => any;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPaginatedListComponent<any>, "cometchat-paginated-list", never, { "items": { "alias": "items"; "required": false; }; "trackByFn": { "alias": "trackByFn"; "required": false; }; "isLoading": { "alias": "isLoading"; "required": false; }; "hasMore": { "alias": "hasMore"; "required": false; }; "error": { "alias": "error"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "loadingThreshold": { "alias": "loadingThreshold"; "required": false; }; "observeScrollFromViewport": { "alias": "observeScrollFromViewport"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "enableKeyboardNavigation": { "alias": "enableKeyboardNavigation"; "required": false; }; "isMultiSelect": { "alias": "isMultiSelect"; "required": false; }; "emptyStateAriaLabel": { "alias": "emptyStateAriaLabel"; "required": false; }; "errorStateAriaLabel": { "alias": "errorStateAriaLabel"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "isItemSelected": { "alias": "isItemSelected"; "required": false; }; "itemTemplate": { "alias": "itemTemplate"; "required": false; }; "loadingTemplate": { "alias": "loadingTemplate"; "required": false; }; "emptyTemplate": { "alias": "emptyTemplate"; "required": false; }; "errorTemplate": { "alias": "errorTemplate"; "required": false; }; "loadingMoreTemplate": { "alias": "loadingMoreTemplate"; "required": false; }; }, { "loadMore": "loadMore"; "scrollToTop": "scrollToTop"; "scrollToBottom": "scrollToBottom"; "itemClick": "itemClick"; "focusedIndexChange": "focusedIndexChange"; "retry": "retry"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPaginatedListComponent<any>, "cometchat-paginated-list", never, { "items": { "alias": "items"; "required": false; }; "trackByFn": { "alias": "trackByFn"; "required": false; }; "isLoading": { "alias": "isLoading"; "required": false; }; "hasMore": { "alias": "hasMore"; "required": false; }; "error": { "alias": "error"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "loadingThreshold": { "alias": "loadingThreshold"; "required": false; }; "observeScrollFromViewport": { "alias": "observeScrollFromViewport"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "enableKeyboardNavigation": { "alias": "enableKeyboardNavigation"; "required": false; }; "isMultiSelect": { "alias": "isMultiSelect"; "required": false; }; "emptyStateAriaLabel": { "alias": "emptyStateAriaLabel"; "required": false; }; "errorStateAriaLabel": { "alias": "errorStateAriaLabel"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "isItemSelected": { "alias": "isItemSelected"; "required": false; }; "itemTemplate": { "alias": "itemTemplate"; "required": false; }; "loadingTemplate": { "alias": "loadingTemplate"; "required": false; }; "emptyTemplate": { "alias": "emptyTemplate"; "required": false; }; "errorTemplate": { "alias": "errorTemplate"; "required": false; }; "loadingMoreTemplate": { "alias": "loadingMoreTemplate"; "required": false; }; }, { "loadMore": "loadMore"; "scrollToTop": "scrollToTop"; "scrollToBottom": "scrollToBottom"; "itemClick": "itemClick"; "focusedIndexChange": "focusedIndexChange"; "retry": "retry"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatPaginatedListComponent<any>, never>;
 }
@@ -6195,7 +6255,7 @@ export class CometChatPinnedMessagesComponent implements OnInit, OnChanges, Afte
     // (undocumented)
     visibleMessages: _angular_core.Signal<_cometchat_chat_sdk_javascript.BaseMessage[]>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPinnedMessagesComponent, "cometchat-pinned-messages", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "hideCloseButton": { "alias": "hideCloseButton"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; "quickOptionsCount": { "alias": "quickOptionsCount"; "required": false; }; "hideUnpinMessageOption": { "alias": "hideUnpinMessageOption"; "required": false; }; "hideSaveMessageOption": { "alias": "hideSaveMessageOption"; "required": false; }; "hideUnsaveMessageOption": { "alias": "hideUnsaveMessageOption"; "required": false; }; "hideMessageInfoOption": { "alias": "hideMessageInfoOption"; "required": false; }; "hideTranslateMessageOption": { "alias": "hideTranslateMessageOption"; "required": false; }; "hideCopyMessageOption": { "alias": "hideCopyMessageOption"; "required": false; }; "hideFlagMessageOption": { "alias": "hideFlagMessageOption"; "required": false; }; "hideMessagePrivatelyOption": { "alias": "hideMessagePrivatelyOption"; "required": false; }; }, { "closeClick": "closeClick"; "messageClick": "messageClick"; "error": "error"; "messageOptionClick": "messageOptionClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPinnedMessagesComponent, "cometchat-pinned-messages", never, { "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "hideCloseButton": { "alias": "hideCloseButton"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; "quickOptionsCount": { "alias": "quickOptionsCount"; "required": false; }; "hideUnpinMessageOption": { "alias": "hideUnpinMessageOption"; "required": false; }; "hideSaveMessageOption": { "alias": "hideSaveMessageOption"; "required": false; }; "hideUnsaveMessageOption": { "alias": "hideUnsaveMessageOption"; "required": false; }; "hideMessageInfoOption": { "alias": "hideMessageInfoOption"; "required": false; }; "hideTranslateMessageOption": { "alias": "hideTranslateMessageOption"; "required": false; }; "hideCopyMessageOption": { "alias": "hideCopyMessageOption"; "required": false; }; "hideFlagMessageOption": { "alias": "hideFlagMessageOption"; "required": false; }; "hideMessagePrivatelyOption": { "alias": "hideMessagePrivatelyOption"; "required": false; }; }, { "closeClick": "closeClick"; "messageClick": "messageClick"; "error": "error"; "messageOptionClick": "messageOptionClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatPinnedMessagesComponent, never>;
 }
@@ -6254,6 +6314,7 @@ export class CometChatPollBubbleComponent implements OnInit, OnChanges {
     constructor(cdr: ChangeDetectorRef);
     alignment: MessageBubbleAlignment;
     disableInteraction: boolean;
+    protected readonly formatCount: typeof formatCount;
     // (undocumented)
     protected getOptionAriaChecked(option: PollBubbleOption): string;
     // (undocumented)
@@ -6288,13 +6349,14 @@ export class CometChatPollBubbleComponent implements OnInit, OnChanges {
     voteSubmit: EventEmitter<PollVoteEvent>;
     voteUpdate: EventEmitter<PollData>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPollBubbleComponent, "cometchat-poll-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "loggedInUser": { "alias": "loggedInUser"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "voteSubmit": "voteSubmit"; "voteError": "voteError"; "voteUpdate": "voteUpdate"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPollBubbleComponent, "cometchat-poll-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "loggedInUser": { "alias": "loggedInUser"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "voteSubmit": "voteSubmit"; "voteError": "voteError"; "voteUpdate": "voteUpdate"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatPollBubbleComponent, never>;
 }
 
 // @public
 export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestroy {
+    align: 'center' | 'start';
     // (undocumented)
     ariaDescribedBy?: string;
     // (undocumented)
@@ -6366,7 +6428,6 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
     outsideClick: EventEmitter<void>;
     // (undocumented)
     Placement: typeof Placement;
-    // (undocumented)
     placement: Placement;
     // (undocumented)
     popoverClosed: EventEmitter<void>;
@@ -6393,7 +6454,7 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
     // (undocumented)
     useParentHeight: boolean;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPopoverComponent, "cometchat-popover", never, { "placement": { "alias": "placement"; "required": false; }; "closeOnOutsideClick": { "alias": "closeOnOutsideClick"; "required": false; }; "showOnHover": { "alias": "showOnHover"; "required": false; }; "debounceOnHover": { "alias": "debounceOnHover"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "content": { "alias": "content"; "required": false; }; "disableBackgroundInteraction": { "alias": "disableBackgroundInteraction"; "required": false; }; "useParentContainer": { "alias": "useParentContainer"; "required": false; }; "useParentHeight": { "alias": "useParentHeight"; "required": false; }; "showTooltip": { "alias": "showTooltip"; "required": false; }; "trapFocus": { "alias": "trapFocus"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "ariaLabelledBy": { "alias": "ariaLabelledBy"; "required": false; }; "ariaDescribedBy": { "alias": "ariaDescribedBy"; "required": false; }; "contentStyle": { "alias": "contentStyle"; "required": false; }; "constrainHorizontal": { "alias": "constrainHorizontal"; "required": false; }; "constrainVertical": { "alias": "constrainVertical"; "required": false; }; }, { "popoverOpened": "popoverOpened"; "popoverClosed": "popoverClosed"; "outsideClick": "outsideClick"; }, never, ["*"], true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatPopoverComponent, "cometchat-popover", never, { "placement": { "alias": "placement"; "required": false; }; "align": { "alias": "align"; "required": false; }; "closeOnOutsideClick": { "alias": "closeOnOutsideClick"; "required": false; }; "showOnHover": { "alias": "showOnHover"; "required": false; }; "debounceOnHover": { "alias": "debounceOnHover"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "content": { "alias": "content"; "required": false; }; "disableBackgroundInteraction": { "alias": "disableBackgroundInteraction"; "required": false; }; "useParentContainer": { "alias": "useParentContainer"; "required": false; }; "useParentHeight": { "alias": "useParentHeight"; "required": false; }; "showTooltip": { "alias": "showTooltip"; "required": false; }; "trapFocus": { "alias": "trapFocus"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; "ariaLabelledBy": { "alias": "ariaLabelledBy"; "required": false; }; "ariaDescribedBy": { "alias": "ariaDescribedBy"; "required": false; }; "contentStyle": { "alias": "contentStyle"; "required": false; }; "constrainHorizontal": { "alias": "constrainHorizontal"; "required": false; }; "constrainVertical": { "alias": "constrainVertical"; "required": false; }; }, { "popoverOpened": "popoverOpened"; "popoverClosed": "popoverClosed"; "outsideClick": "outsideClick"; }, never, ["*"], true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatPopoverComponent, never>;
 }
@@ -6434,7 +6495,7 @@ export class CometChatRadioButtonComponent implements ControlValueAccessor, OnIn
     // (undocumented)
     writeValue(value: string): void;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatRadioButtonComponent, "cometchat-radio-button", never, { "checked": { "alias": "checked"; "required": false; }; "name": { "alias": "name"; "required": false; }; "labelText": { "alias": "labelText"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "id": { "alias": "id"; "required": false; }; "value": { "alias": "value"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "radioChanged": "radioChanged"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatRadioButtonComponent, "cometchat-radio-button", never, { "checked": { "alias": "checked"; "required": false; }; "name": { "alias": "name"; "required": false; }; "labelText": { "alias": "labelText"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "id": { "alias": "id"; "required": false; }; "value": { "alias": "value"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "radioChanged": "radioChanged"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatRadioButtonComponent, never>;
 }
@@ -6452,7 +6513,7 @@ export class CometChatReactionInfoComponent implements OnInit, OnChanges {
     state: _angular_core.WritableSignal<"error" | "loading" | "loaded">;
     totalReactions: _angular_core.WritableSignal<number>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatReactionInfoComponent, "cometchat-reaction-info", never, { "message": { "alias": "message"; "required": true; }; "reaction": { "alias": "reaction"; "required": true; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatReactionInfoComponent, "cometchat-reaction-info", never, { "message": { "alias": "message"; "required": true; }; "reaction": { "alias": "reaction"; "required": true; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatReactionInfoComponent, never>;
 }
@@ -6467,6 +6528,7 @@ export class CometChatReactionListComponent implements OnInit, OnChanges {
     fetchReactions(): Promise<void>;
     // (undocumented)
     filteredReactions: _angular_core.Signal<_cometchat_chat_sdk_javascript.Reaction[]>;
+    protected readonly formatCount: typeof formatCount;
     getDisplayName(reaction: CometChat.Reaction): string;
     getEmojiCount(emoji: string): number;
     // (undocumented)
@@ -6505,7 +6567,7 @@ export class CometChatReactionListComponent implements OnInit, OnChanges {
     trackByEmoji(index: number, emoji: string): string;
     trackByReaction(index: number, reaction: CometChat.Reaction): string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatReactionListComponent, "cometchat-reaction-list", never, { "message": { "alias": "message"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; }, { "itemClick": "itemClick"; "empty": "empty"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatReactionListComponent, "cometchat-reaction-list", never, { "message": { "alias": "message"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; }, { "itemClick": "itemClick"; "empty": "empty"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatReactionListComponent, never>;
 }
@@ -6517,6 +6579,7 @@ export class CometChatReactionsComponent implements AfterViewInit, OnDestroy, On
     alignment: MessageBubbleAlignment;
     // (undocumented)
     forceShowReactionList: _angular_core.WritableSignal<boolean>;
+    protected readonly formatCount: typeof formatCount;
     getReactionAriaLabel(reaction: CometChat.ReactionCount): string;
     // (undocumented)
     hoverDebounceTime: number;
@@ -6572,7 +6635,7 @@ export class CometChatReactionsComponent implements AfterViewInit, OnDestroy, On
     // (undocumented)
     visibleReactions: _angular_core.Signal<_cometchat_chat_sdk_javascript.ReactionCount[]>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatReactionsComponent, "cometchat-reactions", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; "hoverDebounceTime": { "alias": "hoverDebounceTime"; "required": false; }; }, { "reactionClick": "reactionClick"; "reactionListItemClick": "reactionListItemClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatReactionsComponent, "cometchat-reactions", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "reactionsRequestBuilder": { "alias": "reactionsRequestBuilder"; "required": false; }; "hoverDebounceTime": { "alias": "hoverDebounceTime"; "required": false; }; }, { "reactionClick": "reactionClick"; "reactionListItemClick": "reactionListItemClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatReactionsComponent, never>;
 }
@@ -6603,6 +6666,7 @@ export class CometChatSavedMessagesComponent implements OnInit, AfterViewInit, O
         $implicit: CometChat.BaseMessage;
         message: CometChat.BaseMessage;
     }>;
+    get labelDir(): CometChatTextDirection;
     // (undocumented)
     loadingView?: TemplateRef<unknown>;
     messageClick: EventEmitter<_cometchat_chat_sdk_javascript.BaseMessage>;
@@ -6625,6 +6689,7 @@ export class CometChatSavedMessagesComponent implements OnInit, AfterViewInit, O
     onRowKeydown(event: KeyboardEvent, row: SavedRow): void;
     pendingUnsave: _angular_core.WritableSignal<_cometchat_chat_sdk_javascript.BaseMessage | null>;
     preview(row: SavedRow): string;
+    previewDir(text: string): CometChatTextDirection;
     previewIcon(row: SavedRow): string;
     // (undocumented)
     retry(): void;
@@ -6645,7 +6710,7 @@ export class CometChatSavedMessagesComponent implements OnInit, AfterViewInit, O
     // (undocumented)
     visibleRows: _angular_core.Signal<SavedRow[]>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSavedMessagesComponent, "cometchat-saved-messages", never, { "hideUnsaveMessageOption": { "alias": "hideUnsaveMessageOption"; "required": false; }; "hideCloseButton": { "alias": "hideCloseButton"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; }, { "closeClick": "closeClick"; "messageClick": "messageClick"; "error": "error"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSavedMessagesComponent, "cometchat-saved-messages", never, { "hideUnsaveMessageOption": { "alias": "hideUnsaveMessageOption"; "required": false; }; "hideCloseButton": { "alias": "hideCloseButton"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; }, { "closeClick": "closeClick"; "messageClick": "messageClick"; "error": "error"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatSavedMessagesComponent, never>;
 }
@@ -6686,7 +6751,7 @@ export class CometChatSearchBarComponent implements OnInit, OnChanges, OnDestroy
     // (undocumented)
     get showClearButton(): boolean;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSearchBarComponent, "cometchat-search-bar", never, { "searchText": { "alias": "searchText"; "required": false; }; "placeholderText": { "alias": "placeholderText"; "required": false; }; "debounceDelay": { "alias": "debounceDelay"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "searchChanged": "searchChanged"; "clearClick": "clearClick"; "focusFirstListItem": "focusFirstListItem"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSearchBarComponent, "cometchat-search-bar", never, { "searchText": { "alias": "searchText"; "required": false; }; "placeholderText": { "alias": "placeholderText"; "required": false; }; "debounceDelay": { "alias": "debounceDelay"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, { "searchChanged": "searchChanged"; "clearClick": "clearClick"; "focusFirstListItem": "focusFirstListItem"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatSearchBarComponent, never>;
 }
@@ -6846,7 +6911,7 @@ export class CometChatSearchComponent implements OnInit, OnDestroy {
     // (undocumented)
     readonly visibleFilters: Signal<CometChatSearchFilter[]>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSearchComponent, "cometchat-search", never, { "searchIn": { "alias": "searchIn"; "required": false; }; "searchFilters": { "alias": "searchFilters"; "required": false; }; "initialSearchFilter": { "alias": "initialSearchFilter"; "required": false; }; "hideBackButton": { "alias": "hideBackButton"; "required": false; }; "defaultSearchText": { "alias": "defaultSearchText"; "required": false; }; "uid": { "alias": "uid"; "required": false; }; "guid": { "alias": "guid"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messageSentAtDateTimeFormat": { "alias": "messageSentAtDateTimeFormat"; "required": false; }; "conversationsRequestBuilder": { "alias": "conversationsRequestBuilder"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; "conversationOptions": { "alias": "conversationOptions"; "required": false; }; "conversationItemView": { "alias": "conversationItemView"; "required": false; }; "conversationLeadingView": { "alias": "conversationLeadingView"; "required": false; }; "conversationTitleView": { "alias": "conversationTitleView"; "required": false; }; "conversationSubtitleView": { "alias": "conversationSubtitleView"; "required": false; }; "conversationTrailingView": { "alias": "conversationTrailingView"; "required": false; }; "messageItemView": { "alias": "messageItemView"; "required": false; }; "messageLeadingView": { "alias": "messageLeadingView"; "required": false; }; "messageTitleView": { "alias": "messageTitleView"; "required": false; }; "messageSubtitleView": { "alias": "messageSubtitleView"; "required": false; }; "messageTrailingView": { "alias": "messageTrailingView"; "required": false; }; "initialView": { "alias": "initialView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; }, { "backClick": "backClick"; "conversationClick": "conversationClick"; "messageClick": "messageClick"; "searchError": "searchError"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSearchComponent, "cometchat-search", never, { "searchIn": { "alias": "searchIn"; "required": false; }; "searchFilters": { "alias": "searchFilters"; "required": false; }; "initialSearchFilter": { "alias": "initialSearchFilter"; "required": false; }; "hideBackButton": { "alias": "hideBackButton"; "required": false; }; "defaultSearchText": { "alias": "defaultSearchText"; "required": false; }; "uid": { "alias": "uid"; "required": false; }; "guid": { "alias": "guid"; "required": false; }; "hideGroupType": { "alias": "hideGroupType"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "hideReceipts": { "alias": "hideReceipts"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "messageSentAtDateTimeFormat": { "alias": "messageSentAtDateTimeFormat"; "required": false; }; "conversationsRequestBuilder": { "alias": "conversationsRequestBuilder"; "required": false; }; "messagesRequestBuilder": { "alias": "messagesRequestBuilder"; "required": false; }; "conversationOptions": { "alias": "conversationOptions"; "required": false; }; "conversationItemView": { "alias": "conversationItemView"; "required": false; }; "conversationLeadingView": { "alias": "conversationLeadingView"; "required": false; }; "conversationTitleView": { "alias": "conversationTitleView"; "required": false; }; "conversationSubtitleView": { "alias": "conversationSubtitleView"; "required": false; }; "conversationTrailingView": { "alias": "conversationTrailingView"; "required": false; }; "messageItemView": { "alias": "messageItemView"; "required": false; }; "messageLeadingView": { "alias": "messageLeadingView"; "required": false; }; "messageTitleView": { "alias": "messageTitleView"; "required": false; }; "messageSubtitleView": { "alias": "messageSubtitleView"; "required": false; }; "messageTrailingView": { "alias": "messageTrailingView"; "required": false; }; "initialView": { "alias": "initialView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; }, { "backClick": "backClick"; "conversationClick": "conversationClick"; "messageClick": "messageClick"; "searchError": "searchError"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatSearchComponent, never>;
 }
@@ -6981,6 +7046,7 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
     emptyView?: TemplateRef<void>;
     // (undocumented)
     errorView?: TemplateRef<void>;
+    protected readonly formatCount: typeof formatCount;
     formatMonthSeparator(sentAt: number): string;
     getAttachmentOverflow(message: CometChat.BaseMessage): number;
     getAttachmentUrl(message: CometChat.BaseMessage): string;
@@ -6991,9 +7057,10 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
     getMessageIndex(message: CometChat.BaseMessage): number;
     getMessageSubtitle(message: CometChat.BaseMessage): string;
     getMessageSubtitleContent(message: CometChat.BaseMessage): string;
-    getMessageSubtitleHtml(message: CometChat.BaseMessage): string;
+    getMessageSubtitleHtml(message: CometChat.BaseMessage, withSender?: boolean): string;
     // (undocumented)
     getMessageTitle(message: CometChat.BaseMessage): string;
+    getSubtitleDir(text: string): CometChatTextDirection;
     getSubtitleIconType(message: CometChat.BaseMessage): MediaPreviewType | null;
     getSubtitleSenderPrefix(message: CometChat.BaseMessage): string;
     getTrailingViewType(message: CometChat.BaseMessage): 'image' | 'video' | 'date';
@@ -7016,6 +7083,7 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
     itemTemplate?: TemplateRef<{
         $implicit: CometChat.BaseMessage;
     }>;
+    get labelDir(): CometChatTextDirection;
     // (undocumented)
     leadingView?: TemplateRef<{
         $implicit: CometChat.BaseMessage;
@@ -7144,7 +7212,7 @@ export class CometChatSmartRepliesComponent implements OnDestroy, OnChanges, Aft
     // (undocumented)
     user?: CometChat.User;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSmartRepliesComponent, "cometchat-smart-replies", never, { "message": { "alias": "message"; "required": false; }; "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "keywords": { "alias": "keywords"; "required": false; }; "delayDuration": { "alias": "delayDuration"; "required": false; }; }, { "replyClick": "replyClick"; "closeClick": "closeClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatSmartRepliesComponent, "cometchat-smart-replies", never, { "message": { "alias": "message"; "required": false; }; "user": { "alias": "user"; "required": false; }; "group": { "alias": "group"; "required": false; }; "keywords": { "alias": "keywords"; "required": false; }; "delayDuration": { "alias": "delayDuration"; "required": false; }; }, { "replyClick": "replyClick"; "closeClick": "closeClick"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatSmartRepliesComponent, never>;
 }
@@ -7158,7 +7226,7 @@ export class CometChatStickerBubbleComponent implements OnChanges {
     ngOnChanges(changes: SimpleChanges): void;
     stickerUrl: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatStickerBubbleComponent, "cometchat-sticker-bubble", never, { "message": { "alias": "message"; "required": false; }; "alignment": { "alias": "alignment"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatStickerBubbleComponent, "cometchat-sticker-bubble", never, { "message": { "alias": "message"; "required": false; }; "alignment": { "alias": "alignment"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatStickerBubbleComponent, never>;
 }
@@ -7222,7 +7290,7 @@ export class CometChatStickersKeyboardComponent implements OnInit, OnDestroy {
     trackByStickerUrl(_index: number, sticker: StickerItem): string;
     trapFocus: boolean;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatStickersKeyboardComponent, "cometchat-stickers-keyboard", never, { "errorStateText": { "alias": "errorStateText"; "required": false; }; "emptyStateText": { "alias": "emptyStateText"; "required": false; }; "autoFocus": { "alias": "autoFocus"; "required": false; }; "trapFocus": { "alias": "trapFocus"; "required": false; }; }, { "stickerClick": "stickerClick"; "closeKeyboard": "closeKeyboard"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatStickersKeyboardComponent, "cometchat-stickers-keyboard", never, { "errorStateText": { "alias": "errorStateText"; "required": false; }; "emptyStateText": { "alias": "emptyStateText"; "required": false; }; "autoFocus": { "alias": "autoFocus"; "required": false; }; "trapFocus": { "alias": "trapFocus"; "required": false; }; }, { "stickerClick": "stickerClick"; "closeKeyboard": "closeKeyboard"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatStickersKeyboardComponent, never>;
 }
@@ -7247,7 +7315,7 @@ export class CometChatStreamMessageBubble implements OnInit {
     // (undocumented)
     readonly toolExecutionText: _angular_core.WritableSignal<string>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatStreamMessageBubble, "cometchat-stream-message-bubble", never, { "chatId": { "alias": "chatId"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatStreamMessageBubble, "cometchat-stream-message-bubble", never, { "chatId": { "alias": "chatId"; "required": true; "isSignal": true; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatStreamMessageBubble, never>;
 }
@@ -7428,10 +7496,13 @@ export class CometChatTextBubbleComponent implements OnInit, OnChanges, AfterVie
     // (undocumented)
     translatedTextOverride?: string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatTextBubbleComponent, "cometchat-text-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "translatedTextOverride": { "alias": "translatedTextOverride"; "required": false; }; }, { "linkClick": "linkClick"; "mentionClick": "mentionClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatTextBubbleComponent, "cometchat-text-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "translatedTextOverride": { "alias": "translatedTextOverride"; "required": false; }; }, { "linkClick": "linkClick"; "mentionClick": "mentionClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatTextBubbleComponent, never>;
 }
+
+// @public
+export type CometChatTextDirection = 'ltr' | 'rtl';
 
 // @public
 export abstract class CometChatTextFormatter {
@@ -7476,6 +7547,7 @@ export class CometChatThreadHeaderComponent implements OnInit, OnDestroy, OnChan
     get isFollowingThread(): boolean;
     // (undocumented)
     get isMediaMessage(): boolean;
+    get labelDir(): CometChatTextDirection;
     // (undocumented)
     get mediaIcon(): string | null;
     // (undocumented)
@@ -7513,7 +7585,7 @@ export class CometChatThreadHeaderComponent implements OnInit, OnDestroy, OnChan
     get threadSubscriptionLabel(): string;
     trailingView?: TemplateRef<unknown>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatThreadHeaderComponent, "cometchat-thread-header", never, { "parentMessage": { "alias": "parentMessage"; "required": false; }; "replyCount": { "alias": "replyCount"; "required": false; }; "hideThreadSubscriptionToggle": { "alias": "hideThreadSubscriptionToggle"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "closeClick": "closeClick"; "backClick": "backClick"; "threadSubscriptionChange": "threadSubscriptionChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatThreadHeaderComponent, "cometchat-thread-header", never, { "parentMessage": { "alias": "parentMessage"; "required": false; }; "replyCount": { "alias": "replyCount"; "required": false; }; "hideThreadSubscriptionToggle": { "alias": "hideThreadSubscriptionToggle"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "closeClick": "closeClick"; "backClick": "backClick"; "threadSubscriptionChange": "threadSubscriptionChange"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatThreadHeaderComponent, never>;
 }
@@ -7528,6 +7600,7 @@ export class CometChatThreadViewComponent implements OnInit, OnDestroy {
     get hasUnreadReplies(): boolean;
     get isIndicatorMode(): boolean;
     get isPanelMode(): boolean;
+    get labelDir(): CometChatTextDirection;
     mode: 'indicator' | 'panel';
     ngOnDestroy(): void;
     ngOnInit(): void;
@@ -7536,13 +7609,14 @@ export class CometChatThreadViewComponent implements OnInit, OnDestroy {
     get panelAriaLabel(): string;
     parentMessage?: CometChat.BaseMessage;
     replyCount: number;
+    // (undocumented)
     get replyCountText(): string;
     get shouldDisplay(): boolean;
     threadClick: EventEmitter<_cometchat_chat_sdk_javascript.BaseMessage>;
     readonly threadIconUrl: string;
     unreadReplyCount: number;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatThreadViewComponent, "cometchat-thread-view", never, { "mode": { "alias": "mode"; "required": false; }; "replyCount": { "alias": "replyCount"; "required": false; }; "unreadReplyCount": { "alias": "unreadReplyCount"; "required": false; }; "parentMessage": { "alias": "parentMessage"; "required": false; }; "announceOnOpen": { "alias": "announceOnOpen"; "required": false; }; }, { "threadClick": "threadClick"; "closeClick": "closeClick"; }, never, ["*"], true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatThreadViewComponent, "cometchat-thread-view", never, { "mode": { "alias": "mode"; "required": false; }; "replyCount": { "alias": "replyCount"; "required": false; }; "unreadReplyCount": { "alias": "unreadReplyCount"; "required": false; }; "parentMessage": { "alias": "parentMessage"; "required": false; }; "announceOnOpen": { "alias": "announceOnOpen"; "required": false; }; }, { "threadClick": "threadClick"; "closeClick": "closeClick"; }, never, ["*"], true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatThreadViewComponent, never>;
 }
@@ -7577,7 +7651,7 @@ export class CometChatToastComponent implements OnInit, OnDestroy {
     toastClosed: EventEmitter<void>;
     type: ToastType;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatToastComponent, "cometchat-toast", never, { "text": { "alias": "text"; "required": false; }; "type": { "alias": "type"; "required": false; }; "duration": { "alias": "duration"; "required": false; }; "showCloseButton": { "alias": "showCloseButton"; "required": false; }; "dismissOnEscape": { "alias": "dismissOnEscape"; "required": false; }; "inline": { "alias": "inline"; "required": false; }; }, { "toastClosed": "toastClosed"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatToastComponent, "cometchat-toast", never, { "text": { "alias": "text"; "required": false; }; "type": { "alias": "type"; "required": false; }; "duration": { "alias": "duration"; "required": false; }; "showCloseButton": { "alias": "showCloseButton"; "required": false; }; "dismissOnEscape": { "alias": "dismissOnEscape"; "required": false; }; "inline": { "alias": "inline"; "required": false; }; }, { "toastClosed": "toastClosed"; }, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatToastComponent, never>;
 }
@@ -7606,7 +7680,7 @@ export class CometChatToolCallArgumentBubble {
     readonly message: _angular_core.InputSignal<_cometchat_chat_sdk_javascript.AIToolArgumentMessage>;
     readonly toolCalls: _angular_core.Signal<_cometchat_chat_sdk_javascript.AIToolCall[]>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatToolCallArgumentBubble, "cometchat-toolcall-argument-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatToolCallArgumentBubble, "cometchat-toolcall-argument-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatToolCallArgumentBubble, never>;
 }
@@ -7617,7 +7691,7 @@ export class CometChatToolCallResultBubble {
     readonly message: _angular_core.InputSignal<_cometchat_chat_sdk_javascript.AIToolResultMessage>;
     readonly resultText: _angular_core.Signal<string>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatToolCallResultBubble, "cometchat-toolcall-result-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatToolCallResultBubble, "cometchat-toolcall-result-bubble", never, { "message": { "alias": "message"; "required": true; "isSignal": true; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatToolCallResultBubble, never>;
 }
@@ -7625,19 +7699,21 @@ export class CometChatToolCallResultBubble {
 // @public
 export class CometChatTypingIndicatorComponent {
     get ariaLabel(): string;
+    // (undocumented)
     displayText: _angular_core.Signal<string>;
     get firstTypingUserName(): string;
     get hasTypingUsers(): boolean;
     set isGroupChat(value: boolean);
     // (undocumented)
     get isGroupChat(): boolean;
+    get labelDir(): CometChatTextDirection;
     get secondTypingUserName(): string;
     set typingUsers(value: CometChat.TypingIndicator[]);
     // (undocumented)
     get typingUsers(): CometChat.TypingIndicator[];
     get typingUsersCount(): number;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatTypingIndicatorComponent, "cometchat-typing-indicator", never, { "typingUsers": { "alias": "typingUsers"; "required": false; }; "isGroupChat": { "alias": "isGroupChat"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatTypingIndicatorComponent, "cometchat-typing-indicator", never, { "typingUsers": { "alias": "typingUsers"; "required": false; }; "isGroupChat": { "alias": "isGroupChat"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatBaseLayoutDirectionDirective; inputs: {}; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatTypingIndicatorComponent, never>;
 }
@@ -7789,6 +7865,7 @@ export class CometChatUIKit {
     static sendTextMessage(message: CometChat.TextMessage): Promise<CometChat.BaseMessage>;
     // (undocumented)
     sendTextMessage(message: CometChat.TextMessage): Promise<CometChat.BaseMessage>;
+    static setLayoutDirection(direction: CometChatLayoutDirection): void;
     // (undocumented)
     static setLogLevel(level: LogLevel): void;
     // (undocumented)
@@ -8170,7 +8247,7 @@ export class CometChatUserItemComponent {
     // (undocumented)
     get userStatus(): string;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatUserItemComponent, "cometchat-user-item", never, { "user": { "alias": "user"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemSelect": "itemSelect"; "contextMenuOpen": "contextMenuOpen"; "contextMenuOptionClick": "contextMenuOptionClick"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatUserItemComponent, "cometchat-user-item", never, { "user": { "alias": "user"; "required": true; }; "isActive": { "alias": "isActive"; "required": false; }; "isSelected": { "alias": "isSelected"; "required": false; }; "isFocused": { "alias": "isFocused"; "required": false; }; "tabIndex": { "alias": "tabIndex"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "contextMenuOptions": { "alias": "contextMenuOptions"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; }, { "itemClick": "itemClick"; "itemSelect": "itemSelect"; "contextMenuOpen": "contextMenuOpen"; "contextMenuOptionClick": "contextMenuOptionClick"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatUserItemComponent, never>;
 }
@@ -8400,7 +8477,7 @@ export class CometChatUsersComponent implements OnInit, OnDestroy {
     // (undocumented)
     usersRequestBuilder?: CometChat.UsersRequestBuilder;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatUsersComponent, "cometchat-users", never, { "hideSearch": { "alias": "hideSearch"; "required": false; }; "showSectionHeader": { "alias": "showSectionHeader"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "disableLoadingState": { "alias": "disableLoadingState"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "showSelectedUsersPreview": { "alias": "showSelectedUsersPreview"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "usersRequestBuilder": { "alias": "usersRequestBuilder"; "required": false; }; "searchRequestBuilder": { "alias": "searchRequestBuilder"; "required": false; }; "searchKeyword": { "alias": "searchKeyword"; "required": false; }; "sectionHeaderKey": { "alias": "sectionHeaderKey"; "required": false; }; "activeUser": { "alias": "activeUser"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "options": { "alias": "options"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "itemClick": "itemClick"; "select": "select"; "error": "error"; "empty": "empty"; "selectionChange": "selectionChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatUsersComponent, "cometchat-users", never, { "hideSearch": { "alias": "hideSearch"; "required": false; }; "showSectionHeader": { "alias": "showSectionHeader"; "required": false; }; "hideError": { "alias": "hideError"; "required": false; }; "disableLoadingState": { "alias": "disableLoadingState"; "required": false; }; "hideUserStatus": { "alias": "hideUserStatus"; "required": false; }; "showScrollbar": { "alias": "showScrollbar"; "required": false; }; "showSelectedUsersPreview": { "alias": "showSelectedUsersPreview"; "required": false; }; "disableDefaultContextMenu": { "alias": "disableDefaultContextMenu"; "required": false; }; "usersRequestBuilder": { "alias": "usersRequestBuilder"; "required": false; }; "searchRequestBuilder": { "alias": "searchRequestBuilder"; "required": false; }; "searchKeyword": { "alias": "searchKeyword"; "required": false; }; "sectionHeaderKey": { "alias": "sectionHeaderKey"; "required": false; }; "activeUser": { "alias": "activeUser"; "required": false; }; "selectionMode": { "alias": "selectionMode"; "required": false; }; "options": { "alias": "options"; "required": false; }; "headerView": { "alias": "headerView"; "required": false; }; "menuView": { "alias": "menuView"; "required": false; }; "loadingView": { "alias": "loadingView"; "required": false; }; "emptyView": { "alias": "emptyView"; "required": false; }; "errorView": { "alias": "errorView"; "required": false; }; "itemView": { "alias": "itemView"; "required": false; }; "leadingView": { "alias": "leadingView"; "required": false; }; "titleView": { "alias": "titleView"; "required": false; }; "subtitleView": { "alias": "subtitleView"; "required": false; }; "trailingView": { "alias": "trailingView"; "required": false; }; "listItemTemplate": { "alias": "listItemTemplate"; "required": false; }; "emptyStateTemplate": { "alias": "emptyStateTemplate"; "required": false; }; "errorStateTemplate": { "alias": "errorStateTemplate"; "required": false; }; "loadingStateTemplate": { "alias": "loadingStateTemplate"; "required": false; }; }, { "itemClick": "itemClick"; "select": "select"; "error": "error"; "empty": "empty"; "selectionChange": "selectionChange"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatUsersComponent, never>;
 }
@@ -8422,7 +8499,6 @@ export class CometChatVideoBubbleComponent implements OnInit, OnChanges, OnDestr
     protected formatDuration(seconds: number): string;
     // (undocumented)
     protected getOverflowAriaLabel(): string;
-    // (undocumented)
     protected getOverflowText(): string;
     // (undocumented)
     protected getThumbnailAriaLabel(index: number): string;
@@ -8485,7 +8561,7 @@ export class CometChatVideoBubbleComponent implements OnInit, OnChanges, OnDestr
         index: number;
     }>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatVideoBubbleComponent, "cometchat-video-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "videoClick": "videoClick"; "playerOpen": "playerOpen"; "playerClose": "playerClose"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatVideoBubbleComponent, "cometchat-video-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, { "videoClick": "videoClick"; "playerOpen": "playerOpen"; "playerClose": "playerClose"; }, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatVideoBubbleComponent, never>;
 }
@@ -8500,7 +8576,7 @@ export class CometChatVideosBubbleComponent {
     message: CometChat.MediaMessage;
     textFormatters?: CometChatTextFormatter[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatVideosBubbleComponent, "cometchat-videos-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatVideosBubbleComponent, "cometchat-videos-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; "disableInteraction": { "alias": "disableInteraction"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatVideosBubbleComponent, never>;
 }
@@ -8513,7 +8589,7 @@ export class CometChatVoiceNoteBubbleComponent {
     message: CometChat.MediaMessage;
     textFormatters?: CometChatTextFormatter[];
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatVoiceNoteBubbleComponent, "cometchat-voice-note-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatVoiceNoteBubbleComponent, "cometchat-voice-note-bubble", never, { "message": { "alias": "message"; "required": true; }; "alignment": { "alias": "alignment"; "required": false; }; "textFormatters": { "alias": "textFormatters"; "required": false; }; }, {}, never, never, true, [{ directive: typeof CometChatLayoutDirectionDirective; inputs: { "layoutDirection": "layoutDirection"; }; outputs: {}; }]>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatVoiceNoteBubbleComponent, never>;
 }
@@ -10411,8 +10487,10 @@ export enum RecordingType {
 export interface RelativeTimeConfig {
     hour?: string;
     hours?: string;
+    hoursPlural?: Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>;
     minute?: string;
     minutes?: string;
+    minutesPlural?: Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>;
 }
 
 // @public
@@ -10828,6 +10906,7 @@ export class UIKitSettings {
     getCallAppSettings(): any | undefined;
     // (undocumented)
     getClientHost(): string | undefined;
+    getLayoutDirection(): CometChatLayoutDirection;
     // (undocumented)
     getOfflineConfig(): CometChatOfflineConfig | undefined;
     // (undocumented)
@@ -10842,6 +10921,7 @@ export class UIKitSettings {
     isAutoEstablishSocketConnection(): boolean;
     // (undocumented)
     isCallingEnabled(): boolean;
+    layoutDirection: CometChatLayoutDirection;
     offlineConfig?: CometChatOfflineConfig;
     // (undocumented)
     region?: string;
@@ -10872,6 +10952,8 @@ export class UIKitSettingsBuilder {
     // (undocumented)
     clientHost?: string;
     // (undocumented)
+    layoutDirection?: CometChatLayoutDirection;
+    // (undocumented)
     offlineConfig?: CometChatOfflineConfig;
     // (undocumented)
     region?: string;
@@ -10889,6 +10971,7 @@ export class UIKitSettingsBuilder {
     setCallingEnabled(enabled: boolean): UIKitSettingsBuilder;
     // (undocumented)
     setClientHost(clientHost: string): UIKitSettingsBuilder;
+    setLayoutDirection(direction: CometChatLayoutDirection): UIKitSettingsBuilder;
     setOfflineConfig(config: CometChatOfflineConfig): UIKitSettingsBuilder;
     // (undocumented)
     setRegion(region: string): UIKitSettingsBuilder;

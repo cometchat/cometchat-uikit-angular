@@ -121,6 +121,16 @@
   color: var(--cometchat-conversation-summary-error-color, var(--cometchat-error-color, #f44336));
 }
 
+/* A label: it reads in the UI language's direction (styles/text-direction.css), so "start"
+   would be the language's start; it stays on the layout's start side (RTL). */
+:is(.cometchat-conversation-summary__empty, .cometchat-conversation-summary__error):dir(ltr) {
+  text-align: left;
+}
+
+:is(.cometchat-conversation-summary__empty, .cometchat-conversation-summary__error):dir(rtl) {
+  text-align: right;
+}
+
 /* Loading shimmer */
 .cometchat-conversation-summary__shimmer {
   display: flex;

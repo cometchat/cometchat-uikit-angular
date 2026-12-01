@@ -23,6 +23,7 @@ import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-l
 import { CometChatOption } from '../../modals/CometChatOption';
 import { Placement } from '../../Enums/Enums';
 import { COMETCHAT_GLOBAL_CONFIG, GlobalConfig } from '../../services/global-config.service';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 import { OfflineHubService } from '../../services/offline-hub.service';
 
 /**
@@ -47,6 +48,7 @@ import { OfflineHubService } from '../../services/offline-hub.service';
  */
 @Component({
   selector: 'cometchat-user-item',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, CometChatAvatarComponent, CometChatContextMenuComponent],

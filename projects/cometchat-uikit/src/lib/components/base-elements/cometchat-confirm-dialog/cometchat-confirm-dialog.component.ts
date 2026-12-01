@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { CometChatButtonComponent } from '../cometchat-button/cometchat-button.component';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
 import { FocusTrapService } from '../../../services/focus-trap.service';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatConfirmDialog is a dialog component for confirmation actions.
@@ -40,6 +41,7 @@ import { FocusTrapService } from '../../../services/focus-trap.service';
  */
 @Component({
   selector: 'cometchat-confirm-dialog',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, CometChatButtonComponent],

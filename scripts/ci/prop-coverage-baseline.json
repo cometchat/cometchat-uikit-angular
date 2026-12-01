@@ -1,5 +1,5 @@
 {
-  "measured": "2026-11-16",
+  "measured": "2026-11-26",
   "untested": [
     "CometChatAIAssistantChat.backClick (output)",
     "CometChatAIAssistantChat.greetingTemplate (input)",
@@ -163,7 +163,6 @@
     "CometChatPinnedMessagesComponent.textFormatters (input)",
     "CometChatPollBubbleComponent.voteError (output)",
     "CometChatPollBubbleComponent.voteUpdate (output)",
-    "CometChatPopoverComponent.constrainHorizontal (input)",
     "CometChatPopoverComponent.constrainVertical (input)",
     "CometChatPopoverComponent.disabled (input)",
     "CometChatPopoverComponent.useParentContainer (input)",
@@ -190,10 +189,8 @@
     "CometChatUsersComponent.trailingView (input)",
     "CometChatVideoBubbleComponent.disableInteraction (input)",
     "CometChatVideoBubbleComponent.textFormatters (input)",
-    "CometChatVideosBubbleComponent.alignment (input)",
     "CometChatVideosBubbleComponent.disableInteraction (input)",
     "CometChatVideosBubbleComponent.textFormatters (input)",
-    "CometChatVoiceNoteBubbleComponent.alignment (input)",
     "CometChatVoiceNoteBubbleComponent.textFormatters (input)"
   ]
 }

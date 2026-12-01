@@ -11,6 +11,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
+  formatLocaleNumber,
   formatDateFromPattern,
   isYesterday,
   formatDate,
@@ -335,5 +336,52 @@ describe('cachedByLanguage', () => {
     get('');
     get('');
     expect(build).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('formatLocaleNumber', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("writes the locale's digits, and the plain number without a usable locale", () => {
+    expect(formatLocaleNumber(1234, 'en-US')).toBe('1234');
+    expect(formatLocaleNumber(15, 'ar-u-nu-arab')).toBe('١٥');
+    expect(formatLocaleNumber(7)).toBe('7');
+    expect(formatLocaleNumber(7, 'not a locale')).toBe('7');
+  });
+
+  it('builds one formatter per locale, not one per call', () => {
+    const Original = Intl.NumberFormat;
+    const spy = vi
+      .spyOn(Intl, 'NumberFormat')
+      .mockImplementation(function (...args: ConstructorParameters<typeof Intl.NumberFormat>) {
+        return new Original(...args);
+      } as unknown as typeof Intl.NumberFormat);
+    for (let i = 0; i < 50; i++) {
+      formatLocaleNumber(i, 'fa-IR');
+      formatLocaleNumber(i, 'hi-IN');
+    }
+    expect(spy.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(formatLocaleNumber(3, 'fa-IR')).toBe('۳');
+  });
+
+  it("works out a locale's comma once, not once per formatted date", () => {
+    const Original = Intl.Locale;
+    const spy = vi
+      .spyOn(Intl, 'Locale')
+      .mockImplementation(function (...args: ConstructorParameters<typeof Intl.Locale>) {
+        return new Original(...args);
+      } as unknown as typeof Intl.Locale);
+    const date = new Date(Date.UTC(2024, 2, 5, 9, 7));
+    const t = (key: string) => key;
+    // Tags no other spec formats with, so the cache starts empty for them.
+    for (let i = 0; i < 50; i++) {
+      formatDateFromPattern(date, 'DD MMM, YYYY', 'UTC', 'ar-JO', t);
+      formatDateFromPattern(date, 'DD MMM, YYYY', 'UTC', 'en-IE', t);
+    }
+    const lookups = spy.mock.calls.length;
+    spy.mockRestore();
+    expect(lookups).toBeLessThanOrEqual(2);
+    expect(formatDateFromPattern(date, 'DD MMM, YYYY', 'UTC', 'ar-JO', t)).toContain('\u060C');
+    expect(formatDateFromPattern(date, 'DD MMM, YYYY', 'UTC', 'en-IE', t)).toContain(',');
   });
 });

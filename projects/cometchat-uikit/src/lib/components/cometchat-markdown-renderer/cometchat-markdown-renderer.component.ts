@@ -19,6 +19,8 @@ import { CometChatMarkdownParser, MarkdownNode, parseInline } from './cometchat-
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 import { HtmlSanitizerService } from '../../services/html-sanitizer.service';
 import type { Config as DOMPurifyConfig } from 'dompurify';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { firstStrongDirection } from '../../utils/layout-direction';
 
 /**
  * Walks a MarkdownNode[] AST and produces an HTML string.
@@ -50,16 +52,31 @@ function parseAndRenderInline(content: string, codeBlockIndex: { value: number }
   return renderToHtml(nodes, codeBlockIndex);
 }
 
+/**
+ * Text direction of the rendered blocks (RTL): each paragraph, heading, quote, list, list item
+ * and table follows its own text, so an English answer reads left to right in a right-to-left
+ * layout (bullets, quote bar and columns with it) and an Arabic one right to left.
+ *
+ * The `dir` is the direction of the block's first letter, as `dir="auto"` would pick, but
+ * written out: `dir="auto"` skips descendants that have a `dir` (a list would find none in its
+ * items), and falls back to left to right without a letter. A block with no letter (only
+ * numbers or emoji) gets no `dir` and follows its container.
+ */
+function blockDirAttr(innerHtml: string): string {
+  const dir = firstStrongDirection(innerHtml);
+  return dir ? ` dir="${dir}"` : '';
+}
+
 function renderNode(node: MarkdownNode, codeBlockIndex: { value: number }): string {
   switch (node.type) {
     case 'heading': {
       const lvl = node.level ?? 1;
       const inner = renderChildren(node, codeBlockIndex);
-      return `<h${lvl} class="cometchat-markdown-renderer__heading cometchat-markdown-renderer__heading--${lvl}">${inner}</h${lvl}>`;
+      return `<h${lvl}${blockDirAttr(inner)} class="cometchat-markdown-renderer__heading cometchat-markdown-renderer__heading--${lvl}">${inner}</h${lvl}>`;
     }
     case 'paragraph': {
       const inner = renderChildren(node, codeBlockIndex);
-      return `<p class="cometchat-markdown-renderer__paragraph">${inner}</p>`;
+      return `<p${blockDirAttr(inner)} class="cometchat-markdown-renderer__paragraph">${inner}</p>`;
     }
     case 'bold': {
       const inner = parseAndRenderInline(node.content ?? '', codeBlockIndex);
@@ -91,28 +108,29 @@ function renderNode(node: MarkdownNode, codeBlockIndex: { value: number }): stri
         `<div class="cometchat-markdown-renderer__code-header">` +
         langLabel +
         `<button data-copy-btn data-code-index="${idx}" class="cometchat-markdown-renderer__code-copy-btn" title="${CometChatLocalize.getLocalizedString('markdown_copy_code')}" aria-label="${CometChatLocalize.getLocalizedString('markdown_copy_code')}">` +
-        `<span class="cometchat-markdown-renderer__code-copy-icon"></span>` +
+        `<span class="cometchat-markdown-renderer__code-copy-icon cometchat-icon--mirror"></span>` +
         `</button>` +
         `</div>` +
-        `<pre><code class="language-${lang}">${escaped}</code></pre>` +
+        // dir="ltr": code reads left to right in every language (RTL).
+        `<pre dir="ltr"><code class="language-${lang}">${escaped}</code></pre>` +
         `</div>`
       );
     }
     case 'blockquote': {
       const inner = renderChildren(node, codeBlockIndex);
-      return `<blockquote class="cometchat-markdown-renderer__blockquote">${inner}</blockquote>`;
+      return `<blockquote${blockDirAttr(inner)} class="cometchat-markdown-renderer__blockquote">${inner}</blockquote>`;
     }
     case 'orderedList': {
       const inner = renderChildren(node, codeBlockIndex);
-      return `<ol class="cometchat-markdown-renderer__ordered-list">${inner}</ol>`;
+      return `<ol${blockDirAttr(inner)} class="cometchat-markdown-renderer__ordered-list">${inner}</ol>`;
     }
     case 'unorderedList': {
       const inner = renderChildren(node, codeBlockIndex);
-      return `<ul class="cometchat-markdown-renderer__unordered-list">${inner}</ul>`;
+      return `<ul${blockDirAttr(inner)} class="cometchat-markdown-renderer__unordered-list">${inner}</ul>`;
     }
     case 'listItem': {
       const inner = renderChildren(node, codeBlockIndex);
-      return `<li class="cometchat-markdown-renderer__list-item">${inner}</li>`;
+      return `<li${blockDirAttr(inner)} class="cometchat-markdown-renderer__list-item">${inner}</li>`;
     }
     case 'link': {
       const href = safeUrl(node.href, SAFE_LINK_SCHEMES) || '#';
@@ -143,7 +161,9 @@ function renderNode(node: MarkdownNode, codeBlockIndex: { value: number }): stri
         )
         .join('');
       return (
-        `<div class="cometchat-markdown-renderer__table-wrapper">` +
+        // On the wrapper: the columns run, and the table sits, in the direction of its first
+        // letter (RTL).
+        `<div${blockDirAttr(headerHtml + rowsHtml)} class="cometchat-markdown-renderer__table-wrapper">` +
         `<table class="cometchat-markdown-renderer__table">` +
         `<thead class="cometchat-markdown-renderer__table-head"><tr class="cometchat-markdown-renderer__table-row">${headerHtml}</tr></thead>` +
         `<tbody class="cometchat-markdown-renderer__table-body">${rowsHtml}</tbody>` +
@@ -176,8 +196,8 @@ const MARKDOWN_SANITIZE_CONFIG: DOMPurifyConfig = {
     'u', 'ul',
   ],
   ALLOWED_ATTR: [
-    'alt', 'aria-label', 'class', 'data-code-index', 'data-copy-btn', 'data-img-click', 'href', 'rel',
-    'src', 'target', 'title',
+    'alt', 'aria-label', 'class', 'data-code-index', 'data-copy-btn', 'data-img-click', 'dir', 'href',
+    'rel', 'src', 'target', 'title',
   ],
   ALLOW_DATA_ATTR: false,
   ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
@@ -223,6 +243,7 @@ interface ParseResult {
 
 @Component({
   selector: 'cometchat-markdown-renderer',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -406,6 +406,34 @@ describe('CometChatFullScreenViewerComponent', () => {
       expect(indexDisplay?.textContent).toContain('2');
     });
 
+    // RTL: "1 of 5" read "of 5 1" in a right-to-left layout. The counter reads in the UI language's
+    // direction (styles/text-direction.css, checked in styles/text-direction.spec.ts) and uses the
+    // locale's digits.
+    it('shows the counter as "1 of 2"', () => {
+      component.attachments = [
+        { url: 'https://example.com/img1.jpg', type: 'image' as const, name: 'img1.jpg' },
+        { url: 'https://example.com/img2.jpg', type: 'image' as const, name: 'img2.jpg' },
+      ];
+      component.isOpen = true;
+      fixture.detectChanges();
+      expect(getIndexDisplay()?.textContent?.replace(/\s+/g, ' ').trim()).toBe('1 of 2');
+    });
+
+    it('writes the counter numbers in Arabic digits in Arabic', () => {
+      CometChatLocalize.setCurrentLanguage('ar');
+      try {
+        component.attachments = [
+          { url: 'https://example.com/img1.jpg', type: 'image' as const, name: 'img1.jpg' },
+          { url: 'https://example.com/img2.jpg', type: 'image' as const, name: 'img2.jpg' },
+        ];
+        component.isOpen = true;
+        fixture.detectChanges();
+        expect(getIndexDisplay()?.textContent?.replace(/\s+/g, ' ').trim()).toBe('١ من ٢');
+      } finally {
+        CometChatLocalize.setCurrentLanguage('en-US');
+      }
+    });
+
     it('should show video error state when videoError is true', () => {
       component.url = 'https://example.com/video.mp4';
       component.mediaType = 'video';

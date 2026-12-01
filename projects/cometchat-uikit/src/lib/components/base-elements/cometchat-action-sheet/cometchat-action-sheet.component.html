@@ -16,6 +16,7 @@
       >
         <div
           class="cometchat-action-sheet__item-icon"
+          [class.cometchat-icon--mirror]="isMirroredIcon(action.iconURL)"
           [style.webkitMask]="action.iconURL ? 'url(' + action.iconURL + ') center center no-repeat' : null"
           [style.mask]="action.iconURL ? 'url(' + action.iconURL + ') center center no-repeat' : null"
         ></div>

@@ -14,6 +14,7 @@ import { CometChatButtonComponent } from '../cometchat-button/cometchat-button.c
 import { TranslatePipe } from '../../../resources/CometChatLocalize/translate.pipe';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
 import { LiveAnnouncerService } from '../../../services/live-announcer.service';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatChangeScope component provides a dialog for changing group member roles/scopes.
@@ -39,6 +40,7 @@ import { LiveAnnouncerService } from '../../../services/live-announcer.service';
  */
 @Component({
   selector: 'cometchat-change-scope',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, CometChatRadioButtonComponent, CometChatButtonComponent, TranslatePipe],

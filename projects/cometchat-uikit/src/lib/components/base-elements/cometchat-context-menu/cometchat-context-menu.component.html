@@ -24,6 +24,7 @@
               <div
                 class="cometchat-menu-list__main-menu-item-icon cometchat-menu-list__main-menu-item-icon-{{ getItemId(item) }}"
                 [ngStyle]="getIconStyle(item)"
+                [class.cometchat-icon--mirror]="isIconMirrored(item)"
               ></div>
             </div>
           </div>
@@ -128,6 +129,7 @@
             *ngIf="item.iconURL"
             class="cometchat-menu-list__sub-menu-list-item-icon cometchat-menu-list__sub-menu-list-item-icon-{{ getItemId(item) }}"
             [ngStyle]="getIconStyle(item)"
+            [class.cometchat-icon--mirror]="isIconMirrored(item)"
           ></div>
           <label class="cometchat-menu-list__sub-menu-item-title cometchat-menu-list__sub-menu-item-title-{{ getItemId(item) }}">
             {{ getItemTitle(item) }}
@@ -137,7 +139,7 @@
                chevron and no result on click-through. -->
           <span
             *ngIf="hasChildren(item)"
-            class="cometchat-menu-list__group-chevron"
+            class="cometchat-menu-list__group-chevron cometchat-icon--mirror"
             aria-hidden="true"
           ></span>
 
@@ -146,7 +148,7 @@
             #groupFlyoutRef
             class="cometchat-menu-list__group-flyout"
             [class.cometchat-menu-list__group-flyout--flip]="groupFlyoutFlipped"
-            [style.left.px]="groupFlyoutShift"
+            [style.inset-inline-start.px]="groupFlyoutShift"
             role="menu"
             [attr.aria-label]="getItemTitle(item)"
           >
@@ -165,6 +167,7 @@
                 *ngIf="child.iconURL"
                 class="cometchat-menu-list__sub-menu-list-item-icon cometchat-menu-list__sub-menu-list-item-icon-{{ getItemId(child) }}"
                 [ngStyle]="getIconStyle(child)"
+                [class.cometchat-icon--mirror]="isIconMirrored(child)"
               ></div>
               <label class="cometchat-menu-list__sub-menu-item-title cometchat-menu-list__sub-menu-item-title-{{ getItemId(child) }}">
                 {{ getItemTitle(child) }}

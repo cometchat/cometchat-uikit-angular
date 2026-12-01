@@ -20,6 +20,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { CometChatLogger } from '../../../utils/CometChatLogger';
 import { TranslatePipe } from '../../../resources/CometChatLocalize/translate.pipe';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * Structured error context emitted when an error is caught.
@@ -56,6 +57,7 @@ export interface ErrorContext {
  */
 @Component({
   selector: 'cometchat-error-boundary',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `

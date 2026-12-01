@@ -38,6 +38,7 @@ import type {
 import { CometChatMessageEvents } from '../../events/CometChatMessageEvents';
 import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe';
 import { cardPayloadToJson, safeString } from '../../utils/card-utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /** Payload emitted by the bubble's `onCardAction` output. */
 export interface CardBubbleAction {
@@ -47,6 +48,7 @@ export interface CardBubbleAction {
 
 @Component({
   selector: 'cometchat-card-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-card-bubble.component.html',
   styleUrls: ['./cometchat-card-bubble.component.css'],

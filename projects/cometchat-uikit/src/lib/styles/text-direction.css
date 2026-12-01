@@ -1,0 +1,140 @@
+/*
+ * Right-to-left: text direction of the kit's own labels (RTL plan NG3.2; React 07e47806d)
+ *
+ * A label is written in the UI language, so it reads in that language's direction whatever the
+ * layout direction is: an English label in a right-to-left layout keeps its punctuation at the
+ * end ("Oops!", "Something went wrong. Please try again.", "Search..."), an Arabic one in a
+ * left-to-right layout reads right to left. Its place in the layout (centred, or on the start
+ * side) still follows the layout.
+ *
+ * - The UI language's direction is `--cometchat-language-direction`, set from the
+ *   `data-cometchat-language-direction` attribute that `CometChatLocalize.init()` (and so
+ *   `setCurrentLanguage()`) writes on the page body. Without it, labels read left to right, the
+ *   direction of the kit's default language.
+ * - Labels inside a component's own template can bind `labelDirection()` (utils/bidi-text.ts)
+ *   instead; the ones listed here are the kit's empty, error and dialog texts.
+ * - A label aligned to the start side gets `text-align: left/right` from `:dir()` in its
+ *   component's stylesheet: with its own direction, "start" would be the language's start.
+ * - Global (imported by css-variables.css), so it reaches every component whatever its view
+ *   encapsulation. Zero specificity, so a component's own rules still win.
+ */
+[data-cometchat-language-direction='ltr'] {
+  --cometchat-language-direction: ltr;
+}
+
+[data-cometchat-language-direction='rtl'] {
+  --cometchat-language-direction: rtl;
+}
+
+:where(
+    /* Dialogs */
+    .cometchat-confirm-dialog__content-title,
+    .cometchat-confirm-dialog__content-description,
+    .cometchat-flag-message-dialog__header-subtitle,
+    .cometchat-change-scope__title,
+    .cometchat-change-scope__description,
+    /* Call screens ("Calling...") */
+    .cometchat-outgoing-call__subtitle,
+    /* Gallery position ("1 of 5") */
+    .cometchat-fullscreen-viewer__index-display,
+    /* Toasts ("Message copied to clipboard.") */
+    .cometchat-toast__text,
+    /* Empty and error states */
+    .cometchat-ai-assistant-chat-history__empty-title,
+    .cometchat-ai-assistant-chat-history__empty-subtitle,
+    .cometchat-ai-assistant-chat-history__error-title,
+    .cometchat-ai-assistant-chat-history__error-subtitle,
+    .cometchat-attachment-tile__error-text,
+    .cometchat-call-logs__empty-state-view-body-title,
+    .cometchat-call-logs__empty-state-view-body-description,
+    .cometchat-call-logs__error-state-view-body-title,
+    .cometchat-call-logs__error-state-view-body-description,
+    .cometchat-conversation-starter__empty-text,
+    .cometchat-conversation-starter__error-text,
+    .cometchat-conversation-summary__empty,
+    .cometchat-conversation-summary__error,
+    .cometchat-conversations__empty-title,
+    .cometchat-conversations__empty-message,
+    .cometchat-conversations__error-title,
+    .cometchat-conversations__error-message,
+    .cometchat-fullscreen-viewer__error-text,
+    .cometchat-group-members__empty-state-view-title,
+    .cometchat-group-members__empty-state-view-subtitle,
+    .cometchat-group-members__error-state-view-title,
+    .cometchat-group-members__error-state-view-subtitle,
+    .cometchat-groups__empty-state-view-title,
+    .cometchat-groups__empty-state-view-subtitle,
+    .cometchat-groups__error-state-view-title,
+    .cometchat-groups__error-state-view-subtitle,
+    .cometchat-media-recorder__inline-error-text,
+    .cometchat-message-composer__error-text,
+    .cometchat-message-composer__file-size-error-message,
+    .cometchat-message-information__empty-text,
+    .cometchat-message-information__error-text,
+    .cometchat-message-list__error-text,
+    .cometchat-message-list__bubble-error-text,
+    .cometchat-notification-feed__empty-title,
+    .cometchat-notification-feed__empty-subtitle,
+    .cometchat-notification-feed__error-title,
+    .cometchat-notification-feed__error-subtitle,
+    .cometchat-notification-feed__pagination-error-text,
+    .cometchat-paginated-list__error-message,
+    .cometchat-pinned-messages__empty-title,
+    .cometchat-pinned-messages__empty-subtitle,
+    .cometchat-pinned-messages__state > p,
+    .cometchat-reaction-list__empty-text,
+    .cometchat-saved-messages__empty-title,
+    .cometchat-saved-messages__empty-subtitle,
+    .cometchat-saved-messages__state > p,
+    .cometchat-search__initial-view-title,
+    .cometchat-search__initial-view-subtitle,
+    .cometchat-search__empty-view-body-title,
+    .cometchat-search__empty-view-body-description,
+    .cometchat-search__error-view-body-title,
+    .cometchat-search__error-view-body-description,
+    .cometchat-smart-replies__empty-text,
+    .cometchat-smart-replies__error-text,
+    .cometchat-stickers-keyboard__empty-text,
+    .cometchat-stickers-keyboard__error-text,
+    .cometchat-users__empty-state-view-title,
+    .cometchat-users__empty-state-view-subtitle,
+    .cometchat-users__error-state-view-title,
+    .cometchat-users__error-state-view-subtitle
+  ) {
+  direction: var(--cometchat-language-direction, ltr);
+  unicode-bidi: isolate;
+}
+
+/* Placeholders: `direction` does not reach ::placeholder, so a placeholder takes its direction
+   from its own text, which is the UI language's ("Search...", not "...Search"), and sits on the
+   layout's start side. The text typed in these fields keeps its own direction (unicode-bidi:
+   plaintext on the field, in its component's stylesheet). */
+:where(
+    .cometchat-search-bar__input,
+    .cometchat-search__input input,
+    .cometchat-flag-message-dialog__remark-input,
+    .cometchat-create-poll__input,
+    .cometchat-link-dialog__input
+  )::placeholder {
+  unicode-bidi: plaintext;
+}
+
+:where(
+    .cometchat-search-bar__input,
+    .cometchat-search__input input,
+    .cometchat-flag-message-dialog__remark-input,
+    .cometchat-create-poll__input,
+    .cometchat-link-dialog__input
+  ):dir(ltr)::placeholder {
+  text-align: left;
+}
+
+:where(
+    .cometchat-search-bar__input,
+    .cometchat-search__input input,
+    .cometchat-flag-message-dialog__remark-input,
+    .cometchat-create-poll__input,
+    .cometchat-link-dialog__input
+  ):dir(rtl)::placeholder {
+  text-align: right;
+}

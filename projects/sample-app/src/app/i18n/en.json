@@ -43,6 +43,12 @@
   "selector_create_conversation": "Create conversation",
   "selector_saved_messages": "Saved messages",
   "selector_logout": "Log Out",
+  "kit_direction": "Kit direction",
+  "kit_direction_auto": "Auto",
+  "kit_direction_ltr": "Left to right",
+  "kit_direction_rtl": "Right to left",
+  "language": "Language",
+  "language_system": "System language",
   "details_delete_group": "Delete Group",
   "details_banned_members": "Banned Members",
   "details_transfer_ownership": "Transfer Ownership",
@@ -113,5 +119,7 @@
   "copy_failed": "Could not copy.",
   "no_conversation_to_send_to": "No conversation to send to.",
   "call_initiated": "Call initiated.",
-  "card_action_no_handler": "No handler for \"{id}\"."
+  "card_action_no_handler": "No handler for \"{id}\".",
+  "group_member_count_one": "Members",
+  "group_member_count_other": "Members"
 }

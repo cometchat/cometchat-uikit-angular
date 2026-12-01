@@ -29,6 +29,8 @@ import { CometChatFullScreenViewerComponent } from '../base-elements/cometchat-f
 import { MediaControlsService } from '../../services/media-controls.service';
 import { formatVideoDuration, cleanupPipResources } from './cometchat-video-bubble.utils';
 import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatter';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { formatCount } from '../../utils/bidi-text';
 import { CachedMediaUrls } from '../../utils/offline/media';
 import { OfflineHubService } from '../../services/offline-hub.service';
 
@@ -46,6 +48,7 @@ export type { MediaAttachment, MediaLayoutType } from '../../modals/MediaAttachm
  */
 @Component({
   selector: 'cometchat-video-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-video-bubble.component.html',
   styleUrls: ['./cometchat-video-bubble.component.css'],
@@ -220,9 +223,10 @@ export class CometChatVideoBubbleComponent implements OnInit, OnChanges, OnDestr
     this.cdr.markForCheck();
   }
 
+  /** "+3", the count in the UI locale's digits ("+٣" in Arabic). */
   protected getOverflowText(): string {
     const template = CometChatLocalize.getLocalizedString('video_bubble_overflow_more');
-    return template.replace('{count}', () => this.overflowCount.toString());
+    return template.replace('{count}', () => formatCount(this.overflowCount));
   }
 
   protected formatDuration(seconds: number): string {

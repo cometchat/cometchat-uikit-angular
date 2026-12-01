@@ -76,6 +76,8 @@ import {CometChatUIKitConstants} from '../../constants';
 import {CometChatActionsIcon} from '../../modals/CometChatActionsIcon';
 
 import {CometChatUIEvents, IPanel,} from '../../events/CometChatUIEvents';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { formatCount } from '../../utils/bidi-text';
 
 export interface MessageListItem {
   type: 'message' | 'date-separator';
@@ -94,6 +96,7 @@ export interface MessageListItem {
 }
 @Component({
   selector: 'cometchat-message-list',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CometChatPinSaveConfirmDialogComponent,
@@ -119,6 +122,8 @@ export interface MessageListItem {
 })
 export class CometChatMessageListComponent implements OnInit, OnDestroy, OnChanges, AfterViewInit, AfterViewChecked {
   readonly shimmerList = CometChatUIKitConstants.shimmerList;
+  /** The unread badge's count in the UI locale's digits ("٥" in Arabic). */
+  protected readonly formatCount = formatCount;
   private messageListService = inject(MessageListService);
   private offlineHubService = inject(OfflineHubService);
   private chatStateService = inject(ChatStateService);

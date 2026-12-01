@@ -54,7 +54,8 @@
       <ng-container *ngTemplateOutlet="titleView; context: { $implicit: user }"></ng-container>
     } @else {
       <div class="cometchat-user-item__title">
-        <span class="cometchat-user-item__title-text">
+        <!-- dir="auto": a name keeps its own direction and is cut at its own end (RTL). -->
+        <span class="cometchat-user-item__title-text" dir="auto">
           {{ avatarName }}
         </span>
       </div>

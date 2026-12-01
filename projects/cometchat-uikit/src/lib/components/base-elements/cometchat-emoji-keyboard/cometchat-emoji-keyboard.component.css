@@ -3,11 +3,16 @@
 .cometchat-emoji-keyboard {
   display: flex;
   flex-direction: column;
-  width: var(--cometchat-emoji-keyboard-width, 300px);
+  /* 320px and a 4px grid gap (the React kit's): 8 columns of 32px fit inside the 12px padding. */
+  width: var(--cometchat-emoji-keyboard-width, 320px);
+  /* The border sits inside the width, so the keyboard stays exactly as wide as its popover. */
+  box-sizing: border-box;
   height: var(--cometchat-emoji-keyboard-height, 380px);
   background: var(--cometchat-emoji-keyboard-background, var(--cometchat-background-color-01));
   border-radius: var(--cometchat-emoji-keyboard-border-radius, var(--cometchat-radius-3, 12px));
-  box-shadow: var(--cometchat-emoji-keyboard-box-shadow, 0 4px 12px rgba(0, 0, 0, 0.15));
+  /* The React kit's raised surface: a soft two-layer shadow and a light border. */
+  border: var(--cometchat-emoji-keyboard-border, 1px solid var(--cometchat-border-color-light));
+  box-shadow: var(--cometchat-emoji-keyboard-box-shadow, 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03));
 }
 
 /* Search bar */
@@ -107,7 +112,7 @@
 .cometchat-emoji-keyboard__emoji-list {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: var(--cometchat-emoji-keyboard-emoji-grid-gap, var(--cometchat-spacing-2, 8px));
+  gap: var(--cometchat-emoji-keyboard-emoji-grid-gap, var(--cometchat-spacing-1, 4px));
 }
 
 .cometchat-emoji-keyboard__list-item {

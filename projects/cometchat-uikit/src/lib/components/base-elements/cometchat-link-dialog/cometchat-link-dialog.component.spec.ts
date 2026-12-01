@@ -13,6 +13,8 @@
  * Validates: Requirements 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 3.1,
  *            10.2, 10.3, 10.5, 14.4, 14.5, 15.7
  */
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ensureSdkReady, sdkCleanup } from '../../../testing';
 import { CometChatLinkDialogComponent, LinkData } from './cometchat-link-dialog.component';
@@ -438,6 +440,24 @@ describe('CometChatLinkDialogComponent', () => {
   // DOM Rendering
   // ---------------------------------------------------------------------------
   describe('DOM Rendering', () => {
+    it('keeps the URL field left to right whatever its text; the link text follows its own', () => {
+      fixture.detectChanges();
+      // The test runner doesn't load component stylesheets: apply this one to the rendered DOM.
+      const style = document.createElement('style');
+      style.textContent = fs.readFileSync(path.join(__dirname, 'cometchat-link-dialog.component.css'), 'utf8');
+      document.head.appendChild(style);
+      try {
+        const url = el.querySelector('#link-url-input') as HTMLInputElement;
+        const text = getTextInput() as HTMLInputElement;
+        expect(url.getAttribute('dir')).toBe('ltr');
+        // `unicode-bidi: plaintext` would lay out a URL that starts with an Arabic letter RTL.
+        expect(getComputedStyle(url).unicodeBidi).not.toBe('plaintext');
+        expect(getComputedStyle(text).unicodeBidi).toBe('plaintext');
+      } finally {
+        style.remove();
+      }
+    });
+
     it('should render BEM block class .cometchat-link-dialog', () => {
       fixture.detectChanges();
       expect(getDialog()).toBeTruthy();

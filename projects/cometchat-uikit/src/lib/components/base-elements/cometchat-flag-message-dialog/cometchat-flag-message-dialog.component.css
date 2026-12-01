@@ -104,7 +104,7 @@
 .cometchat-flag-message-dialog__header {
   padding: var(--cometchat-padding-4, 16px);
   border-bottom: 1px solid var(--cometchat-border-color-light, #F5F5F5);
-  border-left: 1px solid var(--cometchat-border-color-light, #F5F5F5);
+  border-inline-start: 1px solid var(--cometchat-border-color-light, #F5F5F5);
   background: var(--cometchat-background-color-01, #FFF);
 }
 
@@ -130,12 +130,22 @@
 }
 
 .cometchat-flag-message-dialog__header-subtitle {
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   color: var(--cometchat-neutral-color-600, #727272);
   text-overflow: ellipsis;
   font: var(--cometchat-flag-message-dialog-description-font, var(--cometchat-font-body-regular, 400 14px Roboto));
   font-style: normal;
+}
+
+/* A label: it reads in the UI language's direction (styles/text-direction.css), so "start"
+   would be the language's start; it stays on the layout's start side (RTL). */
+.cometchat-flag-message-dialog__header-subtitle:dir(ltr) {
+  text-align: left;
+}
+
+.cometchat-flag-message-dialog__header-subtitle:dir(rtl) {
+  text-align: right;
 }
 
 /* ==================== Body ==================== */
@@ -166,7 +176,7 @@
   font: var(--cometchat-font-body-regular, 400 14px Roboto);
   padding: var(--cometchat-padding-1, 4px) var(--cometchat-padding-2, 8px);
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  text-align: left;
+  text-align: start;
 }
 
 .cometchat-flag-message-dialog__reason:hover {
@@ -241,7 +251,22 @@
   color: var(--cometchat-flag-message-dialog-remark-counter-color, var(--cometchat-text-color-tertiary, #B8B8B8));
   font: var(--cometchat-flag-message-dialog-remark-counter-font, var(--cometchat-font-caption1-regular, 400 12px Roboto));
   font-style: normal;
+  text-align: end;
+}
+
+/* The remark label and counter carry the UI language's dir (template), so their own start and end
+   are the language's; they stay on the layout's start and end sides (RTL). */
+.cometchat-flag-message-dialog__remark:dir(ltr) > .cometchat-flag-message-dialog__remark-header:dir(rtl),
+.cometchat-flag-message-dialog__remark:dir(rtl) > .cometchat-flag-message-dialog__remark-header:dir(ltr) {
+  justify-content: flex-end;
+}
+
+.cometchat-flag-message-dialog__remark:dir(ltr) > .cometchat-flag-message-dialog__remark-counter {
   text-align: right;
+}
+
+.cometchat-flag-message-dialog__remark:dir(rtl) > .cometchat-flag-message-dialog__remark-counter {
+  text-align: left;
 }
 
 .cometchat-flag-message-dialog__remark-counter--limit {
@@ -320,4 +345,11 @@
   .cometchat-flag-message-dialog {
     width: 95%;
   }
+}
+/* Text the user types takes its own direction, so English typed in a right-to-left layout
+   reads "hello world." with the caret after the last letter; an empty field keeps the
+   layout's direction, and its placeholder reads in its own on the layout's start side
+   (styles/text-direction.css, RTL). */
+.cometchat-flag-message-dialog__remark-input {
+  unicode-bidi: plaintext;
 }

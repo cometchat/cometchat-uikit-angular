@@ -27,6 +27,7 @@ import {
   focusListItem,
   focusStateContainer,
 } from './cometchat-paginated-list.utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatPaginatedList is a generic, reusable component for infinite scroll lists.
@@ -35,6 +36,7 @@ import {
  */
 @Component({
   selector: 'cometchat-paginated-list',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],

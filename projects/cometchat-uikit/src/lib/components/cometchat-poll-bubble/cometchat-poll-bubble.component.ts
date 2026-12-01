@@ -29,6 +29,8 @@ import { CometChatRadioButtonComponent } from '../base-elements/cometchat-radio-
 import { CometChatAvatarComponent } from '../base-elements/cometchat-avatar/cometchat-avatar.component';
 import { MessageBubbleAlignment } from '../../Enums/Enums';
 import { LiveAnnouncerService } from '../../services/live-announcer.service';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { formatCount } from '../../utils/bidi-text';
 
 // Re-export types for backward compatibility
 export type {
@@ -52,6 +54,7 @@ import {
 
 @Component({
   selector: 'cometchat-poll-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-poll-bubble.component.html',
   styleUrls: ['./cometchat-poll-bubble.component.css'],
@@ -90,6 +93,8 @@ export class CometChatPollBubbleComponent implements OnInit, OnChanges {
   protected isOutgoing = false;
 
   readonly MessageBubbleAlignment = MessageBubbleAlignment;
+  /** A vote count in the locale's digits ("٣" in Arabic). */
+  protected readonly formatCount = formatCount;
 
   private liveAnnouncer = inject(LiveAnnouncerService);
 

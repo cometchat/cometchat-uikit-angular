@@ -42,6 +42,9 @@ import { CometChatUIKit } from '../../cometchat-uikit';
 import { CometChatUIKitConstants } from '../../constants';
 import { CometChatLogger } from '../../utils/CometChatLogger';
 import { States } from '../../Enums/Enums';
+import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
+import { setGlobalLayoutDirection } from '../../utils/layout-direction';
+import { FSI, PDI } from '../../utils/bidi-text';
 
 // ---------------------------------------------------------------------------
 // Fake data layer
@@ -991,6 +994,84 @@ describe('CometChatSavedMessagesComponent — coverage', () => {
       await boot();
 
       expect(rowIds()).toEqual([1, 2, 3]);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Text direction (RTL)
+  // -------------------------------------------------------------------------
+
+  describe('text direction (RTL)', () => {
+    afterEach(() => {
+      setGlobalLayoutDirection('auto');
+      CometChatLocalize.setCurrentLanguage('en-US');
+    });
+
+    function georgeSays(text: string): any {
+      return groupMessage(1, 'g1', {
+        getText: () => text,
+        getSender: () => ({ getUid: () => 'george', getName: () => 'George Alan' }),
+      });
+    }
+
+    it('isolates the sender name in a right-to-left kit, so the colon stays after it', () => {
+      loggedInAs('me');
+      setGlobalLayoutDirection('rtl');
+      const c = create();
+      expect(c.senderPrefix(savedRow(georgeSays('Yes — start with the second option.')))).toBe(
+        `${FSI}George Alan${PDI}:`
+      );
+    });
+
+    it('isolates the sender name next to right-to-left text in a left-to-right kit', () => {
+      loggedInAs('me');
+      const c = create();
+      expect(c.senderPrefix(savedRow(georgeSays('مرحبا')))).toBe(`${FSI}George Alan${PDI}:`);
+    });
+
+    it('leaves all-left-to-right text in a left-to-right kit as it was', () => {
+      loggedInAs('me');
+      const c = create();
+      expect(c.senderPrefix(savedRow(georgeSays('Yes — start with the second option.')))).toBe(
+        'George Alan:'
+      );
+    });
+
+    it("gives the preview its first letter's direction, left to right without a letter", () => {
+      const c = create();
+      expect(c.previewDir('Yes — start with the second option.')).toBe('ltr');
+      expect(c.previewDir('مرحبا')).toBe('rtl');
+      expect(c.previewDir('2026 — 12:00')).toBe('ltr');
+    });
+
+    it('renders a preview with no letters left to right, so "123 + 456 = 579" is not reversed', async () => {
+      loggedInAs('me');
+      fetchQueue = [[georgeSays('123 + 456 = 579')]];
+      await boot();
+
+      const preview = (fixture!.nativeElement as HTMLElement).querySelector('.cometchat-saved-messages__row-preview');
+      expect(preview?.textContent).toBe('123 + 456 = 579');
+      expect(preview?.getAttribute('dir')).toBe('ltr');
+    });
+
+    it("gives the sender prefix the UI language's direction", () => {
+      const c = create();
+      expect(c.labelDir).toBe('ltr');
+      CometChatLocalize.setCurrentLanguage('ar');
+      expect(c.labelDir).toBe('rtl');
+    });
+
+    it('renders the title with dir="auto", the prefix in the UI language and the preview in its own', async () => {
+      loggedInAs('me');
+      fetchQueue = [[georgeSays('Yes — start with the second option.')]];
+      await boot();
+
+      const el = fixture!.nativeElement as HTMLElement;
+      expect(el.querySelector('.cometchat-saved-messages__row-title')?.getAttribute('dir')).toBe('auto');
+      expect(el.querySelector('.cometchat-saved-messages__row-sender')?.getAttribute('dir')).toBe('ltr');
+      const preview = el.querySelector('.cometchat-saved-messages__row-preview');
+      expect(preview?.getAttribute('dir')).toBe('ltr');
+      expect(preview?.textContent).toBe('Yes — start with the second option.');
     });
   });
 });

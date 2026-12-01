@@ -49,10 +49,12 @@
         >
           {{ 'message_composer_link_url' | translate }}
         </label>
+        <!-- dir="ltr": a URL reads left to right in any layout (RTL). -->
         <input
           #urlInput
           id="link-url-input"
           type="text"
+          dir="ltr"
           class="cometchat-link-dialog__input"
           autocomplete="off"
           [value]="linkUrl()"

@@ -5,6 +5,12 @@
 /* Mention Styles - imported globally for consistent mention rendering across all contexts */
 @import './mention-styles.css';
 
+/* Directional icons that mirror in right-to-left layouts */
+@import './mirrored-icons.css';
+
+/* The kit's labels read in the UI language's direction (right-to-left layouts) */
+@import './text-direction.css';
+
 @font-face {
   font-family: 'Roboto';
   src: url('./fonts/Roboto/Roboto-Black.woff2') format('woff2'),

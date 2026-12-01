@@ -127,7 +127,7 @@
 .cometchat-group-item__type-indicator {
   position: absolute;
   bottom: var(--cometchat-group-item-type-position-bottom, 0px);
-  right: var(--cometchat-group-item-type-position-right, 2px);
+  inset-inline-end: var(--cometchat-group-item-type-position-right, 2px);
   width: var(--cometchat-group-item-type-size, 14px);
   height: var(--cometchat-group-item-type-size, 14px);
   border-radius: var(--cometchat-radius-max);
@@ -227,7 +227,7 @@
   align-items: flex-end;
   justify-content: center;
   flex-shrink: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   gap: var(--cometchat-group-item-trailing-gap, var(--cometchat-spacing-1, 4px));
   position: relative;
   min-width: var(--cometchat-group-item-trailing-min-width, 40px);

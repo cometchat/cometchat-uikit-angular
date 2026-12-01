@@ -20,6 +20,9 @@ import { CometChatButtonComponent } from '../cometchat-button/cometchat-button.c
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
 import { LiveAnnouncerService } from '../../../services/live-announcer.service';
 import { CometChatLogger } from '../../../utils/CometChatLogger';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { formatCount, labelDirection } from '../../../utils/bidi-text';
+import type { CometChatTextDirection } from '../../../utils/layout-direction';
 
 /**
  * CometChatFlagMessageDialog is a dialog for flagging/reporting inappropriate messages.
@@ -28,6 +31,7 @@ import { CometChatLogger } from '../../../utils/CometChatLogger';
  */
 @Component({
   selector: 'cometchat-flag-message-dialog',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule, FormsModule, CometChatButtonComponent],
   templateUrl: './cometchat-flag-message-dialog.component.html',
@@ -76,6 +80,10 @@ export class CometChatFlagMessageDialogComponent implements OnInit, AfterViewIni
   get characterLimitMessage(): string { return CometChatLocalize.getLocalizedString('flag_message_character_limit_reached'); }
   get remainingCharacters(): number { return this.MAX_REMARK_LENGTH - this.remarkText().length; }
   get isCharacterLimitReached(): boolean { return this.remarkText().length >= this.MAX_REMARK_LENGTH; }
+  /** The UI language's direction, for the remark label and counter, which read in it (RTL). */
+  protected get labelDir(): CometChatTextDirection { return labelDirection(); }
+  /** The counter's numbers in the UI locale's digits ("٥٠٠" in Arabic). */
+  protected readonly formatCount = formatCount;
 
   get isSubmitDisabled(): boolean {
     return !this.selectedReason() || this.isLoading();

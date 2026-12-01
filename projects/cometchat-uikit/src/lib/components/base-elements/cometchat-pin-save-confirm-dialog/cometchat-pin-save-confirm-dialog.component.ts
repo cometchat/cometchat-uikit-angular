@@ -8,6 +8,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { CometChatConfirmDialogComponent } from '../cometchat-confirm-dialog/cometchat-confirm-dialog.component';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * The pin/save actions that ask before acting.
@@ -49,6 +50,7 @@ const COPY: Record<PinSaveConfirmAction, string> = {
  */
 @Component({
   selector: 'cometchat-pin-save-confirm-dialog',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule, CometChatConfirmDialogComponent],
   templateUrl: './cometchat-pin-save-confirm-dialog.component.html',

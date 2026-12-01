@@ -39,6 +39,7 @@ import { CalendarObject } from '../../resources/CometChatLocalize/localization.i
 import { ConversationSlots } from '../../interfaces/conversation-slots.interface';
 import { SelectionState } from '../../modals/SelectionState';
 import { CometChatPinSaveEvents } from '../../events/CometChatPinSaveEvents';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 import { OfflineHubService } from '../../services/offline-hub.service';
 import { OfflineNotice } from '../../utils/offline/offline-hub';
 import { offlineNoticeText } from '../../utils/offline/notices';
@@ -59,6 +60,7 @@ function peerIdOf(peer: CometChat.User | CometChat.Group | null | undefined): st
 
 @Component({
   selector: 'cometchat-conversations',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CometChatPinSaveConfirmDialogComponent,

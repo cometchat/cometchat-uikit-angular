@@ -1,0 +1,159 @@
+{
+  "components/base-elements/cometchat-checkbox/cometchat-checkbox.component.css": [
+    "left: 50%"
+  ],
+  "components/base-elements/cometchat-context-menu/cometchat-context-menu.component.html": [
+    "[ngStyle] left"
+  ],
+  "components/base-elements/cometchat-conversation-summary/cometchat-conversation-summary.component.css": [
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/base-elements/cometchat-flag-message-dialog/cometchat-flag-message-dialog.component.css": [
+    "text-align: left",
+    "text-align: right",
+    "text-align: right",
+    "text-align: left"
+  ],
+  "components/base-elements/cometchat-fullscreen-viewer/cometchat-fullscreen-viewer.component.css": [
+    "left: var(--cometchat-fullscreen-viewer-pip-indicator-left, 50%)",
+    "left: var(--cometchat-fullscreen-viewer-file-extension-left, 50%)"
+  ],
+  "components/base-elements/cometchat-link-popover/cometchat-link-popover.component.html": [
+    "[style.left.px]"
+  ],
+  "components/base-elements/cometchat-list-item/cometchat-list-item.component.css": [
+    "text-align: left",
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/base-elements/cometchat-media-recorder/cometchat-media-recorder.component.css": [
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/base-elements/cometchat-message-preview/cometchat-message-preview.component.css": [
+    "text-align: left",
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/base-elements/cometchat-popover/cometchat-popover.component.css": [
+    "left: 50%",
+    "left: 50%"
+  ],
+  "components/base-elements/cometchat-radio-button/cometchat-radio-button.component.css": [
+    "left: 50%"
+  ],
+  "components/base-elements/cometchat-toast/cometchat-toast.component.css": [
+    "left: 50%",
+    "left: auto",
+    "left: var(--cometchat-toast-left-mobile, 16px)",
+    "right: var(--cometchat-toast-right-mobile, 16px)"
+  ],
+  "components/cometchat-ai-assistant-chat-history/cometchat-ai-assistant-chat-history.component.css": [
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/cometchat-ai-assistant-chat/cometchat-ai-assistant-chat.component.css": [
+    "box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08)",
+    "transform: translateX(100%)",
+    "transform: translateX(-100%)",
+    "box-shadow: 4px 0 16px rgba(0, 0, 0, 0.08)"
+  ],
+  "components/cometchat-attachment-tile/cometchat-attachment-tile.component.css": [
+    "left: 50%",
+    "text-align: left",
+    "text-align: right",
+    "text-align: left",
+    "text-align: right",
+    "left: 50%",
+    "left: var(--cometchat-attachment-tile-tooltip-arrow-left, 50%)"
+  ],
+  "components/cometchat-attachment-tile/cometchat-attachment-tile.component.html": [
+    "[style.left.px]"
+  ],
+  "components/cometchat-audio-bubble/cometchat-audio-bubble.component.css": [
+    "border-left-color: var(--cometchat-primary-color)",
+    "border-left-color: var(--cometchat-primary-color)",
+    "border-left: var(--cometchat-audio-bubble-play-icon-width, 10px) solid",
+    "margin-left: var(--cometchat-audio-bubble-play-icon-offset, 2px)",
+    "margin-right: var(--cometchat-audio-bubble-pause-bar-gap, 3px)",
+    "left: 50%",
+    "transform: translateX(var(--cometchat-audio-bubble-item-translate, -4px))"
+  ],
+  "components/cometchat-conversation-item/cometchat-conversation-item.component.css": [
+    "transform: translate(25%, 25%)",
+    "transform: translate(-25%, 25%)",
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/cometchat-file-bubble/cometchat-file-bubble.component.css": [
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/cometchat-group-member-item/cometchat-group-member-item.component.css": [
+    "transform: translate(25%, 25%)",
+    "transform: translate(-25%, 25%)"
+  ],
+  "components/cometchat-markdown-renderer/cometchat-markdown-renderer.component.css": [
+    "text-align: left"
+  ],
+  "components/cometchat-message-composer/cometchat-message-composer.component.css": [
+    "text-align: left",
+    "text-align: right",
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/cometchat-message-composer/cometchat-message-composer.component.html": [
+    "[style.left.px]"
+  ],
+  "components/cometchat-message-header/cometchat-message-header.component.css": [
+    "transform: translate(25%, 25%)",
+    "transform: translate(-25%, 25%)"
+  ],
+  "components/cometchat-message-list/cometchat-message-list.component.css": [
+    "left: var(--cometchat-message-list-sticky-date-left, 50%)",
+    "left: var(--cometchat-message-list-new-messages-banner-left, 50%)",
+    "left: 50%"
+  ],
+  "components/cometchat-message-list/cometchat-message-list.component.html": [
+    "[style.left.px]"
+  ],
+  "components/cometchat-saved-messages/cometchat-saved-messages.component.css": [
+    "text-align: left",
+    "text-align: right"
+  ],
+  "components/cometchat-search/cometchat-search-messages-list/cometchat-search-messages-list.component.css": [
+    "text-align: left",
+    "text-align: right",
+    "left: 50%",
+    "border-left: 12px solid white",
+    "margin-left: 3px"
+  ],
+  "components/cometchat-user-item/cometchat-user-item.component.css": [
+    "transform: translate(25%, 25%)",
+    "transform: translate(-25%, 25%)"
+  ],
+  "components/cometchat-video-bubble/cometchat-video-bubble.component.css": [
+    "left: 50%",
+    "margin-left: 2px",
+    "margin-left: var(--cometchat-video-bubble-play-icon-offset, 4px)",
+    "right: var(--cometchat-spacing-2)",
+    "left: 0",
+    "right: 0",
+    "margin-left: var(--cometchat-video-bubble-play-icon-offset-medium, 3px)",
+    "margin-left: var(--cometchat-video-bubble-play-icon-offset-mobile, 2px)",
+    "right: var(--cometchat-spacing-1)"
+  ],
+  "styles/rich-text-styles.css": [
+    "text-align: left",
+    "text-align: right",
+    "text-align: left",
+    "text-align: left",
+    "text-align: right",
+    "text-align: left"
+  ],
+  "styles/text-direction.css": [
+    "text-align: left",
+    "text-align: right"
+  ]
+}

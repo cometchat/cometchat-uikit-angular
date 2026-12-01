@@ -22,7 +22,7 @@
   max-width: 450px;
   min-width: 300px;
   height: 100%;
-  border-right: none;
+  border-inline-end: none;
   background: var(--cometchat-background-color-01);
   overflow: hidden;
   position: relative;
@@ -86,8 +86,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -4px;
-  right: -4px;
+  inset-inline-start: -4px;
+  inset-inline-end: -4px;
 }
 
 /* Hide resize handles on mobile */
@@ -154,7 +154,7 @@
 .cometchat-home__toast-container {
   position: fixed;
   top: var(--cometchat-spacing-4);
-  right: var(--cometchat-spacing-4);
+  inset-inline-end: var(--cometchat-spacing-4);
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -170,7 +170,7 @@
 .cometchat-home--mobile .cometchat-home__left-panel {
   width: 100%;
   min-width: 100%;
-  border-right: none;
+  border-inline-end: none;
 
 }
 
@@ -182,7 +182,7 @@
 .cometchat-home--mobile .cometchat-home__right-panel {
   width: 100%;
   min-width: 100%;
-  border-left: none;
+  border-inline-start: none;
 }
 
 /* Hidden panels on mobile */
@@ -274,8 +274,8 @@
 .cometchat-home__search-overlay {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: 10;
   background: var(--cometchat-background-color-01, #fff);

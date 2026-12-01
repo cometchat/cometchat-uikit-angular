@@ -15,6 +15,7 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { MessageBubbleAlignment } from '../../Enums/Enums';
 import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe';
 import { CometChatLogger } from '../../utils/CometChatLogger';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatStickerBubble is a standalone Angular component that renders
@@ -37,6 +38,7 @@ import { CometChatLogger } from '../../utils/CometChatLogger';
  */
 @Component({
   selector: 'cometchat-sticker-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   templateUrl: './cometchat-sticker-bubble.component.html',

@@ -5,6 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatToolCallResultBubble displays the result returned by a tool call
@@ -15,6 +16,7 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
  */
 @Component({
   selector: 'cometchat-toolcall-result-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cometchat-toolcall-result-bubble.component.html',

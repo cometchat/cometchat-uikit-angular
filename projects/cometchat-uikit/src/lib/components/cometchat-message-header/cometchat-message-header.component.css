@@ -155,7 +155,7 @@
 .cometchat-message-header__status-indicator {
   position: absolute;
   bottom: 2px;
-  right: 4px;
+  inset-inline-end: 4px;
   transform: translate(25%, 25%);
   width: var(--cometchat-message-header-status-indicator-width, 12px);
   height: var(--cometchat-message-header-status-indicator-height, 12px);
@@ -163,6 +163,12 @@
   border: var(--cometchat-message-header-status-indicator-border, 2px solid var(--cometchat-background-color-01));
   background-color: var(--cometchat-message-header-status-indicator-background, var(--cometchat-neutral-color-400));
   z-index: var(--cometchat-message-header-status-indicator-z-index, 2);
+}
+
+/* RTL: the avatar's end edge is its left, so the quarter that sticks out goes left (as in the
+   React kit). */
+.cometchat-message-header__status-indicator:dir(rtl) {
+  transform: translate(-25%, 25%);
 }
 
 .cometchat-message-header__status-indicator--online {

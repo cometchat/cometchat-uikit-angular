@@ -30,6 +30,7 @@ import { CometChatUIKitConstants } from '../../constants';
 import { CometChatUIKitCalls } from '../../CometChatCalls';
 import { CometChatUIKit } from '../../cometchat-uikit';
 import { CometChatErrorBoundaryComponent } from '../base-elements/cometchat-error-boundary/cometchat-error-boundary.component';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatCallButtonsComponent provides voice and video call initiation
@@ -50,6 +51,7 @@ import { CometChatErrorBoundaryComponent } from '../base-elements/cometchat-erro
  */
 @Component({
   selector: 'cometchat-call-buttons',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatButtonComponent, CometChatOutgoingCallComponent, CometChatOngoingCallComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,

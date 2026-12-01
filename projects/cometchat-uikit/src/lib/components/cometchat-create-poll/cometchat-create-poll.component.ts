@@ -23,6 +23,7 @@ import { TranslatePipe } from '../../resources/CometChatLocalize';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 import { MessageComposerService } from '../../services/message-composer.service';
 import { PollOption } from './cometchat-create-poll.types';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 export type { PollOption };
 
@@ -32,6 +33,7 @@ export type { PollOption };
  */
 @Component({
   selector: 'cometchat-create-poll',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe, CometChatButtonComponent],
   templateUrl: './cometchat-create-poll.component.html',

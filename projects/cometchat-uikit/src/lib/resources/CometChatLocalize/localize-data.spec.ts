@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { LANGUAGE_CALENDAR_DEFAULTS, DEFAULT_TIMEZONES } from './localize-data';
 import { formatDateFromPattern } from './localize-helpers';
 
-const LANGS = ['en-US', 'en-GB', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'zh-TW', 'ru', 'hi', 'ms', 'pt', 'sv', 'lt', 'hu', 'it', 'nl', 'tr'];
+const LANGS = ['en-US', 'en-GB', 'ar', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'zh-TW', 'ru', 'hi', 'ms', 'pt', 'sv', 'lt', 'hu', 'it', 'nl', 'tr'];
 
 describe('LANGUAGE_CALENDAR_DEFAULTS', () => {
   it('covers exactly the supported languages', () => {
@@ -31,12 +31,12 @@ describe('LANGUAGE_CALENDAR_DEFAULTS', () => {
     expect(bad).toEqual([]);
   });
 
-  it('uses 12-hour time only for en-US and hi', () => {
+  it('uses 12-hour time only for ar, en-US and hi', () => {
     const twelveHour = Object.entries(LANGUAGE_CALENDAR_DEFAULTS)
       .filter(([, c]) => c.today === 'hh:mm A')
       .map(([l]) => l)
       .sort();
-    expect(twelveHour).toEqual(['en-US', 'hi']);
+    expect(twelveHour).toEqual(['ar', 'en-US', 'hi']);
     const others = Object.entries(LANGUAGE_CALENDAR_DEFAULTS).filter(([l]) => !twelveHour.includes(l));
     expect(others.every(([, c]) => c.today === 'HH:mm')).toBe(true);
   });

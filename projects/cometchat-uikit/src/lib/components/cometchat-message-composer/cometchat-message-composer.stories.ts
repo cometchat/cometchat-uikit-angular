@@ -412,7 +412,7 @@ export const WithReplyPreview: Story = {
     template: `
       <div data-cometchat-container style="width: 500px; min-height: 550px; display: flex; flex-direction: column; justify-content: flex-end;">
         <div style="padding: var(--cometchat-spacing-2); background: var(--cometchat-background-color-02); border-bottom: 1px solid var(--cometchat-border-color-light); font: var(--cometchat-font-caption1-regular); color: var(--cometchat-text-color-secondary);">
-          ↩ Replying to: "Hey! How are you doing today?"
+          <span class="cometchat-icon--mirror" style="display: inline-block;" aria-hidden="true">↩</span> Replying to: "Hey! How are you doing today?"
         </div>
         <cometchat-message-composer [user]="user" [hideAttachmentButton]="false" (sendButtonClick)="sendButtonClick($event)">
         </cometchat-message-composer>

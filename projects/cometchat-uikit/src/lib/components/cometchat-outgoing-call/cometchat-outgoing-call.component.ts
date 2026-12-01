@@ -27,6 +27,7 @@ import { CallAnnouncerService } from '../../services/call-announcer.service';
 import { DialogFocusManager } from '../../services/dialog-focus-manager.service';
 import { GlobalConfig, COMETCHAT_GLOBAL_CONFIG } from '../../services/global-config.service';
 import { handleCallError } from '../../utils/call-error-handler';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * Template context passed to all template overrides.
@@ -58,6 +59,7 @@ export interface OutgoingCallTemplateContext {
  */
 @Component({
   selector: 'cometchat-outgoing-call',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatAvatarComponent, CometChatButtonComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,

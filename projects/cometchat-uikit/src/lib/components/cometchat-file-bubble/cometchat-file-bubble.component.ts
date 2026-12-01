@@ -29,6 +29,7 @@ import { CometChatLogger } from '../../utils/CometChatLogger';
 import { triggerMediaDownload } from '../../utils/media-download';
 import { getFileType, getFileIcon, formatFileSize, resolveFileExtension } from './cometchat-file-bubble.types';
 import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatter';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 import { CachedMediaUrls } from '../../utils/offline/media';
 import { OfflineHubService } from '../../services/offline-hub.service';
 
@@ -40,6 +41,7 @@ import { OfflineHubService } from '../../services/offline-hub.service';
  */
 @Component({
   selector: 'cometchat-file-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-file-bubble.component.html',
   styleUrls: ['./cometchat-file-bubble.component.css'],

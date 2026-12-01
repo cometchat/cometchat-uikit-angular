@@ -39,6 +39,12 @@
   "selector_create_conversation": "Créer une conversation",
   "selector_saved_messages": "Messages enregistrés",
   "selector_logout": "Déconnexion",
+  "kit_direction": "Sens de l'interface",
+  "kit_direction_auto": "Automatique",
+  "kit_direction_ltr": "De gauche à droite",
+  "kit_direction_rtl": "De droite à gauche",
+  "language": "Langue",
+  "language_system": "Langue du système",
   "details_delete_group": "Supprimer le Groupe",
   "details_banned_members": "Membres Bannis",
   "details_transfer_ownership": "Transférer la Propriété",
@@ -113,5 +119,7 @@
   "copy_failed": "Impossible de copier.",
   "no_conversation_to_send_to": "Aucune conversation à laquelle envoyer.",
   "call_initiated": "Appel lancé.",
-  "card_action_no_handler": "Aucun gestionnaire pour « {id} »."
+  "card_action_no_handler": "Aucun gestionnaire pour « {id} ».",
+  "group_member_count_one": "Membre",
+  "group_member_count_other": "Membres"
 }

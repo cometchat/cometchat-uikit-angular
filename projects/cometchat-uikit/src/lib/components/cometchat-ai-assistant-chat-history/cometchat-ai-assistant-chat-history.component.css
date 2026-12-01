@@ -72,7 +72,7 @@
   border: none;
   border-bottom: 1px solid var(--cometchat-border-color-light);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   box-sizing: border-box;
 }
 
@@ -175,6 +175,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The text has dir="auto", so its own "start" is the side its text starts on: English would sit
+   on the left in RTL. The side comes from the row, which has the list's direction (RTL); a long
+   text is still cut at its end. */
+.cometchat-ai-assistant-chat-history__item:dir(ltr) > .cometchat-ai-assistant-chat-history__item-text {
+  text-align: left;
+}
+
+.cometchat-ai-assistant-chat-history__item:dir(rtl) > .cometchat-ai-assistant-chat-history__item-text {
+  text-align: right;
 }
 
 .cometchat-ai-assistant-chat-history__delete-btn {

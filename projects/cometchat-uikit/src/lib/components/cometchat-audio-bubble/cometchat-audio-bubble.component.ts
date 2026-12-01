@@ -56,6 +56,8 @@ import {
   formatAudioTime,
   getExpandAriaLabel,
 } from './cometchat-audio-bubble.utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { formatCount } from '../../utils/bidi-text';
 
 /** Global singleton tracking the currently playing audio across all bubbles. */
 export const currentAudioPlayer: {
@@ -83,6 +85,7 @@ export function closeCurrentMediaPlayer(emitEvent = true): void {
  */
 @Component({
   selector: 'cometchat-audio-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-audio-bubble.component.html',
   styleUrls: ['./cometchat-audio-bubble.component.css'],
@@ -445,6 +448,9 @@ export class CometChatAudioBubbleComponent implements OnInit, OnChanges, OnDestr
   protected formatTime(timeInSeconds: number): string {
     return formatAudioTime(timeInSeconds);
   }
+
+  /** The "+N" count in the UI locale's digits ("+٢" in Arabic). */
+  protected readonly formatCount = formatCount;
 
   protected getRemainingAudiosCount(): number {
     return this.attachments.length - 1;

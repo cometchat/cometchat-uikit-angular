@@ -6,7 +6,7 @@
               data-testid="search-back-button"
               [attr.aria-label]="'accessibility_back' | translate"
               (click)="handleBackClick()">
-        <span class="cometchat-search__back-button-icon"></span>
+        <span class="cometchat-search__back-button-icon cometchat-icon--mirror"></span>
       </button>
     }
     <div class="cometchat-search__search-bar">
@@ -41,7 +41,8 @@
                 [attr.data-testid]="'search-filter-' + filterId"
                 (click)="handleFilterToggle(filterId)">
           <span class="cometchat-search__body-filter-icon"
-                [ngClass]="'cometchat-search__body-filter-icon--' + filterId"></span>
+                [ngClass]="'cometchat-search__body-filter-icon--' + filterId"
+                [class.cometchat-icon--mirror]="filterId === 'videos'"></span>
           {{ getFilterLabel(filterId) }}
           @if (isFilterActive(filterId)) {
             <span class="cometchat-search__body-filter-close-icon"></span>

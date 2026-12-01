@@ -41,6 +41,7 @@ import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-l
 import { cachedByLanguage } from '../../resources/CometChatLocalize/localize-helpers';
 import { CometChatCardViewComponent } from '@cometchat/cards-angular';
 import type { CometChatCardAction, CometChatCardActionEvent } from '@cometchat/cards-angular';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatNotificationFeed — Main notification feed component.
@@ -49,6 +50,7 @@ import type { CometChatCardAction, CometChatCardActionEvent } from '@cometchat/c
  */
 @Component({
   selector: 'cometchat-notification-feed',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [NgTemplateOutlet, CometChatDateComponent, TranslatePipe, CometChatCardViewComponent, BadgeCountPipe, CardJsonPipe, CategoryUnreadCountPipe],
   templateUrl: './cometchat-notification-feed.component.html',

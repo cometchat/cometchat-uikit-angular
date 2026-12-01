@@ -2,6 +2,7 @@ import { Component, Input, ChangeDetectionStrategy, signal, OnInit } from '@angu
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '../../../resources/CometChatLocalize/translate.pipe';
 import { States } from '../../../Enums/Enums';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatConversationSummaryComponent displays an AI-generated conversation summary
@@ -30,6 +31,7 @@ import { States } from '../../../Enums/Enums';
  */
 @Component({
   selector: 'cometchat-conversation-summary',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   templateUrl: './cometchat-conversation-summary.component.html',

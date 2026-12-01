@@ -46,9 +46,11 @@ import { CometChatUIKit } from '../../cometchat-uikit';
 import { buildCallLogDateFormat, wrapCallLogsError, buildCallLogAriaLabel } from './cometchat-call-logs.utils';
 import { CometChatLogger } from '../../utils/CometChatLogger';
 import { CometChatErrorBoundaryComponent } from '../base-elements/cometchat-error-boundary/cometchat-error-boundary.component';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 @Component({
   selector: 'cometchat-call-logs',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CommonModule,

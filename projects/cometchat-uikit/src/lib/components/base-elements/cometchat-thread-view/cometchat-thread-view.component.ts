@@ -13,6 +13,10 @@ import {
 import { CommonModule } from '@angular/common';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
 import { LiveAnnouncerService } from '../../../services/live-announcer.service';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import type { CometChatTextDirection } from '../../../utils/layout-direction';
+import { formatCount, labelDirection } from '../../../utils/bidi-text';
+import { localizeCount } from '../../../resources/CometChatLocalize/localize-count';
 
 /**
  * CometChatThreadViewComponent displays thread reply indicators on messages
@@ -63,6 +67,7 @@ import { LiveAnnouncerService } from '../../../services/live-announcer.service';
  */
 @Component({
   selector: 'cometchat-thread-view',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule],
   templateUrl: './cometchat-thread-view.component.html',
@@ -188,17 +193,26 @@ export class CometChatThreadViewComponent implements OnInit, OnDestroy {
     return this.unreadReplyCount > 0;
   }
 
+  /** The UI language's direction, for the reply count label (RTL). */
+  get labelDir(): CometChatTextDirection {
+    return labelDirection();
+  }
+
   /**
    * The localized reply count text.
    * Uses singular form for 1 reply, plural for multiple.
    * @see Requirement 2.7
    */
   get replyCountText(): string {
-    const displayCount = this.replyCount > 999 ? '999+' : this.replyCount;
-    if (this.replyCount === 1) {
-      return `${displayCount} ${CometChatLocalize.getLocalizedString('thread_reply')}`;
-    }
-    return `${displayCount} ${CometChatLocalize.getLocalizedString('thread_replies')}`;
+    // In the locale's digits ("٥" in Arabic).
+    const displayCount = this.replyCount > 999 ? `${formatCount(999)}+` : formatCount(this.replyCount);
+    // In the language's plural form where it has one ("ردّان"); "999+" takes the form of 999.
+    return localizeCount('thread_view_reply_count', Math.min(this.replyCount, 999), displayCount, () =>
+      this.replyCount === 1
+        ? `${displayCount} ${CometChatLocalize.getLocalizedString('thread_reply')}`
+        : `${displayCount} ${CometChatLocalize.getLocalizedString('thread_replies')}`,
+      ['thread_reply', 'thread_replies']
+    );
   }
 
   get ariaLabel(): string {

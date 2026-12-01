@@ -23,6 +23,7 @@ import { AppStateService } from '../../services/app-state.service';
 import { ToastService } from '../../services/toast.service';
 import { CometChatBannedMembersComponent } from '../cometchat-banned-members/cometchat-banned-members.component';
 import { CometChatTransferOwnershipComponent } from '../cometchat-transfer-ownership/cometchat-transfer-ownership.component';
+import { memberCountLabel } from '../../member-count';
 
 @Component({
   selector: 'cometchat-group-details',
@@ -76,6 +77,9 @@ export class CometChatGroupDetailsComponent implements OnInit, OnDestroy {
    * then updated reactively by group events (add, kick, ban).
    */
   protected memberCount = signal(0);
+
+  /** "4 Members" / "٤ أعضاء", as the message header writes it (RTL). */
+  protected readonly memberCountLabel = memberCountLabel;
 
   protected group = this.chatStateService.activeGroup;
   protected conversation = this.chatStateService.activeConversation;

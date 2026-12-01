@@ -135,3 +135,8 @@
     font: var(--cometchat-font-heading4-bold);
   }
 }
+
+/* The back arrow points towards the inline start: mirrored in a right-to-left page. */
+.cometchat-new-chat__back-icon:dir(rtl) {
+  transform: scaleX(-1);
+}

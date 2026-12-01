@@ -219,3 +219,11 @@ cometchat-button {
   --cometchat-button-border: var(--cometchat-link-dialog-save-button-border, 1px solid var(--cometchat-primary-color, #6852D6));
   --cometchat-button-text-color: var(--cometchat-link-dialog-save-button-text-color, var(--cometchat-static-white, #FFFFFF));
 }
+/* The link text field takes the direction of the text typed in it, so English typed in a
+   right-to-left layout reads "hello world." with the caret after the last letter; an empty
+   field keeps the layout's direction, and its placeholder reads in its own on the layout's start
+   side (styles/text-direction.css, RTL). Not the URL field: it has dir="ltr", so a URL reads left
+   to right in any layout, even one that starts with an Arabic or Hebrew letter. */
+.cometchat-link-dialog__input:not([dir='ltr']) {
+  unicode-bidi: plaintext;
+}

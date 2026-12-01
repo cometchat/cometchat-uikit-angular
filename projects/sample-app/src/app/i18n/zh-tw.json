@@ -39,6 +39,12 @@
   "selector_create_conversation": "建立對話",
   "selector_saved_messages": "已儲存的訊息",
   "selector_logout": "登出",
+  "kit_direction": "版面方向",
+  "kit_direction_auto": "自動",
+  "kit_direction_ltr": "由左至右",
+  "kit_direction_rtl": "由右至左",
+  "language": "語言",
+  "language_system": "系統語言",
   "details_delete_group": "刪除群組",
   "details_banned_members": "被禁成員",
   "details_transfer_ownership": "轉讓所有權",
@@ -113,5 +119,7 @@
   "copy_failed": "複製失敗。",
   "no_conversation_to_send_to": "沒有可傳送的對話。",
   "call_initiated": "通話已發起。",
-  "card_action_no_handler": "沒有「{id}」的處理常式。"
+  "card_action_no_handler": "沒有「{id}」的處理常式。",
+  "group_member_count_one": "成員",
+  "group_member_count_other": "成員"
 }

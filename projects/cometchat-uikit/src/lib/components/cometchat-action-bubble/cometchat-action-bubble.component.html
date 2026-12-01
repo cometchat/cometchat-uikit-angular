@@ -19,14 +19,17 @@
       <div 
         class="cometchat-action-bubble__icon"
         [class.cometchat-action-bubble__icon--error]="iconErrorColor"
+        [class.cometchat-icon--mirror]="isMirroredIcon(iconUrl)"
         [ngStyle]="iconStyles"
         aria-hidden="true">
       </div>
     }
     
-    <!-- Action Message Text -->
+    <!-- Action Message Text: the kit's sentence, in the UI language's direction, so names in it
+         keep their order whatever the layout direction is (RTL). -->
     <span 
       class="cometchat-action-bubble__text"
+      [attr.dir]="labelDir"
       [class.cometchat-action-bubble__text--error]="iconErrorColor">
       {{ messageText }}
     </span>

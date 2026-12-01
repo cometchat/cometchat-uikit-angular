@@ -14,7 +14,7 @@
         <ng-container *ngTemplateOutlet="previewTitle"></ng-container>
       </ng-container>
       <ng-template #defaultTitle>
-        <span *ngIf="shouldShowDefaultTitle" class="cometchat-message-preview__title-text">
+        <span *ngIf="shouldShowDefaultTitle" class="cometchat-message-preview__title-text" dir="auto">
           {{ senderName }}
         </span>
       </ng-template>
@@ -37,16 +37,21 @@
               *ngIf="shouldShowMediaIcon"
               class="cometchat-message-preview__subtitle-icon"
               [ngClass]="mediaIconClass"
+              [class.cometchat-icon--mirror]="isMediaIconMirrored"
               aria-hidden="true">
             </div>
             <!-- Message content text with ellipsis truncation -->
             <!-- @see Requirements 7.1, 7.3: Display and truncate message content -->
             @if (_cachedPreviewHasHtml) {
-              <span class="cometchat-message-preview__subtitle-text" [innerHTML]="_cachedFormattedPreview"></span>
+              <!-- The quoted message keeps its own direction (RTL). -->
+              <span class="cometchat-message-preview__subtitle-text" [attr.dir]="previewDirOf(_cachedFormattedPreview)" [innerHTML]="_cachedFormattedPreview"></span>
             } @else {
-              <span class="cometchat-message-preview__subtitle-text">
-                {{ messageContentPreview }}
-              </span>
+              <!-- Read once per check: the object alias is always truthy (no @let, which needs Angular 18.1). -->
+              @if ({ text: messageContentPreview }; as preview) {
+                <span class="cometchat-message-preview__subtitle-text" [attr.dir]="previewDirOf(preview.text)">
+                  {{ preview.text }}
+                </span>
+              }
             }
           </ng-container>
         </ng-template>

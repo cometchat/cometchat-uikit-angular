@@ -155,19 +155,23 @@ cometchat-markdown-renderer {
 
 /* Blockquote */
 .cometchat-markdown-renderer__blockquote {
-  border-left: 4px solid var(--cometchat-border-color-highlight);
+  border-inline-start: 4px solid var(--cometchat-border-color-highlight);
   margin: var(--cometchat-margin-3) 0;
   padding: var(--cometchat-spacing-2) var(--cometchat-spacing-4);
   background-color: var(--cometchat-background-color-02);
   color: var(--cometchat-text-color-secondary);
-  border-radius: 0 var(--cometchat-radius-1) var(--cometchat-radius-1) 0;
+  /* Square on the bar's side, round on the other, whichever side the quote's text starts on. */
+  border-start-start-radius: 0;
+  border-start-end-radius: var(--cometchat-radius-1);
+  border-end-end-radius: var(--cometchat-radius-1);
+  border-end-start-radius: 0;
 }
 
 /* Lists */
 .cometchat-markdown-renderer__ordered-list,
 .cometchat-markdown-renderer__unordered-list {
   margin: var(--cometchat-margin-2) 0;
-  padding-left: var(--cometchat-spacing-6);
+  padding-inline-start: var(--cometchat-spacing-6);
   color: var(--cometchat-text-color-primary);
   list-style-position: inside;
   max-width: 100%;
@@ -197,7 +201,7 @@ cometchat-markdown-renderer {
 
 /* Agent chat context: add right margin to code blocks */
 .cometchat-ai-assistant-message-bubble .cometchat-markdown-renderer__code-block {
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 .cometchat-markdown-renderer__list-item {
@@ -255,7 +259,7 @@ cometchat-markdown-renderer {
   padding: var(--cometchat-spacing-2) var(--cometchat-spacing-3);
   border: 1px solid var(--cometchat-border-color-default);
   font: var(--cometchat-font-body-bold);
-  text-align: left;
+  text-align: start;
 }
 
 .cometchat-markdown-renderer__table-row:nth-child(even) {
@@ -265,4 +269,32 @@ cometchat-markdown-renderer {
 .cometchat-markdown-renderer__table-cell {
   padding: var(--cometchat-spacing-2) var(--cometchat-spacing-3);
   border: 1px solid var(--cometchat-border-color-default);
+}
+
+/* ── Text direction (RTL) ─────────────────────────────────────────────────── */
+
+/* AI replies and other rendered markdown are content: each paragraph, heading, quote, list, list
+   item and table takes its direction from its own text (dir in the rendered HTML), as message text
+   does, so an English answer keeps its full stop at the end, and its bullets, quote bar and
+   columns on its own side, in a right-to-left layout. Each table cell (and each line of the other
+   blocks) follows its own text too. Links and inline code are isolated and take their own
+   direction. */
+.cometchat-markdown-renderer__container :is(
+    .cometchat-markdown-renderer__paragraph,
+    .cometchat-markdown-renderer__heading,
+    .cometchat-markdown-renderer__blockquote,
+    .cometchat-markdown-renderer__table-cell,
+    .cometchat-markdown-renderer__table-header-cell,
+    .cometchat-markdown-renderer__inline-code,
+    .cometchat-markdown-renderer__link
+  ) {
+  unicode-bidi: plaintext;
+}
+
+/* Code blocks read left to right in every language; the header (language and copy button)
+   follows the layout. */
+.cometchat-markdown-renderer__code-block pre {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
 }

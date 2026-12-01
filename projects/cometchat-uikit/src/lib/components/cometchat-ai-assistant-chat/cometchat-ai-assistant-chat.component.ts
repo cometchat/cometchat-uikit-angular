@@ -36,6 +36,7 @@ import { CometChatAvatarComponent } from '../base-elements/cometchat-avatar/come
 import { CometChatErrorBoundaryComponent } from '../base-elements/cometchat-error-boundary/cometchat-error-boundary.component';
 import { MessageBubbleConfigService } from '../../services/message-bubble-config.service';
 import { CometChatUIKit } from '../../cometchat-uikit';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatAIAssistantChat is the top-level orchestrator component for the AI assistant
@@ -47,6 +48,7 @@ import { CometChatUIKit } from '../../cometchat-uikit';
  */
 @Component({
   selector: 'cometchat-ai-assistant-chat',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [

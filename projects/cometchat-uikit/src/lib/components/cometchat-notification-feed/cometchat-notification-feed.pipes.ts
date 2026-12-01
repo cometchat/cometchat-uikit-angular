@@ -1,18 +1,29 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { NotificationFeedItem } from './cometchat-notification-feed.types';
+import { formatCount } from '../../utils/bidi-text';
+import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 
 /**
- * Pure pipe to format badge count with 99+ cap.
- * Replaces method call in template to avoid re-evaluation on every CD cycle.
+ * Formats a badge count with a 99+ cap, in the UI locale's digits ("٩٩+" in Arabic).
+ * Impure so a language switch reaches an unchanged count; it formats again only when the count,
+ * the cap or the locale changes.
  */
 @Pipe({
   name: 'badgeCount',
   standalone: true,
-  pure: true,
+  pure: false,
 })
 export class BadgeCountPipe implements PipeTransform {
+  private lastKey = '';
+  private lastText = '';
+
   transform(count: number, max: number = 99): string {
-    return count > max ? `${max}+` : `${count}`;
+    const key = `${count}|${max}|${CometChatLocalize.getDateLocaleLanguage()}`;
+    if (key !== this.lastKey) {
+      this.lastKey = key;
+      this.lastText = count > max ? `${formatCount(max)}+` : formatCount(count);
+    }
+    return this.lastText;
   }
 }
 

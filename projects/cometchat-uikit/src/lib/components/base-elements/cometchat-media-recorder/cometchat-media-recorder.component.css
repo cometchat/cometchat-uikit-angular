@@ -101,7 +101,18 @@
   justify-content: flex-start;
     align-items: center;
     width: fit-content;
-    margin-left: auto;
+    margin-inline-start: auto;
+}
+
+/* The recording strip: left to right in every layout direction, like the audio players, while the
+   recorder itself follows the layout (design: Media Recorder in RTL; RTL plan NG4.1). */
+.cometchat-media-recorder__strip {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--cometchat-media-recorder-inline-gap, var(--cometchat-spacing-2, 8px));
+  align-items: center;
+  min-width: 0;
+  height: 100%;
 }
 
 
@@ -344,6 +355,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A label: it reads in the UI language's direction (styles/text-direction.css), so "start"
+   would be the language's start; it stays on the layout's start side (RTL). */
+.cometchat-media-recorder__inline-error-text:dir(ltr) {
+  text-align: left;
+}
+
+.cometchat-media-recorder__inline-error-text:dir(rtl) {
+  text-align: right;
 }
 
 .cometchat-media-recorder__inline-close {

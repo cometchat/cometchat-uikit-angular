@@ -6,6 +6,8 @@ import { sampleAppTranslations } from './app/i18n';
 import { environment } from './environments/environment';
 import {CometChat} from '@cometchat/chat-sdk-javascript';
 import { metaInfo } from './metaInfo';
+import { readStoredKitDirection } from './app/kit-direction';
+import { applyLanguage } from './app/language';
 import { installEventRecorder } from './e2e-event-recorder';
 import { resolveCredentials } from './resolve-credentials';
 
@@ -30,7 +32,9 @@ function initCometChat(): void {
       .setRegion(creds.region)
       .setAuthKey(creds.authKey)
       .subscribePresenceForAllUsers()
-      .setCallingEnabled((environment as { calling?: boolean }).calling ?? true);
+      .setCallingEnabled((environment as { calling?: boolean }).calling ?? true)
+      // The kit direction chosen in the Chats menu (Auto, Left to right, Right to left).
+      .setLayoutDirection(readStoredKitDirection());
     // Optional host overrides (the offline E2E build points them at a local fake server).
     const env = environment as typeof environment & { clientHost?: string; adminHost?: string; offline?: boolean; frameProbe?: boolean };
     // Offline E2E only: record every committed row list for "not even for a
@@ -78,7 +82,10 @@ function initCometChat(): void {
     const settings = builder.build();
 
     const initPromise = CometChatUIKit.init(settings);
-    
+    // init() picks the browser's language; the language picker's choice wins, and the app sets
+    // <html lang> and <html dir> from the result before the first paint.
+    applyLanguage();
+
 
     if (initPromise) {
       try { CometChat.setDemoMetaInfo(metaInfo) } catch (err) { }

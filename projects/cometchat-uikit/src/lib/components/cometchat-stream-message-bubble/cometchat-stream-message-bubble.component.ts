@@ -21,6 +21,7 @@ import { CometChatMessageEvents } from '../../events/CometChatMessageEvents';
 import { CometChatCardViewComponent } from '@cometchat/cards-angular';
 import type { CometChatCardActionEvent } from '@cometchat/cards-angular';
 import { cardPayloadToJson, safeString } from '../../utils/card-utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * A card streamed live inside the AI bubble. Keyed by `cardId`
@@ -45,6 +46,7 @@ export interface StreamedCard {
  */
 @Component({
   selector: 'cometchat-stream-message-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CometChatMarkdownRenderer, TranslatePipe, CometChatCardViewComponent],

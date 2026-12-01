@@ -124,7 +124,7 @@
   white-space: nowrap;
   font: var(--cometchat-list-item-title-font, var(--cometchat-font-heading4-medium, 500 16px Roboto));
   line-height: var(--cometchat-list-item-title-line-height, 120%);
-  margin-right: var(--cometchat-list-item-title-margin-right, var(--cometchat-margin-1, 4px));
+  margin-inline-end: var(--cometchat-list-item-title-margin-right, var(--cometchat-margin-1, 4px));
   width: 100%;
 }
 
@@ -137,7 +137,7 @@
   flex: 1 0 0;
   overflow: hidden;
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 
 .cometchat-list-item__menu-view,
@@ -171,6 +171,25 @@
   white-space: nowrap;
 }
 
+/* The default subtitle: dir="auto", so its own "start" is the side its text starts on. The side
+   comes from the row, which has the layout's direction (RTL). */
+.cometchat-list-item__body-subtitle-text {
+  /* Fallback for browsers without :dir() (Chrome < 120, Safari < 16.4), as before RTL support. */
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cometchat-list-item__body-subtitle:dir(ltr) > .cometchat-list-item__body-subtitle-text {
+  text-align: left;
+}
+
+.cometchat-list-item__body-subtitle:dir(rtl) > .cometchat-list-item__body-subtitle-text {
+  text-align: right;
+}
+
 .cometchat-list-item__status {
   display: none;
 }
@@ -182,7 +201,7 @@
   border: var(--cometchat-list-item-status-icon-border, none);
   position: absolute;
   bottom: var(--cometchat-list-item-status-icon-bottom, 0);
-  right: var(--cometchat-list-item-status-icon-right, 0);
+  inset-inline-end: var(--cometchat-list-item-status-icon-right, 0);
 }
 
 .cometchat-list-item__divider {

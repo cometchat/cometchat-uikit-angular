@@ -9,6 +9,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatCheckbox is a generic component for checkbox input.
@@ -16,6 +17,7 @@ import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometcha
  */
 @Component({
   selector: 'cometchat-checkbox',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],

@@ -271,6 +271,7 @@ describe('CometChatLocalize', () => {
       const expected = [
         'en-US',
         'en-GB',
+        'ar',
         'ru',
         'fr',
         'de',

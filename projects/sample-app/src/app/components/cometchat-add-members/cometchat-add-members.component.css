@@ -15,7 +15,7 @@
   flex-direction: column;
   height: 100%;
   background: var(--cometchat-background-color-01);
-  border-left: 1px solid var(--cometchat-border-color-light);
+  border-inline-start: 1px solid var(--cometchat-border-color-light);
 }
 
 /* ── Custom header injected into cometchat-users ── */
@@ -130,4 +130,9 @@
   .cometchat-add-members__users-title {
     font: var(--cometchat-font-heading4-bold);
   }
+}
+
+/* The back arrow points towards the inline start: mirrored in a right-to-left page. */
+.cometchat-add-members__back-icon:dir(rtl) {
+  transform: scaleX(-1);
 }

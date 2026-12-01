@@ -29,6 +29,8 @@ import { CometChatTextBubbleComponent } from '../cometchat-text-bubble/cometchat
 import { CometChatFullScreenViewerComponent } from '../base-elements/cometchat-fullscreen-viewer/cometchat-fullscreen-viewer.component';
 import { CometChatLogger } from '../../utils/CometChatLogger';
 import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatter';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { formatCount } from '../../utils/bidi-text';
 import { CachedMediaUrls } from '../../utils/offline/media';
 import { isOfflineOn } from '../../utils/offline/offline-gate';
 import { OfflineHubService } from '../../services/offline-hub.service';
@@ -43,6 +45,7 @@ import { OfflineHubService } from '../../services/offline-hub.service';
  */
 @Component({
   selector: 'cometchat-image-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-image-bubble.component.html',
   styleUrls: ['./cometchat-image-bubble.component.css'],
@@ -185,8 +188,9 @@ export class CometChatImageBubbleComponent implements OnInit, OnChanges, OnDestr
     this.cdr.markForCheck();
   }
 
+  /** "+3", the count in the UI locale's digits ("+٣" in Arabic). */
   protected getOverflowText(): string {
-    return CometChatLocalize.getLocalizedString('image_bubble_overflow_more').replace('{count}', () => this.overflowCount.toString());
+    return CometChatLocalize.getLocalizedString('image_bubble_overflow_more').replace('{count}', () => formatCount(this.overflowCount));
   }
 
   protected onImageKeyDown(event: KeyboardEvent, index: number): void {

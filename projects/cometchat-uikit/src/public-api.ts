@@ -4,6 +4,14 @@
 
 export * from './lib/cometchat-uikit';
 export * from './lib/UIKitSettings';
+// Layout direction (RTL)
+export type { CometChatLayoutDirection, CometChatTextDirection } from './lib/utils/layout-direction';
+// Host directives behind the `layoutDirection` input. Exported only because Angular's partial
+// compilation requires it; apps use the input, not these directives.
+export {
+  CometChatLayoutDirectionDirective,
+  CometChatBaseLayoutDirectionDirective,
+} from './lib/utils/layout-direction.directive';
 export * from './lib/constants';
 
 // Localization

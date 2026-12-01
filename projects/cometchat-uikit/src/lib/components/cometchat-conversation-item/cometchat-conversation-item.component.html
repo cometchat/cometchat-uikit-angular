@@ -121,7 +121,9 @@
             title: avatarName 
           }"></ng-container>
         } @else {
+          <!-- dir="auto": a name keeps its own direction and is cut at its own end (RTL). -->
           <span class="cometchat-conversation-item__title-text"
+                dir="auto"
                 [class.cometchat-conversation-item__title-text--unread]="unreadCount > 0">
             {{ avatarName }}
           </span>
@@ -146,7 +148,7 @@
           }"></ng-container>
         } @else {
           @if (isTyping) {
-            <span class="cometchat-conversation-item__subtitle-typing">
+            <span class="cometchat-conversation-item__subtitle-typing" [attr.dir]="labelDir">
               {{ 'conversation_subtitle_typing' | translate }}
             </span>
           } @else {
@@ -163,11 +165,15 @@
               </div>
             }
             <!-- Sender name prefix for group conversations -->
-            @if (senderNamePrefix) {
-              <span class="cometchat-conversation-item__subtitle-sender">{{ senderNamePrefix }}</span>
+            @if (senderName) {
+              <!-- In the UI language's direction, so the colon stays after the name (RTL). The name
+                   keeps its own direction: a long one is cut at its own end, and leaves room for the
+                   message. -->
+              <span class="cometchat-conversation-item__subtitle-sender" [attr.dir]="labelDir"><span class="cometchat-conversation-item__subtitle-sender-name" dir="auto">{{ senderName }}</span>:</span>
             }
             <!-- Message type icon -->
             <span class="cometchat-conversation-item__subtitle-icon"
+                  [class.cometchat-icon--mirror]="isSubtitleIconMirrored"
                   [class.cometchat-conversation-item__subtitle-icon--none]="subtitleIconName === 'none'"
                   [class.cometchat-conversation-item__subtitle-icon--image]="subtitleIconName === 'image'"
                   [class.cometchat-conversation-item__subtitle-icon--video]="subtitleIconName === 'video'"
@@ -187,15 +193,21 @@
                   [class.cometchat-conversation-item__subtitle-icon--meeting-video-call]="subtitleIconName === 'meeting-video-call'"
                   [class.cometchat-conversation-item__subtitle-icon--unsupported]="subtitleIconName === 'unsupported'">
             </span>
-            @if (subtitleHasHtml) {
-              <span class="cometchat-conversation-item__subtitle-text"
-                    [class.cometchat-conversation-item__subtitle-text--unread]="unreadCount > 0"
-                    [innerHTML]="subtitleText"></span>
-            } @else {
-              <span class="cometchat-conversation-item__subtitle-text"
-                    [class.cometchat-conversation-item__subtitle-text--unread]="unreadCount > 0">
-                {{ subtitleText }}
-              </span>
+            <!-- The last message keeps its own direction (RTL). The subtitle is built once per
+                 check: the object alias is always truthy (no @let, which needs Angular 18.1). -->
+            @if ({ text: subtitleText }; as subtitle) {
+              @if (subtitleHasHtml) {
+                <span class="cometchat-conversation-item__subtitle-text"
+                      [class.cometchat-conversation-item__subtitle-text--unread]="unreadCount > 0"
+                      [attr.dir]="subtitleDirOf(subtitle.text)"
+                      [innerHTML]="subtitle.text"></span>
+              } @else {
+                <span class="cometchat-conversation-item__subtitle-text"
+                      [class.cometchat-conversation-item__subtitle-text--unread]="unreadCount > 0"
+                      [attr.dir]="subtitleDirOf(subtitle.text)">
+                  {{ subtitle.text }}
+                </span>
+              }
             }
           }
         }
@@ -294,7 +306,7 @@
                 }"></ng-container>
               } @else {
                 <span class="cometchat-conversation-item__badge-count">
-                  {{ unreadCount > 99 ? '99+' : unreadCount }}
+                  {{ badgeCountText }}
                 </span>
               }
             </div>

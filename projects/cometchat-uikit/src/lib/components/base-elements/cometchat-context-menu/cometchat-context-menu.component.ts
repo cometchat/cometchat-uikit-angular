@@ -26,6 +26,9 @@ import {
   isEscapeKey,
   isTabKey,
 } from '../../../utils/keyboard-utils';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { isRtlElement } from '../../../utils/layout-direction';
+import { isMirroredIcon } from '../../../utils/mirrored-icons';
 
 // Re-export type for backward compatibility
 export type { ContextMenuItem } from './cometchat-context-menu.types';
@@ -35,6 +38,7 @@ import {
   getContextMenuTopElement,
   getContextMenuPlacement,
   calculateContextMenuPosition,
+  resolveContextMenuPlacement,
 } from './cometchat-context-menu.utils';
 
 /**
@@ -44,7 +48,7 @@ import {
  */
 const DEFAULT_MENU_WIDTH = 205;
 
-/** Breathing room kept between a nested flyout and the viewport edge. */
+/** Breathing room kept between a nested flyout and the edge of the box it must stay in. */
 const GROUP_FLYOUT_EDGE_MARGIN = 8;
 
 /**
@@ -61,6 +65,7 @@ const GROUP_FLYOUT_MIN_WIDTH = 180;
  */
 @Component({
   selector: 'cometchat-context-menu',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe],
@@ -71,6 +76,11 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
   @Input({ transform: (v: ContextMenuItem[] | null | undefined): ContextMenuItem[] => v ?? [] }) data: ContextMenuItem[] = [];
   @Input() topMenuSize = 2;
   @Input() moreIconHoverText?: string;
+  /**
+   * Where the dropdown opens relative to its trigger. `left`/`right` are written for a
+   * left-to-right layout and mirror in a right-to-left one (read from the trigger's computed
+   * direction): a menu that opens `left`, towards the start, opens rightwards in RTL.
+   */
   @Input() placement: Placement = Placement.left;
   @Input() closeOnOutsideClick = false;
   @Input() disableBackgroundInteraction = false;
@@ -179,9 +189,43 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
 
     if (isTabKey(event)) { this.closeSubMenu(); return; }
 
-    const direction = getNavigationDirection(event);
+    // Logical arrows: "right" is forward (→ in LTR, ← in RTL), the side a group's flyout opens on.
+    // With the submenu not rendered yet, the element the key was pressed on gives the direction,
+    // as in the radio button, so the arrows don't fall back to physical ones in RTL.
+    const direction = getNavigationDirection(
+      event,
+      this.subMenuRef?.nativeElement ?? (event.currentTarget as Element | null)
+    );
+
+    // Focus inside an open group's flyout: the arrows move within it, back closes it.
+    const flyoutItems = this.groupFlyoutItems();
+    const flyoutIndex = flyoutItems.indexOf(document.activeElement as HTMLElement);
+    if (flyoutIndex >= 0) {
+      if (direction === 'down' || direction === 'up') {
+        event.preventDefault();
+        flyoutItems[getNextIndex(flyoutIndex, direction, flyoutItems.length, { wrap: true })].focus();
+      } else if (direction === 'left') {
+        event.preventDefault();
+        this.closeGroupToAnchor();
+      } else if (direction === 'right') {
+        event.preventDefault();
+      }
+      // Enter, Space and Escape on a flyout item are handled by onGroupChildKeydown.
+      return;
+    }
+
+    if (direction === 'right' || direction === 'left') {
+      event.preventDefault();
+      const index = this.focusedMenuItemIndex();
+      const item = index >= 0 ? this.subMenu[index] : undefined;
+      if (direction === 'right' && item && this.hasChildren(item)) this.openGroupWithFocus(item);
+      else if (direction === 'left') this.closeGroup();
+      return;
+    }
+
     if (direction === 'down' || direction === 'up') {
       event.preventDefault();
+      this.closeGroup();
       const items = this.menuItemRefs.toArray();
       if (items.length === 0) return;
       const activeEl = document.activeElement as HTMLElement;
@@ -199,9 +243,39 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
       const items = this.menuItemRefs.toArray();
       const domIndex = items.findIndex(ref => ref.nativeElement === activeEl);
       const index = domIndex >= 0 ? domIndex : this.focusedItemIndex;
-      if (index >= 0 && index < this.subMenu.length) this.onMenuItemClick(this.subMenu[index]);
+      if (index >= 0 && index < this.subMenu.length) {
+        const item = this.subMenu[index];
+        // From the keyboard a group opens with focus on its first item, so its actions can be reached.
+        if (this.hasChildren(item)) this.openGroupWithFocus(item);
+        else this.onMenuItemClick(item);
+      }
       return;
     }
+  }
+
+  /** Index in the submenu of the focused top-level item, or -1. */
+  private focusedMenuItemIndex(): number {
+    return this.menuItemRefs.toArray().findIndex((ref) => ref.nativeElement === document.activeElement);
+  }
+
+  /** The items of the open group's flyout, in order (empty when none is open). */
+  private groupFlyoutItems(): HTMLElement[] {
+    const flyout = this.groupFlyoutRef?.nativeElement;
+    return flyout ? Array.from(flyout.querySelectorAll<HTMLElement>('[role="menuitem"]')) : [];
+  }
+
+  /** Opens a group's flyout and focuses its first item (keyboard). */
+  private openGroupWithFocus(item: ContextMenuItem): void {
+    this.openGroup(item);
+    this.groupFlyoutItems()[0]?.focus();
+  }
+
+  /** Closes the open group's flyout and returns focus to the group item it belongs to. */
+  private closeGroupToAnchor(): void {
+    const anchorId = this.openGroupId;
+    this.closeGroup();
+    const anchor = this.menuItemRefs.toArray().find((ref) => ref.nativeElement.id === anchorId);
+    anchor?.nativeElement.focus();
   }
 
   private focusItemAtIndex(index: number): void {
@@ -211,6 +285,21 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
 
   private originalSubMenuParent: HTMLElement | null = null;
 
+  /**
+   * Outside the opener's DOM the sub-menu would take the page's direction. When the opener's
+   * differs (a kit `layoutDirection` setting), carry it across (RTL NG1.3: overlays get the
+   * opener's dir). Recomputed on every open and written only when it differs, so a stale
+   * value never outlives a direction change.
+   */
+  private carryOpenerDirection(subMenu: HTMLElement, opener: HTMLElement | null): void {
+    subMenu.removeAttribute('dir');
+    if (!opener) return;
+    const openerDirection = getComputedStyle(opener).direction;
+    if (openerDirection !== getComputedStyle(document.body).direction) {
+      subMenu.setAttribute('dir', openerDirection);
+    }
+  }
+
   private closeSubMenu(): void {
     this.showSubMenu = false;
     this.openChange.emit(false);
@@ -218,6 +307,7 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     this.openGroupId = null;
     // Move sub-menu back from document.body to its original parent
     if (this.subMenuRef?.nativeElement && this.originalSubMenuParent) {
+      this.subMenuRef.nativeElement.removeAttribute('dir');
       this.originalSubMenuParent.appendChild(this.subMenuRef.nativeElement);
       this.originalSubMenuParent = null;
     }
@@ -300,6 +390,7 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
         this.getPopoverPositionStyle();
         if (this.subMenuRef?.nativeElement && this.subMenuRef.nativeElement.parentElement !== document.body) {
           this.originalSubMenuParent = this.subMenuRef.nativeElement.parentElement;
+          this.carryOpenerDirection(this.subMenuRef.nativeElement, this.originalSubMenuParent);
           document.body.appendChild(this.subMenuRef.nativeElement);
         }
       });
@@ -347,13 +438,17 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     return (item as CometChatActionsIcon).children ?? [];
   }
 
-  /** True when the flyout opens to the LEFT because the right edge has no room. */
+  /**
+   * True when the flyout opens towards the inline START (left in LTR, right in RTL)
+   * because the end side has no room.
+   */
   groupFlyoutFlipped = false;
 
   /**
-   * Inline `left` for the flyout, in px from the anchor, when neither side of
-   * the menu can hold it — a narrow window, where flipping just swaps which
-   * edge does the clipping. Null whenever a side fits and CSS can place it.
+   * Inline `inset-inline-start` for the flyout, in px from the anchor's start
+   * edge, when neither side of the menu can hold it — a narrow window, where
+   * flipping just swaps which edge does the clipping. Null whenever a side fits
+   * and CSS can place it.
    */
   groupFlyoutShift: number | null = null;
 
@@ -368,13 +463,21 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
   }
 
   /**
-   * Flip the flyout to the left when opening right would run off screen.
+   * Open the flyout towards the inline end (right in LTR, left in RTL), and flip it to
+   * the start side when the end side would run off screen.
    *
    * Which side has room depends on where the MENU sits, not on how wide the
-   * window is — a menu near the right edge of a wide window overflows exactly
-   * as it would on a narrow one. So this measures the rendered flyout instead
-   * of relying on a width breakpoint, and only flips when the left side can
-   * actually hold it, since flipping into a clipped left edge fixes nothing.
+   * window is — a menu near the edge of a wide window overflows exactly as it
+   * would on a narrow one. So this measures the rendered flyout instead of
+   * relying on a width breakpoint, and only flips when the other side can
+   * actually hold it, since flipping into a clipped edge fixes nothing.
+   *
+   * The direction is read from the anchor row: the menu is portaled to
+   * document.body but carries its opener's `dir` (see carryOpenerDirection), so
+   * this matches the logical sides the stylesheet places the flyout on. With
+   * `useParentContainer` the flyout stays inside the same container as the menu,
+   * as well as the window: a side that spills out of it can be painted over by a
+   * neighbouring panel even though the window has room.
    */
   private alignGroupFlyout(): void {
     const flyout = this.groupFlyoutRef?.nativeElement;
@@ -384,26 +487,47 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     // `offsetWidth` is 0 while any ancestor is still `display: none`, and the
     // submenu this flyout lives in is exactly that until it opens. A zero makes
     // every overflow test below pass trivially, so the flyout stayed on the
-    // right and was clipped — fall back to the width the stylesheet guarantees.
+    // end side and was clipped — fall back to the width the stylesheet guarantees.
     const width = flyout.offsetWidth || GROUP_FLYOUT_MIN_WIDTH;
     const rect = anchor.getBoundingClientRect();
-    const roomRight = window.innerWidth - GROUP_FLYOUT_EDGE_MARGIN - rect.right;
-    const roomLeft = rect.left - GROUP_FLYOUT_EDGE_MARGIN;
+    const rtl = isRtlElement(anchor);
+    const margin = GROUP_FLYOUT_EDGE_MARGIN;
+    const room = (bounds: { left: number; right: number }) => {
+      const right = bounds.right - margin - rect.right;
+      const left = rect.left - bounds.left - margin;
+      return { end: rtl ? left : right, start: rtl ? right : left };
+    };
+    // Prefer the menu's container (with `useParentContainer`), so the flyout isn't painted over
+    // by a neighbouring panel. When the container can't hold it on either side, use the window
+    // instead: opening beside the menu beats being pulled back over the menu itself.
+    const container = this.groupFlyoutBoundary();
+    const inContainer = room(container);
+    const fitsContainer = inContainer.end >= width || inContainer.start >= width;
+    const bounds = fitsContainer ? container : { left: 0, right: window.innerWidth };
+    const { left: boundLeft, right: boundRight } = bounds;
+    const { end: roomEnd, start: roomStart } = fitsContainer ? inContainer : room(bounds);
 
-    // Right if it fits, then left. If neither does — a narrow window, where the
+    // End if it fits, then start. If neither does — a narrow window, where the
     // menu leaves under a flyout's width on either side — flipping only swaps
-    // which edge clips, so place it by hand instead: pull it back until its
-    // right edge sits inside the window. `left` is relative to the anchor.
+    // which edge clips, so place it by hand instead: pull it back until its end
+    // edge sits inside the boundary. The shift is the distance from the anchor's
+    // start edge to the flyout's start edge, measured towards the end.
     let flipped = false;
     let shift: number | null = null;
-    if (roomRight >= width) {
+    if (roomEnd >= width) {
       flipped = false;
-    } else if (roomLeft >= width) {
+    } else if (roomStart >= width) {
       flipped = true;
+    } else if (rtl) {
+      const clampedRight = Math.min(
+        boundRight - margin,
+        Math.max(rect.left, boundLeft + margin + width)
+      );
+      shift = Math.round(rect.right - clampedRight);
     } else {
       const clampedLeft = Math.max(
-        GROUP_FLYOUT_EDGE_MARGIN,
-        Math.min(rect.right, window.innerWidth - GROUP_FLYOUT_EDGE_MARGIN - width)
+        boundLeft + margin,
+        Math.min(rect.right, boundRight - margin - width)
       );
       shift = Math.round(clampedLeft - rect.left);
     }
@@ -412,6 +536,26 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     this.groupFlyoutFlipped = flipped;
     this.groupFlyoutShift = shift;
     this.cdr.detectChanges();
+  }
+
+  /**
+   * The horizontal box the flyout must stay inside: the window, narrowed to the
+   * menu's container when `useParentContainer` is set (the same box the menu
+   * itself is kept in).
+   */
+  private groupFlyoutBoundary(): { left: number; right: number } {
+    let left = 0;
+    let right = window.innerWidth;
+    if (this.useParentContainer) {
+      const container =
+        this.parentViewRef ?? getContextMenuTopElement(this.moreButtonRef?.nativeElement ?? null);
+      const box = container?.getBoundingClientRect();
+      if (box && box.right > box.left) {
+        left = Math.max(left, box.left);
+        right = Math.min(right, box.right);
+      }
+    }
+    return { left, right };
   }
 
   closeGroup(): void {
@@ -423,7 +567,7 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
   }
 
 
-  /** Enter and Space activate a child; Escape returns to the parent list. */
+  /** Enter and Space activate a child; Escape returns to the group in the parent list. */
   onGroupChildKeydown(event: KeyboardEvent, child: ContextMenuItem): void {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -433,7 +577,7 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      this.closeGroup();
+      this.closeGroupToAnchor();
     }
   }
 
@@ -462,8 +606,19 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     return {};
   }
 
+  /** The kit's own directional icons (reply, copy, send privately…) mirror in RTL (NG2.1). */
+  isIconMirrored(item: ContextMenuItem): boolean { return isMirroredIcon(item.iconURL); }
+
   getItemId(item: ContextMenuItem): string { return item.id || ''; }
   getItemTitle(item: ContextMenuItem): string { return item.title || ''; }
+
+  /**
+   * Whether the menu lays out right-to-left, read from its trigger (which stays in the
+   * opener's DOM when the dropdown is portaled out).
+   */
+  private isRtl(): boolean {
+    return isRtlElement(this.moreButtonRef?.nativeElement ?? this.hostRef?.nativeElement);
+  }
 
   private getPopoverPositionStyle(): void {
     const effectiveUseParent = this.useParentContainer || isContextMenuDocsMode();
@@ -481,13 +636,15 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     const rect = this.moreButtonRef?.nativeElement?.getBoundingClientRect();
     if (!rect) return;
 
+    const rtl = this.isRtl();
+    const placement = resolveContextMenuPlacement(this.placement, rtl);
     const availablePlacement = getContextMenuPlacement(
-      rect, height, this.placement, this.useParentContainer, this.forceStaticPlacement, this.parentViewRef
+      rect, height, placement, this.useParentContainer, this.forceStaticPlacement, this.parentViewRef
     );
     this.positionStyle = calculateContextMenuPosition(
-      rect, { width, height }, null, availablePlacement, 'viewport', this.forceStaticPlacement, this.useParentHeight
+      rect, { width, height }, null, availablePlacement, 'viewport', this.forceStaticPlacement, this.useParentHeight, rtl
     );
-    this.applyHostAnchor(this.positionStyle, width, null);
+    this.applyHostAnchor(this.positionStyle, width, null, placement);
     this.cdr.detectChanges();
   }
 
@@ -500,11 +657,13 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
     const parentViewRect = this.parentViewRef.getBoundingClientRect();
     if (!rect || !parentViewRect) return;
 
+    const rtl = this.isRtl();
+    const placement = resolveContextMenuPlacement(this.placement, rtl);
     const availablePlacement = getContextMenuPlacement(
-      rect, height, this.placement, this.useParentContainer, this.forceStaticPlacement, this.parentViewRef
+      rect, height, placement, this.useParentContainer, this.forceStaticPlacement, this.parentViewRef
     );
     const positionStyle = calculateContextMenuPosition(
-      rect, { width, height }, parentViewRect, availablePlacement, 'parent', this.forceStaticPlacement, this.useParentHeight
+      rect, { width, height }, parentViewRect, availablePlacement, 'parent', this.forceStaticPlacement, this.useParentHeight, rtl
     );
 
     if (isContextMenuDocsMode() && positionStyle['top'] && positionStyle['left']) {
@@ -517,7 +676,7 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
       }
     }
 
-    this.applyHostAnchor(positionStyle, width, parentViewRect);
+    this.applyHostAnchor(positionStyle, width, parentViewRect, placement);
 
     this.positionStyle = positionStyle;
     this.cdr.detectChanges();
@@ -534,18 +693,20 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
   private applyHostAnchor(
     style: Record<string, string>,
     width: number,
-    parentRect: DOMRect | null
+    parentRect: DOMRect | null,
+    placement: Placement = resolveContextMenuPlacement(this.placement, this.isRtl())
   ): void {
     if (!this.anchorToHost) return;
     const host = this.hostRef?.nativeElement?.getBoundingClientRect();
     if (!host) return;
 
     const padding = 10;
-    // `placement` is what the HOST asked for, not what the available room
-    // settled on, so it still says which side of the content this column sits
-    // on: `left` means the menu opens leftwards, i.e. the column is to the
-    // content's left and its RIGHT edge is the one touching it.
-    let left = this.placement === Placement.left ? host.right - width : host.left;
+    // `placement` is what the HOST asked for (resolved to a physical side for the
+    // layout direction), not what the available room settled on, so it still
+    // says which side of the content this column sits on: `left` means the menu
+    // opens leftwards, i.e. the column is to the content's left and its RIGHT
+    // edge is the one touching it.
+    let left = placement === Placement.left ? host.right - width : host.left;
 
     const min = parentRect ? parentRect.left + padding : padding;
     const max = (parentRect ? parentRect.right : window.innerWidth) - width - padding;
@@ -566,9 +727,11 @@ export class CometChatContextMenuComponent implements OnInit, OnDestroy, AfterVi
       x: 0, y: 0, toJSON: () => ({}),
     };
 
+    const rtl = this.isRtl();
     this.positionStyle = calculateContextMenuPosition(
       rect, { width: menuWidth, height: menuHeight }, parentRect as DOMRect,
-      this.placement, 'centered', this.forceStaticPlacement, this.useParentHeight
+      resolveContextMenuPlacement(this.placement, rtl), 'centered', this.forceStaticPlacement,
+      this.useParentHeight, rtl
     );
     this.cdr.detectChanges();
   }

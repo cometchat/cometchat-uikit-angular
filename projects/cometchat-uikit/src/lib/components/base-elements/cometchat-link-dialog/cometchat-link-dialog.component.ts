@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CometChatButtonComponent } from '../cometchat-button/cometchat-button.component';
 import { TranslatePipe } from '../../../resources/CometChatLocalize/translate.pipe';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * Link data interface for add/edit operations
@@ -51,6 +52,7 @@ export interface LinkData {
  */
 @Component({
   selector: 'cometchat-link-dialog',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, CometChatButtonComponent, TranslatePipe],

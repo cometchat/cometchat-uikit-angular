@@ -52,7 +52,7 @@
 
 .cometchat-create-group__close-button {
   position: absolute;
-  right: var(--cometchat-spacing-4);
+  inset-inline-end: var(--cometchat-spacing-4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -134,12 +134,14 @@
 }
 
 .cometchat-create-group__input-wrapper .cometchat-create-group__input {
-  padding-right: var(--cometchat-spacing-8);
+  /* Clears the show-password button (8px inset + 28px) with a 4px gap: typed text in the other
+     direction starts on that side (unicode-bidi: plaintext, below). */
+  padding-inline-end: var(--cometchat-spacing-10);
 }
 
 .cometchat-create-group__toggle-password {
   position: absolute;
-  right: var(--cometchat-spacing-2);
+  inset-inline-end: var(--cometchat-spacing-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -251,4 +253,11 @@
   .cometchat-create-group__title {
     font: var(--cometchat-font-heading4-bold);
   }
+}
+
+/* Text the user types takes its own direction, so English typed in the Arabic app reads
+   "hello world." (not ".hello world"), as in the kit's fields; an empty field's placeholder reads
+   in its own direction (RTL). */
+.cometchat-create-group__input {
+  unicode-bidi: plaintext;
 }

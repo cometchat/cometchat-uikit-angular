@@ -5,6 +5,7 @@
 
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 import { CometChatLogger } from '../../utils/CometChatLogger';
+import { isRtlElement } from '../../utils/layout-direction';
 import { RichTextFormatState } from '../../services/rich-text-editor.interfaces';
 
 export interface ToolbarHandlerContext {
@@ -220,6 +221,12 @@ export function calculateAndSetPositionImpl(ctx: ToolbarHandlerContext, rect: DO
   const maxLeft = composerRect.right - bubbleMenuWidth - 8;
   if (left < minLeft) { left = minLeft; }
   if (left > maxLeft && maxLeft > minLeft) { left = maxLeft; }
+  // Wider than the composer: it starts at the composer's start edge, which is its right in RTL.
+  // The direction is the composer's layout, not the editor's (that follows the typed text).
+  if (maxLeft <= minLeft) {
+    const composer = ctx.customRichTextEditor?.getElement()?.closest('.cometchat-message-composer');
+    if (isRtlElement(composer)) { left = maxLeft; }
+  }
   const minTop = 8;
   if (top < minTop) { top = minTop; }
   ctx.bubbleMenuPosition.set({ top, left });

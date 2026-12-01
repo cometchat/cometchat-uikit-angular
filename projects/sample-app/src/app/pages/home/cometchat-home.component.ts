@@ -706,11 +706,15 @@ export class CometChatHomeComponent implements OnInit, OnDestroy {
     const panel = this.resizingPanel();
     if (!panel) return;
 
-    const containerWidth = this.leftPanelRef?.nativeElement?.parentElement?.clientWidth ?? window.innerWidth;
-    const delta = event.clientX - this.resizeStartX;
+    const container = this.leftPanelRef?.nativeElement?.parentElement;
+    const containerWidth = container?.clientWidth ?? window.innerWidth;
+    // In a right-to-left page the panels are laid out mirrored, so "towards the centre" is leftwards
+    // for the first (list) panel: measure the drag along the inline direction.
+    const rtl = !!container && getComputedStyle(container).direction === 'rtl';
+    const delta = (event.clientX - this.resizeStartX) * (rtl ? -1 : 1);
 
-    // Left handle: dragging right = wider left panel
-    // Right handle: dragging left = wider right panel
+    // Start handle: dragging towards the centre (inline end) = wider list panel
+    // End handle: dragging towards the centre (inline start) = wider details panel
     const newWidth = panel === 'left'
       ? this.resizeStartWidth + delta
       : this.resizeStartWidth - delta;

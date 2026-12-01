@@ -205,8 +205,8 @@
 
 /* When there's an image, remove top border radius from content */
 .cometchat-text-bubble__link-preview-image-container + .cometchat-text-bubble__link-preview-content {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 
 /* Text content wrapper */
@@ -216,9 +216,12 @@
   gap: var(--cometchat-text-bubble-link-preview-text-gap, var(--cometchat-spacing-1, 4px));
   flex: 1;
   min-width: 0;
-  text-align: left;
+  text-align: start;
 }
 
+/* A link preview's title and description are the linked page's own text: each takes its own
+   direction from dir="auto" in the template (RTL). Not unicode-bidi: plaintext, which on these
+   line-clamped elements drops the "…" in Safari and moves it to the start in Firefox. */
 .cometchat-text-bubble__link-preview-title {
   font: var(--cometchat-font-body-bold);
   display: -webkit-box;
@@ -371,6 +374,16 @@
   white-space: pre-wrap;
 }
 
+/* White suits the outgoing (primary-colour) bubble only: on an incoming bubble the translation
+   uses the incoming text colours, so it is readable on the light grey. */
+.cometchat-text-bubble-incoming .cometchat-text-bubble__translation-label {
+  color: var(--cometchat-text-bubble-translation-label-color, var(--cometchat-text-color-secondary));
+}
+
+.cometchat-text-bubble-incoming .cometchat-text-bubble__translation-text {
+  color: var(--cometchat-text-bubble-translation-text-color, var(--cometchat-neutral-color-900));
+}
+
 /* ============================================
    Element: Body
    ============================================ */
@@ -396,7 +409,7 @@
 .cometchat-text-bubble__body-text {
   margin: 0;
   word-break: break-word;
-  text-align: left;
+  text-align: start;
   white-space: pre-line;
   overflow: hidden;
   display: -webkit-box;
@@ -428,6 +441,17 @@
   color: var(--cometchat-text-color-primary);
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+/* Right-to-left: message text has dir="auto", and each paragraph takes its direction from its
+   own text (skipping mentions, links and code) and aligns to its own start, while the bubble
+   stays on the sender's side. An English message in a right-to-left chat keeps its full stop
+   at the end, and a two-language message gets the right direction per line. Links, code and
+   emails inside the text: styles/rich-text-styles.css. */
+.cometchat-text-bubble__text,
+.cometchat-text-bubble__translation-text {
+  unicode-bidi: plaintext;
+  text-align: start;
 }
 
 /**
@@ -643,22 +667,22 @@
  */
 .cometchat-text-bubble__content blockquote {
   margin: var(--cometchat-text-bubble-blockquote-margin, var(--cometchat-margin-2) 0);
-  padding-left: var(--cometchat-text-bubble-blockquote-padding-left, var(--cometchat-padding-3));
-  border-left: 3px solid;
+  padding-inline-start: var(--cometchat-text-bubble-blockquote-padding-left, var(--cometchat-padding-3));
+  border-inline-start: 3px solid;
   font-style: italic;
 }
 
 /* Blockquote in incoming messages */
 .cometchat-text-bubble-incoming .cometchat-text-bubble__content blockquote,
 .cometchat-text-bubble.cometchat-text-bubble-incoming .cometchat-text-bubble__content blockquote {
-  border-left-color: var(--cometchat-neutral-color-600);
+  border-inline-start-color: var(--cometchat-neutral-color-600);
   color: var(--cometchat-neutral-color-700);
 }
 
 /* Blockquote in outgoing messages */
 .cometchat-text-bubble-outgoing .cometchat-text-bubble__content blockquote,
 .cometchat-text-bubble.cometchat-text-bubble-outgoing .cometchat-text-bubble__content blockquote {
-  border-left-color: var(--cometchat-outgoing-border-translucent);
+  border-inline-start-color: var(--cometchat-outgoing-border-translucent);
   color: var(--cometchat-outgoing-text-translucent);
 }
 
@@ -668,7 +692,7 @@
  */
 .cometchat-text-bubble__content ul {
   margin: var(--cometchat-text-bubble-list-margin, var(--cometchat-margin-2) 0);
-  padding-left: var(--cometchat-text-bubble-list-padding-left, var(--cometchat-padding-5));
+  padding-inline-start: var(--cometchat-text-bubble-list-padding-left, var(--cometchat-padding-5));
   list-style-type: disc;
 }
 
@@ -678,7 +702,7 @@
  */
 .cometchat-text-bubble__content ol {
   margin: var(--cometchat-text-bubble-list-margin, var(--cometchat-margin-2) 0);
-  padding-left: var(--cometchat-text-bubble-list-padding-left, var(--cometchat-padding-5));
+  padding-inline-start: var(--cometchat-text-bubble-list-padding-left, var(--cometchat-padding-5));
   list-style-type: decimal;
 }
 
@@ -882,7 +906,7 @@
 .cometchat-text-bubble__text ul,
 .cometchat-text-bubble__text ol {
   margin: var(--cometchat-text-bubble-list-margin, var(--cometchat-margin-2) 0);
-  padding-left: var(--cometchat-text-bubble-list-padding-left, var(--cometchat-padding-5));
+  padding-inline-start: var(--cometchat-text-bubble-list-padding-left, var(--cometchat-padding-5));
 }
 
 .cometchat-text-bubble__text li ul,
@@ -1056,4 +1080,3 @@
   outline: none;
   text-decoration: underline;
 }
-

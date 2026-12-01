@@ -48,6 +48,7 @@ import {CometChatToolCallArgumentBubble} from '../cometchat-toolcall-argument-bu
 import {CometChatToolCallResultBubble} from '../cometchat-toolcall-result-bubble/cometchat-toolcall-result-bubble.component';
 import {isVoiceNote} from '../../utils/message-metadata-utils';
 import {CometChatCardBubbleComponent} from '../cometchat-card-bubble/cometchat-card-bubble.component';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 const BUBBLE_TYPE_MAP: Record<string, string> = {
   text_message: 'cometchat-message-bubble__text-message',
@@ -88,6 +89,7 @@ const CONTENT_TYPE_MAP: Record<string, string> = {
 
 @Component({
   selector: 'cometchat-message-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-message-bubble.component.html',
   styleUrls: ['./cometchat-message-bubble.component.css'],

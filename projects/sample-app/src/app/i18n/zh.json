@@ -40,6 +40,12 @@
   "selector_create_conversation": "创建对话",
   "selector_saved_messages": "已保存的消息",
   "selector_logout": "退出登录",
+  "kit_direction": "布局方向",
+  "kit_direction_auto": "自动",
+  "kit_direction_ltr": "从左到右",
+  "kit_direction_rtl": "从右到左",
+  "language": "语言",
+  "language_system": "系统语言",
   "details_delete_group": "删除群组",
   "details_banned_members": "被禁成员",
   "details_transfer_ownership": "转让所有权",
@@ -113,5 +119,7 @@
   "copy_failed": "复制失败。",
   "no_conversation_to_send_to": "没有可发送的会话。",
   "call_initiated": "通话已发起。",
-  "card_action_no_handler": "没有 “{id}” 的处理程序。"
+  "card_action_no_handler": "没有 “{id}” 的处理程序。",
+  "group_member_count_one": "成员",
+  "group_member_count_other": "成员"
 }

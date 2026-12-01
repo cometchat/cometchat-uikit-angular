@@ -27,6 +27,7 @@ import {
   setupMediaRecorderHandlers,
   wireWaveSurferEvents,
 } from './cometchat-media-recorder.utils';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatMediaRecorder records audio with permission handling.
@@ -40,6 +41,7 @@ import {
  */
 @Component({
   selector: 'cometchat-media-recorder',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe],

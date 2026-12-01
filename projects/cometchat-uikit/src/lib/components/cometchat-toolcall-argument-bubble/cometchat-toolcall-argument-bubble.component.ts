@@ -5,6 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatToolCallArgumentBubble displays the arguments passed to a tool call
@@ -14,6 +15,7 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
  */
 @Component({
   selector: 'cometchat-toolcall-argument-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],

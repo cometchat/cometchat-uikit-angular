@@ -45,7 +45,7 @@
 
 /* Composer view border */
 .cometchat-message-preview--composer .cometchat-message-preview {
-  border-left: var(--cometchat-message-preview-composer-border-left, 3px solid var(--cometchat-primary-color));
+  border-inline-start: var(--cometchat-message-preview-composer-border-left, 3px solid var(--cometchat-primary-color));
 }
 
 /* Bubble view border */
@@ -57,7 +57,7 @@
 .cometchat-message-preview__title {
   font: var(--cometchat-message-preview-title-font, var(--cometchat-font-caption1-regular));
   width: var(--cometchat-message-preview-title-width, 100%);
-  text-align: left;
+  text-align: start;
   color: var(--cometchat-message-preview-title-color, var(--cometchat-primary-color));
   overflow: hidden;
   text-overflow: ellipsis;
@@ -78,11 +78,12 @@
   font-style: normal;
   width: var(--cometchat-message-preview-subtitle-width, 100%);
   min-width: 0;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
 }
 
 .cometchat-message-preview__subtitle-text {
+  /* Fallback for browsers without :dir() (Chrome < 120, Safari < 16.4), as before RTL support. */
   text-align: left;
   overflow: hidden;
   color: var(--cometchat-message-preview-subtitle-text-color, var(--cometchat-text-color-secondary));
@@ -90,6 +91,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   width: var(--cometchat-message-preview-subtitle-text-width, 100%);
+}
+
+/* The text carries its own dir, so its own "start" is the side its text starts on: English would
+   sit on the left in RTL. The side comes from the parent, which has the layout's direction (RTL). */
+.cometchat-message-preview__subtitle:dir(ltr) > .cometchat-message-preview__subtitle-text {
+  text-align: left;
+}
+
+.cometchat-message-preview__subtitle:dir(rtl) > .cometchat-message-preview__subtitle-text {
+  text-align: right;
 }
 
 /* Close button for the message preview */
@@ -106,7 +117,7 @@
   mask-size: contain;
   position: absolute;
   top: var(--cometchat-message-preview-close-top, var(--cometchat-padding-2));
-  right: var(--cometchat-message-preview-close-right, var(--cometchat-padding-2));
+  inset-inline-end: var(--cometchat-message-preview-close-right, var(--cometchat-padding-2));
   cursor: pointer;
 }
 
@@ -135,7 +146,7 @@
   display: flex;
   gap: var(--cometchat-message-preview-deleted-gap, var(--cometchat-spacing, 2px));
   height: var(--cometchat-message-preview-deleted-height, 100%);
-  justify-content: left;
+  justify-content: flex-start;
   width: var(--cometchat-message-preview-deleted-width, 100%);
 }
 

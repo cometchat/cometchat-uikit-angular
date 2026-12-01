@@ -157,3 +157,41 @@ export async function waitForAsync(fn: () => Promise<void>, timeout?: number): P
   }
   await flushPromises();
 }
+
+/** The best of `runs` timings of `run`, in milliseconds; stops early once one run is slow. */
+function bestTimeMs(run: () => void, runs = 5): number {
+  let best = Infinity;
+  for (let i = 0; i < runs; i++) {
+    const start = performance.now();
+    run();
+    const elapsed = performance.now() - start;
+    best = Math.min(best, elapsed);
+    if (elapsed > 250) break;
+  }
+  return best;
+}
+
+/**
+ * How many times longer `fn` takes on an input four times as long, for checking that work is
+ * linear without a wall-clock limit a loaded CI runner can trip. Linear work grows about 4×,
+ * quadratic about 16×, cubic about 64×. Each size is timed as the best of a few runs, the large
+ * one first so the JIT is warm for both.
+ *
+ * Returns `undefined` when the large input takes under `floorMs`: too quick to measure, and the
+ * caller picks `n` so that a quadratic version is far slower than that.
+ *
+ * @example
+ * expect(growthOnFourTimesTheInput(n => 'a'.repeat(n) + '@', isolateEmailsInHtml, 20_000) ?? 0).toBeLessThan(10);
+ */
+export function growthOnFourTimesTheInput(
+  makeInput: (n: number) => string,
+  fn: (input: string) => unknown,
+  n: number,
+  floorMs = 20
+): number | undefined {
+  const large = makeInput(4 * n);
+  const small = makeInput(n);
+  const largeMs = bestTimeMs(() => fn(large));
+  if (largeMs < floorMs) return undefined;
+  return largeMs / Math.max(bestTimeMs(() => fn(small)), 0.5);
+}

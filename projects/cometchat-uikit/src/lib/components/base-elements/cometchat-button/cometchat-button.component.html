@@ -25,6 +25,7 @@
       @if (iconURL) {
         <div
           class="cometchat-button__icon cometchat-button__icon-default"
+          [class.cometchat-icon--mirror]="isIconMirrored"
           [style.webkitMask]="'url(' + iconURL + ') center center no-repeat'"
           [style.mask]="'url(' + iconURL + ') center center no-repeat'"
           aria-hidden="true"

@@ -154,7 +154,7 @@
         (click)="handleToolbarBulletList()"
         (keydown.enter)="handleToolbarBulletList()"
         (keydown.space)="handleToolbarBulletList(); $event.preventDefault()">
-        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--bullet-list"></span>
+        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--bullet-list cometchat-icon--mirror"></span>
       </button>
 
       <!-- Separator -->
@@ -196,7 +196,7 @@
         (click)="handleToolbarBlockquote()"
         (keydown.enter)="handleToolbarBlockquote()"
         (keydown.space)="handleToolbarBlockquote(); $event.preventDefault()">
-        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--blockquote"></span>
+        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--blockquote cometchat-icon--mirror"></span>
       </button>
 
       <!-- Consumer buttons, behind the same separator the built-in groups use, so
@@ -264,7 +264,8 @@
       <!-- <span class="cometchat-message-composer__reply-preview-label">
         {{ 'message_composer_replying_to' | translate }}
       </span> -->
-      <span class="cometchat-message-composer__reply-preview-sender">
+      <!-- dir="auto": the name keeps its own direction (RTL). -->
+      <span class="cometchat-message-composer__reply-preview-sender" dir="auto">
         {{ getReplyPreviewTitle() }}
       </span>
     </div>
@@ -278,6 +279,7 @@
         class="cometchat-message-composer__reply-preview-subtitle cometchat-message-composer__reply-preview-subtitle--media">
         <img
           class="cometchat-message-composer__reply-preview-media-icon"
+          [class.cometchat-icon--mirror]="isMirroredIcon(media.iconUrl)"
           [src]="media.iconUrl"
           alt=""
           aria-hidden="true" />
@@ -286,14 +288,21 @@
           <span class="cometchat-message-composer__reply-preview-separator" aria-hidden="true">·</span>
           <span
             class="cometchat-message-composer__reply-preview-caption"
+            [attr.dir]="textDir(media.captionHtml)"
             [innerHTML]="media.captionHtml"></span>
         }
       </span>
     } @else {
-      <span
-        class="cometchat-message-composer__reply-preview-subtitle"
-        [innerHTML]="getReplyPreviewSubtitle()">
-      </span>
+      <!-- The quoted text keeps its own direction, as in the sent bubble's quote (RTL). The
+           object alias is always truthy, so the text is read once per check (no @let: it needs
+           Angular 18.1, and the kit supports 18.0). -->
+      @if ({ html: getReplyPreviewSubtitle() }; as subtitle) {
+        <span
+          class="cometchat-message-composer__reply-preview-subtitle"
+          [attr.dir]="textDir(subtitle.html)"
+          [innerHTML]="subtitle.html">
+        </span>
+      }
     }
   </ng-template>
 
@@ -316,6 +325,7 @@
         class="cometchat-message-composer__edit-preview-subtitle cometchat-message-composer__edit-preview-subtitle--media">
         <img
           class="cometchat-message-composer__edit-preview-media-icon"
+          [class.cometchat-icon--mirror]="isMirroredIcon(media.iconUrl)"
           [src]="media.iconUrl"
           alt=""
           aria-hidden="true" />
@@ -324,14 +334,19 @@
           <span class="cometchat-message-composer__edit-preview-separator" aria-hidden="true">·</span>
           <span
             class="cometchat-message-composer__edit-preview-caption"
+            [attr.dir]="textDir(media.captionHtml)"
             [innerHTML]="media.captionHtml"></span>
         }
       </span>
     } @else {
-      <span
-        class="cometchat-message-composer__edit-preview-subtitle"
-        [innerHTML]="getEditPreviewSubtitle()">
-      </span>
+      <!-- The text being edited keeps its own direction (RTL); read once, as above. -->
+      @if ({ html: getEditPreviewSubtitle() }; as subtitle) {
+        <span
+          class="cometchat-message-composer__edit-preview-subtitle"
+          [attr.dir]="textDir(subtitle.html)"
+          [innerHTML]="subtitle.html">
+        </span>
+      }
     }
   </ng-template>
 
@@ -487,7 +502,7 @@
         (click)="handleToolbarBulletList()"
         (keydown.enter)="handleToolbarBulletList()"
         (keydown.space)="handleToolbarBulletList(); $event.preventDefault()">
-        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--bullet-list"></span>
+        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--bullet-list cometchat-icon--mirror"></span>
       </button>
 
       <!-- Separator -->
@@ -530,7 +545,7 @@
         (click)="handleToolbarBlockquote()"
         (keydown.enter)="handleToolbarBlockquote()"
         (keydown.space)="handleToolbarBlockquote(); $event.preventDefault()">
-        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--blockquote"></span>
+        <span class="cometchat-message-composer__toolbar-icon cometchat-message-composer__toolbar-icon--blockquote cometchat-icon--mirror"></span>
       </button>
 
       <!-- Consumer buttons — see the bubble menu above for the rationale. Rendered
@@ -656,10 +671,11 @@
               }
               <!-- Name & Subtitle -->
               <span class="cometchat-message-composer__mention-option-name">
+                <!-- <bdi>: "@" stays in front of the label, and a name keeps its own order (RTL). -->
                 @if (suggestion.isAllMention) {
-                  &#64;{{ suggestion.name }}
+                  <bdi>&#64;{{ suggestion.name }}</bdi>
                 } @else {
-                  {{ suggestion.name }}
+                  <bdi>{{ suggestion.name }}</bdi>
                 }
               </span>
               @if (suggestion.isAllMention) {
@@ -740,7 +756,7 @@
                   @if (emojiIconView) {
                     <ng-container *ngTemplateOutlet="emojiIconView"></ng-container>
                   } @else {
-                    <cometchat-popover [placement]="Placement.top" [content]="emojiKeyboardContent"
+                    <cometchat-popover class="cometchat-message-composer__emoji-popover" align="start" [placement]="Placement.top" [content]="emojiKeyboardContent"
                       [closeOnOutsideClick]="true" (popoverOpened)="onEmojiPopoverOpened()" (popoverClosed)="onEmojiPopoverClosed()">
                       <div class="cometchat-message-composer__emoji-button-inner"
                         [class.cometchat-message-composer__emoji-button-inner--active]="contentToDisplay() === 'emojiKeyboard'">
@@ -759,7 +775,7 @@
                   <cometchat-emoji-keyboard (emojiClick)="handleEmojiSelect($event)" (closeKeyboard)="handleEmojiKeyboardClose()">
                   </cometchat-emoji-keyboard>
                 } @placeholder {
-                  <div class="cometchat-message-composer__emoji-placeholder" style="min-height:300px;min-width:300px;"></div>
+                  <div class="cometchat-message-composer__emoji-placeholder"></div>
                 }
               </ng-template>
               @if (!hideStickersButton) {
@@ -832,7 +848,7 @@
                 @if (emojiIconView) {
                   <ng-container *ngTemplateOutlet="emojiIconView"></ng-container>
                 } @else {
-                  <cometchat-popover [placement]="Placement.top" [content]="emojiKeyboardContent"
+                  <cometchat-popover class="cometchat-message-composer__emoji-popover" align="start" [placement]="Placement.top" [content]="emojiKeyboardContent"
                     [closeOnOutsideClick]="true" (popoverOpened)="onEmojiPopoverOpened()" (popoverClosed)="onEmojiPopoverClosed()">
                     <div class="cometchat-message-composer__emoji-button-inner"
                       [class.cometchat-message-composer__emoji-button-inner--active]="contentToDisplay() === 'emojiKeyboard'">
@@ -851,7 +867,7 @@
                 <cometchat-emoji-keyboard (emojiClick)="handleEmojiSelect($event)" (closeKeyboard)="handleEmojiKeyboardClose()">
                 </cometchat-emoji-keyboard>
               } @placeholder {
-                <div class="cometchat-message-composer__emoji-placeholder" style="min-height:300px;min-width:300px;"></div>
+                <div class="cometchat-message-composer__emoji-placeholder"></div>
               }
             </ng-template>
             @if (!hideStickersButton) {

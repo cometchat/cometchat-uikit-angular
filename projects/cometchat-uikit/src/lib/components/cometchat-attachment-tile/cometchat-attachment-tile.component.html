@@ -61,7 +61,11 @@
     <!-- Audio player card: round play/pause button + seekable slider + current/total time.
          Playback is enabled only once the upload has succeeded. On an error the bar and time give
          way to the inline status line, and the top-right badge carries the retry/error affordance. -->
+    <!-- The player stays left-to-right in every layout direction (RTL plan NG4.1, QA row 31);
+         the file name keeps its own direction. A failed or rejected upload has no player, only
+         its status line ("Tap to retry"), so it follows the layout like the file card. -->
     <div
+      [attr.dir]="view.statusTextKey ? null : 'ltr'"
       class="cometchat-attachment-tile__card cometchat-attachment-tile__card--audio"
       [class.cometchat-attachment-tile__card--error]="view.hasError"
     >
@@ -96,7 +100,7 @@
       </div>
 
       <div class="cometchat-attachment-tile__audio-body">
-        <span class="cometchat-attachment-tile__name" [title]="tile.name">{{ tile.name }}</span>
+        <span class="cometchat-attachment-tile__name" dir="auto" [title]="tile.name">{{ tile.name }}</span>
         @if (view.statusTextKey) {
           <span class="cometchat-attachment-tile__error-text" data-testid="attachment-tile-status">
             {{ view.statusTextKey | translate }}

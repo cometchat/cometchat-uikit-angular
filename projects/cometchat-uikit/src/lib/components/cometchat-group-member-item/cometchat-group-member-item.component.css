@@ -106,13 +106,19 @@
 .cometchat-group-member-item__status {
   position: absolute;
   bottom: 2px;
-  right: 0;
+  inset-inline-end: 0;
   transform: translate(25%, 25%);
   width: var(--cometchat-group-member-item-status-size, 14px);
   height: var(--cometchat-group-member-item-status-size, 14px);
   border-radius: var(--cometchat-group-member-item-status-border-radius, var(--cometchat-radius-max));
   border: var(--cometchat-group-member-item-status-border, var(--cometchat-status-indicator-border, 2px solid var(--cometchat-background-color-01)));
   z-index: 2;
+}
+
+/* RTL: the avatar's end edge is its left, so the quarter that sticks out goes left (as in the
+   React kit). */
+.cometchat-group-member-item__status:dir(rtl) {
+  transform: translate(-25%, 25%);
 }
 
 .cometchat-group-member-item__status--online {
@@ -159,7 +165,7 @@
   align-items: center;
   justify-content: flex-end;
   flex-shrink: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   gap: var(--cometchat-group-member-item-trailing-gap, var(--cometchat-spacing-2, 8px));
   position: relative;
   min-width: var(--cometchat-group-member-item-trailing-min-width, 40px);

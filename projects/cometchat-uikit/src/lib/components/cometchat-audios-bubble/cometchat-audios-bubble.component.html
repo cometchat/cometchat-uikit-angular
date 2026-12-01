@@ -10,7 +10,14 @@
     <!-- Up to COLLAPSED_MAX (3) rows; all of them once expanded. The collapsed slice is a prefix,
          so $index still indexes `states` correctly. -->
     @for (att of visibleAttachments; track att.url; let i = $index) {
-      <div class="cometchat-audios-bubble__item" [class.cometchat-audios-bubble__item--unsupported]="isUnsupported(i)">
+      <!-- A playable row is a player: it stays left-to-right in every layout direction (RTL plan
+           NG4.1, QA row 31). An unsupported row, or one unavailable offline, is a file row and
+           follows the layout. -->
+      <div
+        class="cometchat-audios-bubble__item"
+        [class.cometchat-audios-bubble__item--unsupported]="isUnsupported(i)"
+        [attr.dir]="isUnsupported(i) || isUnavailable(att) ? null : 'ltr'"
+      >
         @if (isUnavailable(att)) {
           <!-- Offline and never downloaded: nothing to play yet. -->
           <img class="cometchat-audios-bubble__file-icon" [src]="unsupportedIconUrl" alt="" aria-hidden="true" />
@@ -37,7 +44,7 @@
 
           <!-- Filename, then the seek bar, then the elapsed/total time BELOW it (per design). -->
           <div class="cometchat-audios-bubble__body">
-            <span class="cometchat-audios-bubble__name" [title]="att.name">{{ att.name }}</span>
+            <span class="cometchat-audios-bubble__name" dir="auto" [title]="att.name">{{ att.name }}</span>
             <input
               type="range"
               class="cometchat-audios-bubble__slider"

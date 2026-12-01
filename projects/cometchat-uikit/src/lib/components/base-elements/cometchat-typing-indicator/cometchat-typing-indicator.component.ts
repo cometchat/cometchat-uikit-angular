@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { TranslatePipe } from '../../../resources/CometChatLocalize/translate.pipe';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import type { CometChatTextDirection } from '../../../utils/layout-direction';
+import { labelDirection } from '../../../utils/bidi-text';
 
 /**
  * CometChatTypingIndicatorComponent displays a typing indicator when users are typing.
@@ -37,6 +40,7 @@ import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometcha
  */
 @Component({
   selector: 'cometchat-typing-indicator',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   templateUrl: './cometchat-typing-indicator.component.html',
@@ -78,6 +82,11 @@ export class CometChatTypingIndicatorComponent {
 
   /** Internal signal for group chat flag */
   private isGroupChatSignal = signal<boolean>(false);
+
+  /** The UI language's direction, for the typing labels (RTL). */
+  get labelDir(): CometChatTextDirection {
+    return labelDirection();
+  }
 
   /**
    * Computed display text based on typing users and chat type.

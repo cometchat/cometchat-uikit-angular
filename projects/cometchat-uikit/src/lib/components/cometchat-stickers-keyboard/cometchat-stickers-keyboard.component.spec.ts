@@ -238,13 +238,10 @@ function createComponent(): CometChatStickersKeyboardComponent {
     announce: vi.fn(),
   };
 
-  // Mock tabsContainer ViewChild
-  (comp as any).tabsContainer = {
-    nativeElement: {
-      scrollLeft: 0,
-      scrollTo: vi.fn(),
-    },
-  };
+  // Mock tabsContainer ViewChild (a real element, so its direction can be read)
+  const tabsEl = document.createElement('div');
+  tabsEl.scrollTo = vi.fn() as unknown as typeof tabsEl.scrollTo;
+  (comp as any).tabsContainer = { nativeElement: tabsEl };
 
   // Initialize pendingTimers array (used by addOption, removeOption, fetchStickers, etc.)
   (comp as any).pendingTimers = [];
@@ -927,6 +924,23 @@ describe('CometChatStickersKeyboardComponent', () => {
         left: expect.any(Number),
         behavior: 'auto',
       });
+    });
+
+    it('onWheel scrolls towards the last tab in both directions', () => {
+      const el = (component as any).tabsContainer.nativeElement as HTMLElement;
+      const scrollToSpy = el.scrollTo as unknown as ReturnType<typeof vi.fn>;
+      const event = { deltaY: 100, deltaMode: 0 } as WheelEvent;
+
+      component.onWheel(event);
+      expect(scrollToSpy).toHaveBeenLastCalledWith({ top: 0, left: 50, behavior: 'auto' });
+
+      // RTL: scrollLeft runs from 0 to negative values, so forward is negative.
+      el.setAttribute('dir', 'rtl');
+      el.style.direction = 'rtl';
+      document.body.appendChild(el);
+      component.onWheel(event);
+      expect(scrollToSpy).toHaveBeenLastCalledWith({ top: 0, left: -50, behavior: 'auto' });
+      el.remove();
     });
   });
 

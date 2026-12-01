@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatAvatar displays an avatar image or initials derived from a name.
@@ -14,6 +15,7 @@ import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometcha
  */
 @Component({
   selector: 'cometchat-avatar',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],

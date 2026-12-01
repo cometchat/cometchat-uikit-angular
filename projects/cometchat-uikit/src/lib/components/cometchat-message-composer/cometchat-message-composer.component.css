@@ -124,6 +124,16 @@ cometchat-message-preview{
   color: var(--cometchat-message-composer-reply-preview-sender-color, var(--cometchat-primary-color));
 }
 
+/* The name carries its own dir, so its own "start" is the side its text starts on: an English name
+   would sit on the left in RTL. The side comes from the parent, which has the layout's direction. */
+.cometchat-message-composer__reply-preview-title:dir(ltr) > .cometchat-message-composer__reply-preview-sender {
+  text-align: left;
+}
+
+.cometchat-message-composer__reply-preview-title:dir(rtl) > .cometchat-message-composer__reply-preview-sender {
+  text-align: right;
+}
+
 .cometchat-message-composer__reply-preview-subtitle {
   font: var(--cometchat-message-composer-reply-preview-subtitle-font, var(--cometchat-font-caption1-regular));
   color: var(--cometchat-message-composer-reply-preview-subtitle-color, var(--cometchat-text-color-secondary));
@@ -355,6 +365,16 @@ cometchat-message-preview{
   flex: 1;
   font: var(--cometchat-message-composer-file-size-error-message-font, var(--cometchat-font-caption1-regular));
   color: var(--cometchat-message-composer-file-size-error-message-color, var(--cometchat-static-white));
+}
+
+/* A label: it reads in the UI language's direction (styles/text-direction.css), so "start"
+   would be the language's start; it stays on the layout's start side (RTL). */
+.cometchat-message-composer__file-size-error-message:dir(ltr) {
+  text-align: left;
+}
+
+.cometchat-message-composer__file-size-error-message:dir(rtl) {
+  text-align: right;
 }
 
 .cometchat-message-composer__file-size-error-dismiss {
@@ -866,6 +886,14 @@ cometchat-message-preview{
   background: currentColor;
 }
 
+/* Right to left: the numbers move to the right of the lines but are not mirrored, so they
+   still read as 1, 2, 3. (The bulleted list and blockquote icons have no text and are simply
+   mirrored, with the shared cometchat-icon--mirror class.) */
+.cometchat-message-composer__toolbar-icon--ordered-list:dir(rtl) {
+  -webkit-mask-image: url('../../assets/number-list-format-rtl.svg');
+  mask-image: url('../../assets/number-list-format-rtl.svg');
+}
+
 /* Bullet list icon styling - SVG mask */
 .cometchat-message-composer__toolbar-icon--bullet-list {
   width: var(--cometchat-message-composer-toolbar-icon-bullet-list-width, 20px);
@@ -969,10 +997,16 @@ cometchat-message-preview{
 /* Auxiliary buttons (emoji, stickers, voice) pushed to the right in button row */
 /* @see Requirement 3.6 */
 .cometchat-message-composer__input-section--multiline .cometchat-message-composer__send-button-wrapper {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .cometchat-message-composer__attachment-button-wrapper,.cometchat-message-composer__toolbar-toggle-button-wrapper{
   height: 24px;
+}
+/* The attachment menu shows all its options. The action sheet's own 310px cap hid the last ones
+   behind a scrollbar it doesn't draw; the popover now caps the menu to the room above the button
+   and scrolls only when the window is too short (ENG-41607). */
+.cometchat-message-composer__attachment-button-wrapper {
+  --cometchat-action-sheet-max-height: var(--cometchat-message-composer-attachment-menu-max-height, none);
 }
 .cometchat-message-composer__attachment-button-wrapper,
 .cometchat-message-composer__emoji-button-wrapper,
@@ -996,7 +1030,7 @@ cometchat-message-preview{
 .cometchat-message-composer__attachment-menu {
   position: absolute;
   bottom: calc(100% + var(--cometchat-spacing-1));
-  left: 0;
+  inset-inline-start: 0;
   z-index: var(--cometchat-message-composer-attachment-menu-z-index, 100);
   min-width: var(--cometchat-message-composer-attachment-menu-min-width, 200px);
   background: var(--cometchat-message-composer-attachment-menu-background, var(--cometchat-background-color-01));
@@ -1010,7 +1044,7 @@ cometchat-message-preview{
 .cometchat-message-composer__emoji-keyboard {
   position: absolute;
   bottom: 100%;
-  right: 0;
+  inset-inline-end: 0;
   margin-bottom: var(--cometchat-message-composer-emoji-keyboard-margin-bottom, var(--cometchat-margin-1, 4px));
   z-index: var(--cometchat-message-composer-emoji-keyboard-z-index, 100);
   background: var(--cometchat-message-composer-emoji-keyboard-background, var(--cometchat-background-color-01));
@@ -1045,7 +1079,7 @@ cometchat-message-preview{
 .cometchat-message-composer__stickers-keyboard {
   position: absolute;
   bottom: calc(100% + var(--cometchat-spacing-1));
-  right: 0;
+  inset-inline-end: 0;
   z-index: var(--cometchat-message-composer-stickers-keyboard-z-index, 100);
   background: var(--cometchat-message-composer-stickers-keyboard-background, var(--cometchat-background-color-01));
   border: var(--cometchat-message-composer-stickers-keyboard-border, 1px solid var(--cometchat-border-color-light));
@@ -1129,8 +1163,8 @@ cometchat-message-preview{
 .cometchat-message-composer__mention-suggestions {
   position: absolute;
   bottom: 100%;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   margin-bottom: var(--cometchat-message-composer-mention-suggestions-margin-bottom, var(--cometchat-margin-1, 4px));
   max-height: var(--cometchat-message-composer-mention-suggestions-max-height, 240px);
   overflow-y: auto;
@@ -1706,7 +1740,7 @@ cometchat-message-preview{
 .cometchat-message-composer__poll-modal-overlay {
   position: fixed;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   width: 100vw;
   height: 100vh;
   display: flex;
@@ -1721,8 +1755,8 @@ cometchat-message-preview{
 .cometchat-message-composer__link-dialog-overlay {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   display: flex;
   align-items: center;
@@ -1736,8 +1770,8 @@ cometchat-message-preview{
 .cometchat-message-composer__link-dialog-backdrop {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: 999;
   background: transparent;
@@ -1760,7 +1794,7 @@ cometchat-message-preview{
 margin-bottom: var(--cometchat-message-composer-single-line-auxiliary-buttons-margin-bottom, 2px);
 }
 .cometchat-message-composer--single-line .cometchat-message-composer__send-button-wrapper{
-  padding-left: var(--cometchat-padding-1);
+  padding-inline-start: var(--cometchat-padding-1);
   margin-bottom: -3px;
 }
 
@@ -1917,7 +1951,7 @@ margin-bottom: var(--cometchat-message-composer-single-line-auxiliary-buttons-ma
     --cometchat-button-icon-height: 20px;
   }
   .cometchat-message-composer--single-line .cometchat-message-composer__send-button-wrapper{
-     padding-left: 0px;
+     padding-inline-start: 0px;
      margin-bottom: -1px;
   }
 
@@ -2018,4 +2052,23 @@ margin-bottom: var(--cometchat-message-composer-single-line-auxiliary-buttons-ma
     /* Hide floating bubble menu on mobile - use fixed toolbar instead */
     display: none !important;
   }
+}
+
+/* The emoji popover is as wide as the keyboard: the popover's default 300px cap cut the 320px
+   keyboard at its edge and made it scroll sideways (RTL). Its box is transparent, as in React,
+   so only the keyboard's own surface shows: a white box with 8px corners peeked out around the
+   keyboard's 12px ones. The box takes the keyboard's corners and shadow: it scrolls, so it
+   clips the shadow the keyboard draws itself, which the React kit's popover doesn't. */
+.cometchat-message-composer__emoji-popover {
+  --cometchat-popover-content-max-width: var(--cometchat-emoji-keyboard-width, 320px);
+  --cometchat-popover-content-background: transparent;
+  --cometchat-popover-content-border-radius: var(--cometchat-emoji-keyboard-border-radius, var(--cometchat-radius-3, 12px));
+  --cometchat-popover-content-box-shadow: var(--cometchat-emoji-keyboard-box-shadow, 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03));
+}
+
+/* Until the keyboard loads, the popover is placed by this placeholder: at the keyboard's size, so
+   it doesn't grow (and its end edge jump) when the keyboard replaces it. */
+.cometchat-message-composer__emoji-placeholder {
+  width: var(--cometchat-emoji-keyboard-width, 320px);
+  height: var(--cometchat-emoji-keyboard-height, 380px);
 }

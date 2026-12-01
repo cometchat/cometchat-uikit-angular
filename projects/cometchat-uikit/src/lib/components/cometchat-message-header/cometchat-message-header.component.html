@@ -36,7 +36,7 @@
           (click)="handleBackClick()"
           (keydown)="handleBackKeydown($event)">
           <span 
-            class="cometchat-message-header__back-button-icon"
+            class="cometchat-message-header__back-button-icon cometchat-icon--mirror"
             aria-hidden="true">
           </span>
         </button>
@@ -112,8 +112,10 @@
               <ng-container *ngTemplateOutlet="effectiveTitleView; context: templateContext"></ng-container>
             } @else {
               <!-- Default title view with user/group name -->
+              <!-- dir="auto": a name keeps its own direction and is cut at its own end (RTL). -->
               <span 
                 class="cometchat-message-header__title"
+                dir="auto"
                 [attr.title]="getDisplayName()">
                 {{ getDisplayName() }}
               </span>
@@ -151,8 +153,9 @@
                     {{ 'message_header_status_online' | translate }}
                   </span>
                 } @else if (!effectiveHideUserStatus() && getLastActiveTimestamp()) {
-                  <!-- Last active timestamp for offline users -->
-                  <span class="cometchat-message-header__subtitle cometchat-message-header__subtitle--last-active">
+                  <!-- Last active timestamp for offline users. In the UI language's direction:
+                       "Last seen" stays before the time whatever the kit direction is (RTL). -->
+                  <span class="cometchat-message-header__subtitle cometchat-message-header__subtitle--last-active" [attr.dir]="labelDir">
                     <span class="cometchat-message-header__last-seen-label">
                       {{ 'message_header_last_seen' | translate }}
                     </span>
@@ -182,17 +185,14 @@
                       <span class="cometchat-message-header__typing-dot"></span>
                       <span class="cometchat-message-header__typing-dot"></span>
                     </span>
-                    <span class="cometchat-message-header__typing-text">{{ getTypingText() }}</span>
+                    <span class="cometchat-message-header__typing-text" [attr.dir]="labelDir">{{ getTypingText() }}</span>
                   </span>
                 } @else {
                   <!-- Member count for groups -->
-                  <span class="cometchat-message-header__subtitle cometchat-message-header__subtitle--members">
-                    {{ getMemberCount() }} 
-                    @if (getMemberCount() === 1) {
-                      {{ 'message_header_member' | translate }}
-                    } @else {
-                      {{ 'message_header_members' | translate }}
-                    }
+                  <!-- In the UI language's direction: "3 Members" keeps its order (RTL). -->
+                  <span class="cometchat-message-header__subtitle cometchat-message-header__subtitle--members" [attr.dir]="labelDir">
+                    <!-- In the language's plural form and digits ("عضوان", "١١ عضوًا"). -->
+                    {{ getMemberCountLabel() }}
                   </span>
                 }
               }

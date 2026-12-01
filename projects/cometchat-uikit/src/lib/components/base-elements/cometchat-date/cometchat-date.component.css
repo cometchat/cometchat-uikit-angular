@@ -27,4 +27,7 @@
   padding: var(--cometchat-date-padding, 0);
   border: var(--cometchat-date-border, none);
   border-radius: var(--cometchat-date-border-radius, var(--cometchat-radius-1, 4px));
+  /* The date takes its direction from its own text, like <bdi>: "12:05 AM" and "22 Jan 2026"
+     keep their order inside a right-to-left layout, and an Arabic time stays right to left. */
+  unicode-bidi: plaintext;
 }

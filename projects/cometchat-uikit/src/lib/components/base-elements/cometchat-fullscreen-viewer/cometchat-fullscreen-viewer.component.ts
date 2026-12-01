@@ -43,12 +43,17 @@ import {
   exitPip,
   downloadImageWithRetry,
 } from './cometchat-fullscreen-viewer.utils';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { logicalArrowKey } from '../../../utils/layout-direction';
+import { formatCount } from '../../../utils/bidi-text';
+import { isMirroredIcon } from '../../../utils/mirrored-icons';
 
 // Re-export for backward compatibility
 export type { FullscreenViewerMediaType } from './cometchat-fullscreen-viewer.types';
 
 @Component({
   selector: 'cometchat-fullscreen-viewer',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
@@ -56,6 +61,9 @@ export type { FullscreenViewerMediaType } from './cometchat-fullscreen-viewer.ty
   styleUrls: ['./cometchat-fullscreen-viewer.component.css'],
 })
 export class CometChatFullScreenViewerComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+  /** The kit's own directional icons mirror in RTL (NG2.1). */
+  protected readonly isMirroredIcon = isMirroredIcon;
+
   // ── Single-mode Inputs ────────────────────────────────────────────────────
   @Input() url = '';
   @Input() mediaType: FullscreenViewerMediaType = 'image';
@@ -241,8 +249,10 @@ export class CometChatFullScreenViewerComponent implements OnInit, OnChanges, Af
     }
 
     if (this.isGalleryMode) {
-      if (event.key === 'ArrowRight' && this.canNavigateNext) { event.preventDefault(); this.navigateNext(); }
-      else if (event.key === 'ArrowLeft' && this.canNavigatePrev) { event.preventDefault(); this.navigatePrev(); }
+      // Previous sits at the start edge (the right in RTL), so ArrowLeft goes to the next item there.
+      const key = logicalArrowKey(event.key, this.viewerContainer?.nativeElement);
+      if (key === 'ArrowRight' && this.canNavigateNext) { event.preventDefault(); this.navigateNext(); }
+      else if (key === 'ArrowLeft' && this.canNavigatePrev) { event.preventDefault(); this.navigatePrev(); }
     }
   }
 
@@ -290,6 +300,8 @@ export class CometChatFullScreenViewerComponent implements OnInit, OnChanges, Af
   get currentFileSize(): string { return formatFileSize(this.isGalleryMode ? this.currentAttachment?.size : this.fileSize); }
   get currentFileExtension(): string { return getFileExtension(this.isGalleryMode ? (this.currentAttachment?.name || '') : this.fileName); }
   getLocalizedString(key: string): string { return getLocalizedString(key); }
+  /** A count in the locale's digits, for the "1 of 5" counter (RTL). */
+  formatCount(value: number): string { return formatCount(value); }
   /** Counter label with {current}/{total} substituted — the raw key must never reach the DOM. */
   getGalleryPositionLabel(): string { return getGalleryPositionText(this.currentIndex + 1, this.attachments.length); }
   getViewerAriaLabel(): string { return getViewerAriaLabel(this.mediaType); }

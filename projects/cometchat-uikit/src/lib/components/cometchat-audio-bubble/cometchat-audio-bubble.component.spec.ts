@@ -601,6 +601,16 @@ describe('CometChatAudioBubbleComponent', () => {
       expect(expandBtn?.textContent?.trim()).toContain('+2');
     });
 
+    it('reads the expand indicator plus-first ("+2") in a right-to-left layout too', async () => {
+      component.message = createMockAudioMessage(3);
+      await initAndDetect(fixture);
+
+      const expandBtn = el.querySelector('.cometchat-audio-bubble__expand-indicator');
+      // The image, video and reaction counters carry dir="ltr" for the same reason: without it
+      // an RTL layout reorders the text to "2+".
+      expect(expandBtn?.getAttribute('dir')).toBe('ltr');
+    });
+
     it('should not show expand indicator for single audio', async () => {
       component.message = createMockAudioMessage(1);
       await initAndDetect(fixture);

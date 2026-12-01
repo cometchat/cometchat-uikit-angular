@@ -7,8 +7,11 @@ import {
   formatDurationLong,
   formatDurationShort,
 } from './localize-helpers';
+import { getLanguageDirection, writeLanguageDirection } from '../../utils/layout-direction';
+import { recordAppTranslations } from './app-translations';
 
 // Import all translation files
+import translationAR from './resources/ar/translation.json';
 import translationDE from './resources/de/translation.json';
 import translationENUS from './resources/en-us/translation.json';
 import translationENGB from './resources/en-gb/translation.json';
@@ -66,6 +69,7 @@ export class CometChatLocalize {
   private static translations: Record<string, Record<string, string>> = {
     'en-US': translationENUS,
     'en-GB': translationENGB,
+    ar: translationAR,
     ru: translationRU,
     fr: translationFR,
     de: translationDE,
@@ -109,6 +113,9 @@ export class CometChatLocalize {
   /**
    * Initializes the localization service with the provided settings.
    *
+   * Also writes the language's direction on the page body (`data-cometchat-language-direction`),
+   * so the kit's labels read in it in either layout direction. It does not set the page's `dir`.
+   *
    * @param settings - The localization settings to apply
    *
    * @example
@@ -142,6 +149,11 @@ export class CometChatLocalize {
     if (settings.translationsForLanguage) {
       this.addTranslation(settings.translationsForLanguage);
     }
+
+    // The kit's labels read in the UI language's direction (styles/text-direction.css): an
+    // English "Oops!" stays in order in a right-to-left layout (RTL). The language the strings are
+    // actually in: a Hebrew browser with no Hebrew strings shows English, left to right.
+    writeLanguageDirection(getLanguageDirection(this.getCurrentLanguage()));
   }
 
   /**
@@ -156,6 +168,7 @@ export class CometChatLocalize {
    * });
    */
   static addTranslation(resources: Record<string, Record<string, string>>): void {
+    recordAppTranslations(resources);
     for (const resource in resources) {
       if (!this.translations[resource]) {
         this.translations[resource] = resources[resource];
@@ -241,6 +254,25 @@ export class CometChatLocalize {
   }
 
   /**
+   * Returns the writing direction of a language: `'rtl'` for a language written in a
+   * right-to-left script (Arabic, Hebrew, Persian, Urdu, Pashto, Sindhi, Sorani Kurdish, Uyghur,
+   * Yiddish, Dhivehi…) in any region (e.g. `ar-SA`), or a tag naming such a script (`pa-Arab`);
+   * otherwise `'ltr'`.
+   *
+   * With no argument, uses the language the kit's strings are shown in (`getCurrentLanguage()`):
+   * a Hebrew browser with no Hebrew strings shows English, so this returns `'ltr'`.
+   *
+   * This only reports the direction; it changes nothing. The kit never sets the app's direction:
+   * apps set `<html dir>` themselves, or use `UIKitSettingsBuilder.setLayoutDirection()`.
+   *
+   * @example
+   * document.documentElement.dir = CometChatLocalize.getDirection('ar'); // 'rtl'
+   */
+  static getDirection(language?: string): 'ltr' | 'rtl' {
+    return getLanguageDirection(language ?? this.getCurrentLanguage());
+  }
+
+  /**
    * Sets the current language and reinitializes with the new language.
    *
    * @param language - The language code to set
@@ -277,6 +309,9 @@ export class CometChatLocalize {
     if (this.disableDateTimeLocalization) {
       return 'en-US';
     }
+    // Arabic dates, times and counts in Arabic-Indic digits ("٠٦:٢٨ م"). The browser's locale
+    // data gives plain 'ar' Latin digits; a regional tag ('ar-EG', 'ar-MA') keeps its own.
+    if (this.language?.toLowerCase() === 'ar') return 'ar-u-nu-arab';
     return this.language;
   }
 
@@ -385,7 +420,10 @@ export class CometChatLocalize {
       calendarObject,
       this.timezone,
       this.getDateLocaleLanguage(),
-      (key: string) => this.getLocalizedString(key)
+      (key: string) => this.getLocalizedString(key),
+      // The plural forms of "X minutes ago" are the UI language's strings, so its plural rules
+      // pick among them, also when date localization is off and dates use 'en-US'.
+      this.getCurrentLanguage()
     );
   }
 

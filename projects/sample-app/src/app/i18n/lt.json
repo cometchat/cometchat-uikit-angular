@@ -39,6 +39,12 @@
   "selector_create_conversation": "Sukurti pokalbį",
   "selector_saved_messages": "Išsaugotos žinutės",
   "selector_logout": "Atsijungti",
+  "kit_direction": "Išdėstymo kryptis",
+  "kit_direction_auto": "Automatinė",
+  "kit_direction_ltr": "Iš kairės į dešinę",
+  "kit_direction_rtl": "Iš dešinės į kairę",
+  "language": "Kalba",
+  "language_system": "Sistemos kalba",
   "details_delete_group": "Ištrinti Grupę",
   "details_banned_members": "Uždrausti Nariai",
   "details_transfer_ownership": "Perduoti Nuosavybę",
@@ -113,5 +119,7 @@
   "copy_failed": "Nepavyko nukopijuoti.",
   "no_conversation_to_send_to": "Nėra pokalbio, kuriam būtų galima siųsti.",
   "call_initiated": "Skambutis pradėtas.",
-  "card_action_no_handler": "Nėra „{id}“ tvarkyklės."
+  "card_action_no_handler": "Nėra „{id}“ tvarkyklės.",
+  "group_member_count_one": "Narys",
+  "group_member_count_other": "Nariai"
 }

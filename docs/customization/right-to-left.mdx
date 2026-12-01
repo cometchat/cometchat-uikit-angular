@@ -1,0 +1,179 @@
+---
+title: "Right-to-Left Layout"
+description: "Lay out the UI Kit right to left for Arabic and other RTL languages: from the page's direction, globally, or per component."
+---
+
+<Accordion title="AI Integration Quick Reference">
+
+| Field | Value |
+| --- | --- |
+| Package | `@cometchat/chat-uikit-angular` 5.4.0 or later |
+| Default | `'auto'`: components follow the direction of the page (`<html dir>`) |
+| Global setting | `UIKitSettingsBuilder().setLayoutDirection('auto' \| 'ltr' \| 'rtl')`, or `CometChatUIKit.setLayoutDirection()` after init |
+| Per component | `layoutDirection` input (`'ltr'` \| `'rtl'`) on every composite component (conversations, message list, composer, headers, details, calls, search…). Base elements and the two search result lists follow the component they sit in. |
+| Language → direction | `CometChatLocalize.getDirection(language)` returns `'rtl'` for `ar`, `he`, `fa`, `ur` (any region) |
+| Who sets `<html dir>` | Your app. The kit never changes the page's direction. |
+| Related | [Localization](/customization/localization) \| [Theming](/customization/theming) |
+
+</Accordion>
+
+Every UI Kit component can lay out right to left: lists, headers, bubbles, the composer, menus and popovers mirror, and directional icons (back arrows, send) point the other way. Text keeps its own direction, so an English message in an Arabic chat still reads left to right.
+
+A component takes its direction from the first of these that is set:
+
+1. Its own `layoutDirection` input.
+2. The `layoutDirection` of the nearest UI Kit component it sits inside.
+3. The global setting, when it is `'ltr'` or `'rtl'`.
+4. The page: the `dir` of `<html>` (or of an element the component is inside).
+
+---
+
+## Follow the Page's Direction (Default)
+
+With the default setting, `'auto'`, the kit follows your app. Set `dir` on `<html>` and every component lays out to match. This is the recommended setup for an app that is itself right to left.
+
+```html
+<html lang="ar" dir="rtl">
+```
+
+If your app switches language at runtime, set the direction from the language. Your app does this, not the kit:
+
+```typescript
+import { CometChatLocalize } from '@cometchat/chat-uikit-angular';
+
+function applyLanguage(language: string): void {
+  CometChatLocalize.setCurrentLanguage(language);
+  document.documentElement.lang = language;
+  document.documentElement.dir = CometChatLocalize.getDirection(language); // 'rtl' for 'ar'
+}
+```
+
+`CometChatLocalize.getDirection()` only reports the direction. It is `'rtl'` for Arabic (`ar`), Hebrew (`he`), Persian (`fa`) and Urdu (`ur`), in any region (`ar-SA`, `ar-EG`, ...), and `'ltr'` otherwise. Called with no argument, it uses the kit's current language.
+
+<Note>
+`CometChatUIKit.init()` selects the browser's language. To use a language your user picked, call `CometChatLocalize.setCurrentLanguage()` after `init()`, then set `<html dir>` before your app renders, so the first frame already has the right direction. Components work out some text (dates, previews, labels) when they are created, so after a language change, recreate the screen or reload the page.
+</Note>
+
+---
+
+## Set the Direction Globally
+
+To lay out the kit in one direction whatever the page's direction, set it when you initialise the kit:
+
+```typescript
+import { CometChatUIKit, UIKitSettingsBuilder } from '@cometchat/chat-uikit-angular';
+
+const settings = new UIKitSettingsBuilder()
+  .setAppId(APP_ID)
+  .setRegion(REGION)
+  .setAuthKey(AUTH_KEY)
+  .setLayoutDirection('rtl') // 'auto' (default) | 'ltr' | 'rtl'
+  .build();
+
+CometChatUIKit.init(settings);
+```
+
+To change it after initialisation:
+
+```typescript
+CometChatUIKit.setLayoutDirection('rtl');
+```
+
+The new direction applies to components created afterwards. Components already on screen keep their direction until they are created again (for example, when the screen is reopened). Neither setting changes `<html dir>`: the rest of your page keeps its own direction.
+
+---
+
+## Set the Direction of One Component
+
+Every composite component (conversations, users, groups, the message header, list and composer, thread header, details, call logs, search and so on) takes a `layoutDirection` input, `'ltr'` or `'rtl'`. It wins over the global setting, and components inside it follow it unless they set their own:
+
+```html
+<cometchat-message-list [user]="user" layoutDirection="rtl"></cometchat-message-list>
+
+<cometchat-conversations layoutDirection="ltr"></cometchat-conversations>
+```
+
+Leave it unset to inherit.
+
+Two kinds of component have no `layoutDirection` input and follow the component they sit in:
+
+- Base elements, the building blocks the composite components are made of: `cometchat-avatar`, `cometchat-button`, `cometchat-checkbox`, `cometchat-radio-button`, `cometchat-toast`, `cometchat-popover`, `cometchat-list-item`, `cometchat-context-menu`, `cometchat-dropdown`, `cometchat-date`, `cometchat-emoji-keyboard` and the other components under `base-elements`. Used on their own, outside any UI Kit component, they follow the global setting and then the page.
+- The search result lists, `cometchat-search-messages-list` and `cometchat-search-conversations-list`, which follow the `cometchat-search` they sit in.
+
+To set the direction of a base element you place yourself, put a `dir` on it or on an element around it, or set `layoutDirection` on the composite component it is inside.
+
+<Warning>
+When the global setting is `'ltr'` or `'rtl'`, wrapping a component in an element with its own `dir` does **not** change the component's direction:
+
+```html
+<!-- With setLayoutDirection('rtl'), this list still lays out right to left -->
+<div dir="ltr">
+  <cometchat-conversations></cometchat-conversations>
+</div>
+```
+
+The global setting comes before the page's direction. Use the component's input instead: `<cometchat-conversations layoutDirection="ltr">`. A `dir` wrapper only works with the default, `'auto'`.
+
+The same goes for a `dir` written on the component's own element (`<cometchat-conversations dir="ltr">`, or bound with `[attr.dir]`): with the default `'auto'` and no `layoutDirection` set, the component keeps it, and the components inside it follow it. A `layoutDirection` input, an enclosing component's, or a global `'ltr'`/`'rtl'` replaces it while set.
+</Warning>
+
+---
+
+## Theming Variables Named Left or Right
+
+These theming variables keep their old names but now set a start or end side, which follows the layout direction. Left to right, nothing changes. Right to left, a `-left` value applies to the right side, and a `-right` value to the left side.
+
+| Component | Variables |
+| --- | --- |
+| Call logs | `--cometchat-call-logs-ongoing-call-left` |
+| Context menu | `--cometchat-context-menu-overlay-left` |
+| Conversations | `--cometchat-conversations-dialog-overlay-left`, `--cometchat-conversations-dialog-overlay-right`, `--cometchat-conversations-focus-trap-left`, `--cometchat-conversations-item-selection-padding-left`, `--cometchat-conversations-selection-margin-right`, `--cometchat-conversations-subtitle-icon-margin-right` |
+| Create poll | `--cometchat-create-poll-loading-overlay-left`, `--cometchat-create-poll-loading-overlay-right` |
+| Dropdown | `--cometchat-dropdown-button-icon-margin-left`, `--cometchat-dropdown-menu-left`, `--cometchat-dropdown-menu-right` |
+| Fullscreen viewer | `--cometchat-fullscreen-viewer-header-left`, `--cometchat-fullscreen-viewer-left`, `--cometchat-fullscreen-viewer-nav-button-next-right`, `--cometchat-fullscreen-viewer-nav-button-prev-left` |
+| Groups and group members | `--cometchat-group-item-type-position-right`, `--cometchat-group-members-selection-control-padding-left`, `--cometchat-groups-selection-control-padding-left` |
+| Link popover | `--cometchat-link-popover-close-right`, `--cometchat-link-popover-title-padding-right` |
+| List item | `--cometchat-list-item-status-icon-right`, `--cometchat-list-item-title-margin-right` |
+| Message information | `--cometchat-message-information-border-left` |
+| Message list | `--cometchat-message-list-scroll-to-bottom-right` |
+| Message preview | `--cometchat-message-preview-close-right`, `--cometchat-message-preview-composer-border-left` |
+| Poll bubble | `--cometchat-poll-bubble-voter-avatar-margin-right` |
+| Text bubble and rich text | `--cometchat-rich-text-blockquote-border-left`, `--cometchat-text-bubble-blockquote-padding-left`, `--cometchat-text-bubble-list-padding-left` |
+| Thread view | `--cometchat-thread-view-panel-border-left` |
+| Typing indicator | `--cometchat-typing-indicator-dots-margin-left` |
+| Users | `--cometchat-users-selection-control-padding-left`, `--cometchat-users-status-position-right` |
+
+---
+
+## Media Players Stay Left to Right
+
+Audio and video players always lay out left to right, whatever the setting: the timeline and the play controls read the same way as the media's own progress, as they do in other apps.
+
+---
+
+## Arabic
+
+Arabic (`ar`) is one of the kit's built-in languages. Any region (`ar-SA`, `ar-EG`, `ar-AE`, ...) uses it.
+
+```typescript
+CometChatLocalize.setCurrentLanguage('ar');
+document.documentElement.lang = 'ar';
+document.documentElement.dir = CometChatLocalize.getDirection('ar'); // 'rtl'
+```
+
+With the language set to `'ar'`, `CometChatLocalize.getDateLocaleLanguage()` returns `'ar-u-nu-arab'` rather than `'ar'`, so the dates and counts the kit formats use Arabic-Indic digits (`٣`). A regional tag (`'ar-EG'`, `'ar-MA'`) is returned as it is and keeps that region's digits. If your app compares the value with `'ar'`, compare its first two letters instead.
+
+To change any of the Arabic strings, override them like any other language. See [Localization](/customization/localization#global-translation-overrides).
+
+---
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Localization" icon="language" href="/customization/localization">
+    Built-in languages, runtime switching and custom translations
+  </Card>
+  <Card title="Theming" icon="palette" href="/customization/theming">
+    Colors, fonts and dark mode
+  </Card>
+</CardGroup>

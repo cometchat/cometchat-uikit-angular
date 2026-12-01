@@ -8,7 +8,7 @@
   height: 100%;
   width: 100%;
   background: var(--cometchat-background-color-01);
-  border-left: 1px solid var(--cometchat-border-color-light);
+  border-inline-start: 1px solid var(--cometchat-border-color-light);
   position: relative;
 }
 
@@ -18,7 +18,7 @@
   background: rgba(0, 0, 0, 0.5);
   position: fixed;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   height: 100%;
   width: 100%;
   z-index: 9998;
@@ -233,6 +233,11 @@
   background-size: contain;
 }
 
+/* The call-direction arrows point along the reading direction, as in the kit's call list. */
+.cometchat-call-log-details__info-icon:dir(rtl) {
+  scale: -1 1;
+}
+
 .cometchat-call-log-details__info-body {
   display: flex;
   flex-direction: column;
@@ -379,7 +384,7 @@
   font: var(--cometchat-font-body-medium);
   color: var(--cometchat-text-color-primary);
   white-space: nowrap;
-  text-align: right;
+  text-align: end;
 }
 
 .cometchat-call-log-details__list-item-tail--disabled {
@@ -528,11 +533,16 @@
     width: 100vw;
     position: fixed;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 3;
   }
 
   .cometchat-call-log-details__call-btn {
     padding: var(--cometchat-spacing-2);
   }
+}
+
+/* The back arrow points towards the inline start: mirrored in a right-to-left page. */
+.cometchat-call-log-details__back-icon:dir(rtl) {
+  transform: scaleX(-1);
 }

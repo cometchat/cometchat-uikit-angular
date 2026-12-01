@@ -15,6 +15,7 @@
       aria-hidden="true"
     />
   } @else {
-    <span class="cometchat-avatar__text" aria-hidden="true">{{ initials }}</span>
+    <!-- dir="auto": the initials keep their own order ("R&", not "&R") in RTL. -->
+    <span class="cometchat-avatar__text" aria-hidden="true" dir="auto">{{ initials }}</span>
   }
 </div>

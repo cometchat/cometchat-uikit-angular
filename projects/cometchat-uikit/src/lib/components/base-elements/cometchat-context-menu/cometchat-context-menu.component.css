@@ -130,10 +130,21 @@
   overflow: var(--cometchat-context-menu-menu-item-title-overflow, hidden);
   color: var(--cometchat-context-menu-menu-item-title-color, var(--cometchat-text-color-primary, #141414));
   text-overflow: var(--cometchat-context-menu-menu-item-title-text-overflow, ellipsis);
+  /* The label reads in its own direction, so an English "Unsubscribe from thread" in a
+     right-to-left menu keeps its order and is cut at its end with "…"; it stays aligned to the
+     menu's start side (text-align below, RTL). */
+  unicode-bidi: plaintext;
   text-align: var(--cometchat-context-menu-menu-item-title-text-align, left);
   font: var(--cometchat-context-menu-menu-item-title-font, var(--cometchat-font-body-regular, 400 14px Roboto));
   line-height: var(--cometchat-context-menu-menu-item-title-line-height, 120%);
   cursor: var(--cometchat-context-menu-menu-item-title-cursor, pointer);
+}
+
+/* With unicode-bidi: plaintext, "start" (and match-parent) is the start of the label's own text:
+   an English label would sit on the left in RTL. The label has no dir of its own, so :dir() is
+   the menu's direction. */
+.cometchat-menu-list__sub-menu-item-title:dir(rtl) {
+  text-align: var(--cometchat-context-menu-menu-item-title-text-align, right);
 }
 
 .cometchat-menu-list__sub-menu {
@@ -186,7 +197,7 @@
 .cometchat-popover__overlay {
   position: var(--cometchat-context-menu-overlay-position, fixed);
   top: var(--cometchat-context-menu-overlay-top, 0);
-  left: var(--cometchat-context-menu-overlay-left, 0);
+  inset-inline-start: var(--cometchat-context-menu-overlay-left, 0);
   width: var(--cometchat-context-menu-overlay-width, 100vw);
   height: var(--cometchat-context-menu-overlay-height, 100vh);
   z-index: var(--cometchat-context-menu-overlay-z-index, 999);
@@ -201,7 +212,7 @@
 }
 
 .cometchat-menu-list__group-chevron {
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-shrink: 0;
   width: var(--cometchat-context-menu-group-chevron-width, 16px);
   height: var(--cometchat-context-menu-group-chevron-height, 16px);
@@ -212,12 +223,13 @@
   mask-size: contain;
 }
 
-/* Opens to the right of the parent item, matching the design. The parent list
-   is fixed-position, so this rides along with it. */
+/* Opens at the inline end of the parent item (right in LTR, left in RTL), matching
+   the design. The parent list is fixed-position, so this rides along with it. The
+   component decides the side from the anchor's direction, so these are logical too. */
 .cometchat-menu-list__group-flyout {
   position: absolute;
   top: 0;
-  left: 100%;
+  inset-inline-start: 100%;
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -231,13 +243,13 @@
 }
 
 /*
- * Near the right edge there is no room to the right, so the flyout opens to the
- * left instead. Applied from a measurement of the rendered flyout, not a width
- * breakpoint: a menu opened near the right edge of a WIDE window overflows just
- * as it does on a narrow one, so a `max-width` query missed exactly the case
- * that clips — a short message bubble sitting far right.
+ * Near the end edge there is no room at the end, so the flyout opens towards the
+ * start instead. Applied from a measurement of the rendered flyout, not a width
+ * breakpoint: a menu opened near the edge of a WIDE window overflows just as it
+ * does on a narrow one, so a `max-width` query missed exactly the case that
+ * clips — a short message bubble sitting at the far end.
  */
 .cometchat-menu-list__group-flyout--flip {
-  left: auto;
-  right: 100%;
+  inset-inline-start: auto;
+  inset-inline-end: 100%;
 }

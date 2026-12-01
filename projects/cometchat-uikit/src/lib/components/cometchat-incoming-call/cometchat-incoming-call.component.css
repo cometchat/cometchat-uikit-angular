@@ -20,7 +20,7 @@
   z-index: var(--cometchat-incoming-call-z-index, 10);
   box-sizing: var(--cometchat-incoming-call-box-sizing, border-box);
   top: 8px;
-  left: 8px;
+  inset-inline-start: 8px;
 }
 
 /* ListItem: override via exposed CSS custom property tokens */

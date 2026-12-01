@@ -4,6 +4,7 @@
  * Provides stateless utility functions for keyboard event handling,
  * navigation, and focus management across components.
  */
+import { logicalArrowKey } from './layout-direction';
 
 /**
  * Checks if the event key is an activation key (Enter or Space)
@@ -169,10 +170,23 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
 /**
  * Maps a keyboard event key to a navigation direction
  * @param event - The keyboard event
+ * @param layoutElement - Optional element whose layout the keys move through. When it lays out
+ *   right-to-left, ArrowLeft/ArrowRight are swapped so `'right'` always means "next" (see
+ *   `logicalArrowKey`). Left out, the event's target is used. Up/down are unaffected.
  * @returns NavigationDirection | null - The direction or null if not an arrow key
  */
-export function getNavigationDirection(event: KeyboardEvent): NavigationDirection | null {
-  switch (event.key) {
+export function getNavigationDirection(
+  event: KeyboardEvent,
+  layoutElement?: Element | null
+): NavigationDirection | null {
+  const element =
+    layoutElement === undefined
+      ? event.target instanceof Element
+        ? event.target
+        : null
+      : layoutElement;
+  const key = logicalArrowKey(event.key, element);
+  switch (key) {
     case 'ArrowUp':
       return 'up';
     case 'ArrowDown':

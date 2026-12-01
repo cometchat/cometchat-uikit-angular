@@ -20,9 +20,11 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getLocalizedString } from '../../../resources/CometChatLocalize/cometchat-localize';
 import { handleActivation } from '../../../utils/keyboard-utils';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 @Component({
   selector: 'cometchat-search-bar',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule],

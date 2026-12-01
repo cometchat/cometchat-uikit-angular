@@ -1,4 +1,16 @@
 import { Injectable } from '@angular/core';
+import { logicalArrowKey } from '../utils/layout-direction';
+
+/**
+ * The element whose layout the arrow keys move through: the element the handler is bound to,
+ * else the event's target. Null for a document/window listener with no element target.
+ */
+function layoutElementOf(event: KeyboardEvent): Element | null {
+  const current = event.currentTarget;
+  if (typeof Element !== 'undefined' && current instanceof Element) return current;
+  const target = event.target;
+  return typeof Element !== 'undefined' && target instanceof Element ? target : null;
+}
 
 /**
  * Configuration for grid navigation behavior
@@ -29,7 +41,8 @@ export interface GridPosition {
  * GridNavigationService provides 2D keyboard navigation for grid components.
  *
  * Implements arrow key navigation for grids like sticker/emoji keyboards,
- * supporting ArrowUp/Down for rows, ArrowLeft/Right for columns,
+ * supporting ArrowUp/Down for rows, ArrowLeft/Right for columns (mirrored in a
+ * right-to-left layout, read from the element the event is handled on),
  * Home/End for row navigation, and Ctrl+Home/Ctrl+End for grid navigation.
  *
  * @example
@@ -104,8 +117,10 @@ export class GridNavigationService {
     let newRow = currentPos.row;
     let newColumn = currentPos.column;
     let newIndex = -1;
+    // Columns run right-to-left in an RTL grid, so ArrowLeft moves to the next column there.
+    const key = logicalArrowKey(event.key, layoutElementOf(event));
 
-    switch (event.key) {
+    switch (key) {
       case 'ArrowRight':
         event.preventDefault();
         newColumn = currentPos.column + 1;
@@ -177,7 +192,7 @@ export class GridNavigationService {
     // Skip disabled items
     if (newIndex !== -1 && isDisabled) {
       const startIndex = newIndex;
-      const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+      const direction = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1;
 
       while (isDisabled(newIndex)) {
         newIndex += direction;

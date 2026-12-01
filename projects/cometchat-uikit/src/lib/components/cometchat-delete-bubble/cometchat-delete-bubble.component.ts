@@ -17,6 +17,7 @@
 
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatDeleteBubble is a standalone Angular component that renders
@@ -43,6 +44,7 @@ import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-l
  */
 @Component({
   selector: 'cometchat-delete-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-delete-bubble.component.html',
   styleUrls: ['./cometchat-delete-bubble.component.css'],

@@ -74,7 +74,7 @@
   color: var(--cometchat-text-color-tertiary);
   pointer-events: none;
   position: absolute;
-  left: var(--cometchat-spacing-3);
+  inset-inline-start: var(--cometchat-spacing-3);
   top: var(--cometchat-spacing-3);
 }
 
@@ -134,8 +134,8 @@
 }
 
 .cometchat-rich-text-editor__content blockquote {
-  border-left: 4px solid var(--cometchat-neutral-color-300);
-  padding-left: var(--cometchat-spacing-3);
+  border-inline-start: 4px solid var(--cometchat-neutral-color-300);
+  padding-inline-start: var(--cometchat-spacing-3);
   margin: var(--cometchat-spacing-2) 0;
   color: var(--cometchat-text-color-secondary);
   background: var(--cometchat-background-color-02);
@@ -150,7 +150,7 @@
 .cometchat-rich-text-editor__content ul,
 .cometchat-rich-text-editor__content ol {
   margin: var(--cometchat-spacing-2) 0;
-  padding-left: var(--cometchat-spacing-8);
+  padding-inline-start: var(--cometchat-spacing-8);
 }
 
 .cometchat-rich-text-editor__content ul {
@@ -163,7 +163,7 @@
 
 .cometchat-rich-text-editor__content li {
   margin: var(--cometchat-spacing-1) 0;
-  padding-left: var(--cometchat-spacing-1);
+  padding-inline-start: var(--cometchat-spacing-1);
 }
 
 .cometchat-rich-text-editor__content ul ul,
@@ -232,8 +232,8 @@
 .cometchat-rich-text-editor__placeholder {
   position: absolute;
   top: var(--cometchat-spacing-3);
-  left: var(--cometchat-spacing-3);
-  right: var(--cometchat-spacing-3);
+  inset-inline-start: var(--cometchat-spacing-3);
+  inset-inline-end: var(--cometchat-spacing-3);
   color: var(--cometchat-text-color-tertiary);
   pointer-events: none;
   font: var(--cometchat-font-body-regular);
@@ -253,8 +253,8 @@
 .cometchat-rich-text-editor__focus-indicator {
   position: absolute;
   bottom: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   height: 2px;
   background: var(--cometchat-primary-color);
   transform: scaleX(0);
@@ -272,7 +272,7 @@
 .cometchat-rich-text-editor__counter {
   position: absolute;
   bottom: var(--cometchat-spacing-2);
-  right: var(--cometchat-spacing-3);
+  inset-inline-end: var(--cometchat-spacing-3);
   font: var(--cometchat-font-caption2-regular);
   color: var(--cometchat-text-color-tertiary);
   pointer-events: none;
@@ -331,7 +331,7 @@
 .cometchat-rich-text-editor__format-indicator {
   position: absolute;
   top: var(--cometchat-spacing-2);
-  right: var(--cometchat-spacing-2);
+  inset-inline-end: var(--cometchat-spacing-2);
   display: flex;
   gap: var(--cometchat-spacing-1);
   pointer-events: none;
@@ -362,8 +362,8 @@
 .cometchat-rich-text-editor__loading-overlay {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   display: flex;
   align-items: center;
@@ -437,8 +437,8 @@
 
   .cometchat-rich-text-editor__placeholder {
     top: var(--cometchat-spacing-2);
-    left: var(--cometchat-spacing-2);
-    right: var(--cometchat-spacing-2);
+    inset-inline-start: var(--cometchat-spacing-2);
+    inset-inline-end: var(--cometchat-spacing-2);
   }
 }
 

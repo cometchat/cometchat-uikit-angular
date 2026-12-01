@@ -126,8 +126,8 @@
 .cometchat-ai-assistant-chat__suggestions {
   position: absolute;
   bottom: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   padding: var(--cometchat-spacing-4, 16px);
   background: linear-gradient(
     to bottom,
@@ -231,12 +231,12 @@
 .cometchat-ai-assistant-chat__sidebar {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: 320px;
   max-width: 100%;
   background-color: var(--cometchat-background-color-01);
-  border-left: 1px solid var(--cometchat-border-color-light);
+  border-inline-start: 1px solid var(--cometchat-border-color-light);
   box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
   z-index: 10;
   display: flex;
@@ -254,6 +254,16 @@
   pointer-events: auto;
 }
 
+/* RTL: the sidebar sits at the inline end (the left), so it slides in from the left. */
+.cometchat-ai-assistant-chat__sidebar:dir(rtl) {
+  transform: translateX(-100%);
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.08);
+}
+
+.cometchat-ai-assistant-chat__sidebar--open:dir(rtl) {
+  transform: translateX(0);
+}
+
 .cometchat-ai-assistant-chat__sidebar-content {
   display: flex;
   flex-direction: column;
@@ -264,7 +274,7 @@
 @media (max-width: 768px) {
   .cometchat-ai-assistant-chat__sidebar {
     width: 100%;
-    border-left: none;
+    border-inline-start: none;
   }
 }
 

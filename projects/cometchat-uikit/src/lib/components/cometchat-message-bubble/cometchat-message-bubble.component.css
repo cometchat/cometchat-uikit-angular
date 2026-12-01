@@ -96,7 +96,7 @@
 
 .cometchat-message-bubble-outgoing {
   align-items: flex-end;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 /* Your own message, wearing its colour but sitting in the left column — what a
@@ -107,7 +107,7 @@
    further down, next to the rule that placed them before it. */
 .cometchat-message-bubble-outgoing.cometchat-message-bubble--align-left {
   align-items: flex-start;
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .cometchat-message-bubble-action {

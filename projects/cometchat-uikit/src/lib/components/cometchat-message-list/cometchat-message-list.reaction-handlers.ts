@@ -6,6 +6,7 @@
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatLogger } from '../../utils/CometChatLogger';
 import { MessageBubbleAlignment } from '../../Enums/Enums';
+import { isRtlElement } from '../../utils/layout-direction';
 
 export interface ReactionHandlerContext {
   listContainer: any;
@@ -42,8 +43,12 @@ export function calculateEmojiKeyboardPositionImpl(ctx: ReactionHandlerContext, 
   const gap = 8;
   const availableWidth = rootRect.width;
   const effectiveKbWidth = Math.min(kbWidth, availableWidth - 16);
+  // The picker opens beside the bubble, towards the middle of the list: an outgoing bubble's to
+  // its start side, an incoming one's to its end side. That is physically left/right in LTR and
+  // mirrored in RTL (NG1.2).
+  const opensLeft = isOutgoing !== isRtlElement(rootEl);
   let left: number;
-  if (isOutgoing) {
+  if (opensLeft) {
     left = msgRect.left - rootRect.left - effectiveKbWidth - gap;
     if (left < 0) { left = gap; }
   } else {
@@ -54,7 +59,7 @@ export function calculateEmojiKeyboardPositionImpl(ctx: ReactionHandlerContext, 
   const msgCenterY = msgRect.top - rootRect.top + msgRect.height / 2;
   let top = msgCenterY - kbHeight / 2;
   top = Math.max(0, Math.min(top, rootRect.height - kbHeight));
-  ctx.emojiKeyboardPosition.set({ top, left, side: isOutgoing ? 'left' : 'right' });
+  ctx.emojiKeyboardPosition.set({ top, left, side: opensLeft ? 'left' : 'right' });
 }
 
 export async function onEmojiSelectedImpl(ctx: ReactionHandlerContext, emoji: string): Promise<void> {

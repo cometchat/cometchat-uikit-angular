@@ -8,11 +8,15 @@
   [class.cometchat-video-bubble--grid-2x2]="layoutType === 'grid-2x2'"
   [class.cometchat-video-bubble--overflow]="layoutType === 'overflow'">
   
+  <!-- Each video tile (thumbnail, play mark, duration) is a player and stays left-to-right in every
+       layout direction (RTL plan NG4.1, QA row 31); the grid and the caption follow the layout. -->
+
   <!-- Single Video Layout -->
   <div 
     *ngIf="layoutType === 'single' && attachments.length > 0"
     class="cometchat-video-bubble__container">
     <div 
+      dir="ltr"
       class="cometchat-video-bubble__video-wrapper"
       (click)="onVideoClick(0); $event.stopPropagation()"
       (keydown)="onThumbnailKeyDown($event, 0)"
@@ -67,6 +71,7 @@
       [class.cometchat-video-bubble__grid--three-col]="attachments.length === 3">
       <div 
         *ngFor="let attachment of attachments; let i = index; trackBy: trackByAttachment"
+        dir="ltr"
         class="cometchat-video-bubble__video-wrapper"
         (click)="onVideoClick(i); $event.stopPropagation()"
         (keydown)="onThumbnailKeyDown($event, i)"
@@ -119,6 +124,7 @@
     <div class="cometchat-video-bubble__grid cometchat-video-bubble__grid--2x2">
       <div 
         *ngFor="let attachment of attachments; let i = index; trackBy: trackByAttachment"
+        dir="ltr"
         class="cometchat-video-bubble__video-wrapper"
         (click)="onVideoClick(i); $event.stopPropagation()"
         (keydown)="onThumbnailKeyDown($event, i)"
@@ -172,6 +178,7 @@
       <!-- First 3 videos displayed normally -->
       <div 
         *ngFor="let attachment of attachments.slice(0, 3); let i = index; trackBy: trackByAttachment"
+        dir="ltr"
         class="cometchat-video-bubble__video-wrapper"
         (click)="onVideoClick(i); $event.stopPropagation()"
         (keydown)="onThumbnailKeyDown($event, i)"
@@ -225,6 +232,7 @@
         [attr.aria-label]="getOverflowAriaLabel()">
         <!-- First frame of the 4th video sits behind the "+N" overlay (an <img>/bg-image can't decode video) -->
         <video
+          dir="ltr"
           class="cometchat-video-bubble__thumbnail"
           [src]="getThumbnailVideoSrc(attachments[3])"
           [attr.poster]="getThumbnailPoster(attachments[3])"
@@ -234,7 +242,8 @@
           tabindex="-1"
           aria-hidden="true"></video>
         <div class="cometchat-video-bubble__overflow-overlay" aria-hidden="true">
-          <span class="cometchat-video-bubble__overflow-text">
+          <!-- dir="ltr": "+3" keeps its sign in front in RTL, as the reactions' "+N" does. -->
+          <span class="cometchat-video-bubble__overflow-text" dir="ltr">
             {{ getOverflowText() }}
           </span>
         </div>

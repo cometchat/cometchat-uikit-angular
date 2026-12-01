@@ -68,7 +68,7 @@
 .cometchat-attachment-tile__duration {
   position: absolute;
   bottom: 2px;
-  left: 4px;
+  inset-inline-start: 4px;
   padding: 1px 4px;
   border-radius: var(--cometchat-radius-1, 4px);
   background: rgba(0, 0, 0, 0.5);
@@ -156,7 +156,9 @@
 .cometchat-attachment-tile__card--audio {
   width: var(--cometchat-attachment-tile-card-width, 200px);
   gap: var(--cometchat-attachment-tile-card-gap, 10px);
-  padding: 0 14px 0 8px;
+  /* Logical: a failed or rejected card follows the layout (RTL). */
+  padding-block: 0;
+  padding-inline: 8px 14px;
 }
 
 .cometchat-attachment-tile__audio-control {
@@ -211,6 +213,16 @@
 .cometchat-attachment-tile__card--audio .cometchat-attachment-tile__name {
   margin-bottom: 4px;
   font: var(--cometchat-font-caption1-medium, 500 12px/16px sans-serif);
+}
+
+/* The name has dir="auto", so its own "start" is the side its text starts on; the side comes from
+   the card, which is left to right (the player) or, failed or rejected, follows the layout (RTL). */
+.cometchat-attachment-tile__audio-body:dir(ltr) > .cometchat-attachment-tile__name {
+  text-align: left;
+}
+
+.cometchat-attachment-tile__audio-body:dir(rtl) > .cometchat-attachment-tile__name {
+  text-align: right;
 }
 
 /* Seekable bar: a flat, uniform track with a circular knob — progress is conveyed by the knob's
@@ -383,6 +395,16 @@
   text-overflow: ellipsis;
 }
 
+/* A label: it reads in the UI language's direction (styles/text-direction.css), so "start"
+   would be the language's start; it stays on the layout's start side (RTL). */
+.cometchat-attachment-tile__error-text:dir(ltr) {
+  text-align: left;
+}
+
+.cometchat-attachment-tile__error-text:dir(rtl) {
+  text-align: right;
+}
+
 /* Error / retry indicator, CENTRED over the tile's icon (thumbnail / file glyph / audio disc)
    rather than pinned to the top-right corner. It is absolutely positioned inside the icon
    container (__media / __leading / __audio-control — all position:relative), so it always lands on
@@ -435,7 +457,7 @@
 .cometchat-attachment-tile__close {
   position: absolute;
   top: var(--cometchat-attachment-tile-badge-offset, -6px);
-  right: var(--cometchat-attachment-tile-badge-offset, -6px);
+  inset-inline-end: var(--cometchat-attachment-tile-badge-offset, -6px);
   display: inline-flex;
   align-items: center;
   justify-content: center;

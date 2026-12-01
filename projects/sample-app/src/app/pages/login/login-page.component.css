@@ -102,9 +102,12 @@
   justify-content: center;
   align-items: center;
   position: absolute;
-  right: -1px;
+  inset-inline-end: -1px;
   top: 0;
-  border-radius: 0px var(--cometchat-radius-2, 8px);
+  border-start-start-radius: 0;
+  border-start-end-radius: var(--cometchat-radius-2, 8px);
+  border-end-end-radius: 0;
+  border-end-start-radius: var(--cometchat-radius-2, 8px);
   background: var(--cometchat-icon-color-highlight, #6852d6);
 }
 
@@ -196,7 +199,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  text-align: left;
+  text-align: start;
   gap: 4px;
 }
 
@@ -287,4 +290,11 @@
   font: var(--cometchat-font-caption1-regular);
   text-align: center;
   align-self: stretch;
+}
+
+/* Text the user types takes its own direction, so English typed in the Arabic app reads
+   "hello world." (not ".hello world"), as in the kit's fields; an empty field's placeholder reads
+   in its own direction (RTL). */
+.cometchat-login__input {
+  unicode-bidi: plaintext;
 }

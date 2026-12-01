@@ -102,15 +102,17 @@
               </div>
 
               <div class="cometchat-saved-messages__row-body">
-                <span class="cometchat-saved-messages__row-title">{{ sourceLabel(row) }}</span>
+                <!-- The conversation's name keeps its own direction and is cut at its end (RTL). -->
+                <span class="cometchat-saved-messages__row-title" dir="auto">{{ sourceLabel(row) }}</span>
                 <span class="cometchat-saved-messages__row-subtitle">
                   <!-- A thread reply is marked so it is clear the message lives
                        inside a thread rather than the main conversation. -->
                   @if (isThreadReply(row)) {
-                    <span class="cometchat-saved-messages__row-thread-icon" aria-hidden="true"></span>
+                    <span class="cometchat-saved-messages__row-thread-icon cometchat-icon--mirror" aria-hidden="true"></span>
                   }
                   @if (senderPrefix(row); as prefix) {
-                    <span class="cometchat-saved-messages__row-sender">{{ prefix }}</span>
+                    <!-- In the UI language's direction, so the colon stays after the name (RTL). -->
+                    <span class="cometchat-saved-messages__row-sender" [attr.dir]="labelDir">{{ prefix }}</span>
                   }
                   <!-- Media glyph, same set the conversation list uses. `none`
                        renders nothing: the icon only earns its place when the
@@ -119,10 +121,15 @@
                     @if (icon !== 'none') {
                       <span
                         class="cometchat-saved-messages__row-preview-icon cometchat-saved-messages__row-preview-icon--{{ icon }}"
+                        [class.cometchat-icon--mirror]="icon === 'video'"
                         aria-hidden="true"></span>
                     }
                   }
-                  <span class="cometchat-saved-messages__row-preview">{{ preview(row) }}</span>
+                  <!-- The message keeps its own direction and is cut at its end (RTL). -->
+                  <!-- Read once per check: the object alias is always truthy (no @let, which needs Angular 18.1). -->
+                  @if ({ text: preview(row) }; as p) {
+                    <span class="cometchat-saved-messages__row-preview" [attr.dir]="previewDir(p.text)">{{ p.text }}</span>
+                  }
                 </span>
               </div>
 

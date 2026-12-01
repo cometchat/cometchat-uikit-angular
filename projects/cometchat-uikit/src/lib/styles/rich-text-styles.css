@@ -53,7 +53,7 @@ code.cometchat-rich-text__code {
 .cometchat-conversation-item__subtitle-text ol , .cometchat-conversation-item__subtitle-text ul{
   margin: 0;
   padding: 0;
-  padding-left: var(--cometchat-padding-4);
+  padding-inline-start: var(--cometchat-padding-4);
 }
 /* ============================================
    Content Editable Area
@@ -97,7 +97,7 @@ code.cometchat-rich-text__code {
     outline: none;
 }
 .cometchat-rich-text-editor__content ol,.cometchat-rich-text-editor__content ul{
-    padding-left: var(--cometchat-padding-8);
+    padding-inline-start: var(--cometchat-padding-8);
     margin: 0;
 }
 /* ProseMirror wraps every line in a <p>, which carries the UA default ~1em top/bottom margin. In
@@ -128,10 +128,14 @@ code.cometchat-rich-text__code {
     display: block;
     margin: var(--cometchat-rich-text-blockquote-margin, var(--cometchat-spacing-1) 0);
     padding: var(--cometchat-rich-text-blockquote-padding, var(--cometchat-spacing-2) var(--cometchat-spacing-3));
-    border-left: var(--cometchat-rich-text-blockquote-border-left, 4px solid var(--cometchat-neutral-color-400));
+    border-inline-start: var(--cometchat-rich-text-blockquote-border-left, 4px solid var(--cometchat-neutral-color-400));
     color: var(--cometchat-rich-text-blockquote-color, var(--cometchat-text-color-secondary));
     background: var(--cometchat-background-color-02, rgba(0,0,0,0.04));
-    border-radius: 0 var(--cometchat-radius-1) var(--cometchat-radius-1) 0;
+    /* Square on the bar's side (inline start), round on the other: the same corners as before in
+       LTR, mirrored in RTL. */
+    border-radius: 0;
+    border-start-end-radius: var(--cometchat-radius-1);
+    border-end-end-radius: var(--cometchat-radius-1);
 }
 
 /* ============================================
@@ -208,15 +212,18 @@ margin: 0;
   display: block;
   margin: var(--cometchat-spacing-1) 0;
   padding: var(--cometchat-spacing-2) var(--cometchat-spacing-3);
-  border-left: 4px solid;
-  border-radius: 0 var(--cometchat-radius-1) var(--cometchat-radius-1) 0;
+  border-inline-start: 4px solid;
+  /* Square on the bar's side (inline start), round on the other, mirrored in RTL. */
+  border-radius: 0;
+  border-start-end-radius: var(--cometchat-radius-1);
+  border-end-end-radius: var(--cometchat-radius-1);
   font-style: normal;
 }
 
 /* Blockquote in incoming messages */
 .cometchat-text-bubble-incoming .cometchat-text-bubble__content blockquote,
 .cometchat-text-bubble.cometchat-text-bubble-incoming .cometchat-text-bubble__content blockquote {
-  border-left-color: var(--cometchat-neutral-color-400);
+  border-inline-start-color: var(--cometchat-neutral-color-400);
   color: var(--cometchat-text-color-secondary);
   background: var(--cometchat-background-color-02);
 }
@@ -224,7 +231,7 @@ margin: 0;
 /* Blockquote in outgoing messages */
 .cometchat-text-bubble-outgoing .cometchat-text-bubble__content blockquote,
 .cometchat-text-bubble.cometchat-text-bubble-outgoing .cometchat-text-bubble__content blockquote {
-  border-left-color: rgba(255, 255, 255, 0.6);
+  border-inline-start-color: rgba(255, 255, 255, 0.6);
   color: rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.15);
 }
@@ -234,7 +241,7 @@ margin: 0;
  */
 .cometchat-text-bubble__content ul {
   margin: var(--cometchat-spacing-2) 0;
-  padding-left: var(--cometchat-spacing-5);
+  padding-inline-start: var(--cometchat-spacing-5);
   list-style-type: disc;
   white-space: normal; /* Override pre-wrap for lists */
 }
@@ -244,7 +251,7 @@ margin: 0;
  */
 .cometchat-text-bubble__content ol {
   margin: var(--cometchat-spacing-2) 0;
-  padding-left: var(--cometchat-spacing-5);
+  padding-inline-start: var(--cometchat-spacing-5);
   list-style-type: decimal;
   white-space: normal; /* Override pre-wrap for lists */
 }
@@ -405,4 +412,83 @@ padding: var(--cometchat-padding-1);
   text-decoration: none;
   color: var(--cometchat-primary-color);
   cursor: pointer;
+}
+
+/* ============================================
+   Text direction (RTL)
+   Message text and what the user types take their direction from their own text, so English in
+   a right-to-left layout keeps its full stop at the end and the caret after the last letter,
+   and Arabic in a left-to-right layout reads right to left. The layout itself (which side a
+   bubble or the composer's buttons are on) still follows the app's direction.
+   ============================================ */
+
+/* Message text: paragraphs and quotes follow their own text, like the bubble's text element.
+   Links and inline code are isolated and take their own direction: a URL reads left to right,
+   an Arabic link label right to left. Email addresses are wrapped in <bdi dir="ltr"> by the
+   bubble. */
+:is(.cometchat-text-bubble__text, .cometchat-text-bubble__translation-text) :is(p, blockquote, code, a) {
+  unicode-bidi: plaintext;
+}
+
+/* A quote's text stays against its bar, which is on the start side of the message. */
+:is(.cometchat-text-bubble__text, .cometchat-text-bubble__translation-text) blockquote:dir(ltr) {
+  text-align: left;
+}
+
+:is(.cometchat-text-bubble__text, .cometchat-text-bubble__translation-text) blockquote:dir(rtl) {
+  text-align: right;
+}
+
+/* Code blocks read left to right in every language. */
+:is(.cometchat-text-bubble__text, .cometchat-text-bubble__translation-text) pre {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+/* ...and so does the code inside them. The plaintext rule above is for inline code; inside a
+   block it would lay out a line that starts with an Arabic comment or string right to left. */
+:is(.cometchat-text-bubble__text, .cometchat-text-bubble__translation-text) pre code {
+  unicode-bidi: normal;
+}
+
+/* Composer: each line takes its direction from its own text, so the caret stays after the last
+   letter when typing English in a right-to-left composer. An empty line keeps the layout's
+   direction, so the caret starts next to the placeholder. List items keep their list's
+   direction (the editor gives each list the direction of its first letter): their marker is
+   drawn in the text and would lose its spacing. */
+.cometchat-rich-text-editor__content,
+.cometchat-rich-text-editor__content :is(div, p, blockquote) {
+  unicode-bidi: plaintext;
+}
+
+/* The placeholder keeps the layout's side and its own word order. While the composer is empty
+   it is the only text, so with plaintext above it would set the line's direction itself: an
+   English placeholder would sit on the left in RTL. An empty composer takes the layout's
+   direction (the caret starts on the layout's start side, next to the placeholder), and the
+   placeholder reads in its own direction inside it ("Ask me anything...", not "...Ask me
+   anything"). Typed text is not affected: the composer is no longer :empty. */
+.cometchat-rich-text-editor__content:empty {
+  unicode-bidi: isolate;
+}
+
+.cometchat-rich-text-editor__content:empty::before {
+  unicode-bidi: plaintext;
+}
+
+/* A quote's text stays against its bar, on the layout's start side. */
+.cometchat-rich-text-editor__content blockquote:dir(ltr) {
+  text-align: left;
+}
+
+.cometchat-rich-text-editor__content blockquote:dir(rtl) {
+  text-align: right;
+}
+
+/* Code blocks read left to right, as they do once sent. */
+.cometchat-rich-text-editor__content pre,
+.cometchat-rich-text-editor__content pre :is(div, p) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
 }

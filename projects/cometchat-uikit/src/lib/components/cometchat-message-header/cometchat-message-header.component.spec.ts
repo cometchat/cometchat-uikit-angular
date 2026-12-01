@@ -26,7 +26,7 @@ vi.mock('@cometchat/calls-sdk-javascript', () => ({
 }));
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { Component, TemplateRef, ViewChild, signal } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import {
   ensureSdkReady,
@@ -37,6 +37,7 @@ import {
 } from '../../testing';
 import { CometChatMessageHeaderComponent } from './cometchat-message-header.component';
 import { MessageHeaderService } from '../../services/message-header.service';
+import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -355,6 +356,31 @@ describe('CometChatMessageHeaderComponent', () => {
       const subtitle = el.querySelector('.cometchat-message-header__subtitle--members');
       expect(subtitle).toBeTruthy();
     });
+
+    it('reads the member count as before in English: "1 Member", "4 Members"', async () => {
+      component.group = testGroup;
+      await initAndDetect(fixture);
+      component.groupMemberCountSignal = signal(1);
+      expect(component.getMemberCountLabel()).toBe('1 Member');
+      component.groupMemberCountSignal = signal(4);
+      expect(component.getMemberCountLabel()).toBe('4 Members');
+      expect(component.getHeaderAriaLabel()).toContain(', 4 Members');
+    });
+
+    it("reads the member count in Arabic's plural forms, visibly and for screen readers", async () => {
+      component.group = testGroup;
+      await initAndDetect(fixture);
+      CometChatLocalize.setCurrentLanguage('ar');
+      try {
+        component.groupMemberCountSignal = signal(2);
+        expect(component.getMemberCountLabel()).toBe('عضوان');
+        expect(component.getHeaderAriaLabel()).toContain('عضوان');
+        component.groupMemberCountSignal = signal(11);
+        expect(component.getMemberCountLabel()).toBe('١١ عضوًا');
+      } finally {
+        CometChatLocalize.setCurrentLanguage('en-US');
+      }
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -385,6 +411,27 @@ describe('CometChatMessageHeaderComponent', () => {
       expect(subtitle).toBeTruthy();
       expect(subtitle?.textContent).toContain('Last seen');
       expect(subtitle?.querySelector('cometchat-date')).toBeTruthy();
+    });
+
+    // "Last seen" and the time are two flex items, so they follow the subtitle's direction. With
+    // the kit's (RTL) they swapped whenever the kit direction and the UI language differed
+    // ("5 minutes ago Last seen"). The subtitle reads in the UI language's direction instead.
+    const lastActiveDir = () =>
+      el.querySelector('.cometchat-message-header__subtitle--last-active')?.getAttribute('dir');
+
+    it('reads "Last seen" and the time left to right in an English UI', async () => {
+      await showUser('offline', Math.floor(Date.now() / 1000) - 3600);
+      expect(lastActiveDir()).toBe('ltr');
+    });
+
+    it('reads "Last seen" and the time right to left in an Arabic UI', async () => {
+      CometChatLocalize.setCurrentLanguage('ar');
+      try {
+        await showUser('offline', Math.floor(Date.now() / 1000) - 3600);
+        expect(lastActiveDir()).toBe('rtl');
+      } finally {
+        CometChatLocalize.setCurrentLanguage('en-US');
+      }
     });
 
     it('shows "Offline" for a user who has never signed in (no last active time)', async () => {

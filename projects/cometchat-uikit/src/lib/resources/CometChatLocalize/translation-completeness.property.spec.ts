@@ -49,6 +49,7 @@ const arbUnicodeKey = fc.string({ minLength: 1, maxLength: 30 }).map(s => `__uni
 /** Arbitrary for supported language codes. */
 const arbLanguageCode = fc.constantFrom(
   'en-US',
+  'ar',
   'fr',
   'de',
   'es',

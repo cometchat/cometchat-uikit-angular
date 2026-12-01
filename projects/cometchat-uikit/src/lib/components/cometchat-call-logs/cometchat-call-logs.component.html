@@ -182,7 +182,7 @@
         <ng-template #defaultSubtitleRef>
           <div class="cometchat-call-logs__list-item-subtitle">
             <!-- Direction icon (aria-hidden since status is in item's aria-label) -->
-            <div class="cometchat-call-logs__list-item-subtitle-icon"
+            <div class="cometchat-call-logs__list-item-subtitle-icon cometchat-icon--mirror"
                  [class.cometchat-call-logs__list-item-subtitle-icon-outgoing-call]="isCallSentByMe(call)"
                  [class.cometchat-call-logs__list-item-subtitle-icon-missed-call]="!isCallSentByMe(call) && isCallMissed(call)"
                  [class.cometchat-call-logs__list-item-subtitle-icon-incoming-call]="!isCallSentByMe(call) && !isCallMissed(call)"
@@ -208,6 +208,7 @@
             <div
               class="cometchat-call-logs__list-item-trailing-view"
               [class.cometchat-call-logs__list-item-trailing-view-video]="call.type === 'video'"
+              [class.cometchat-icon--mirror]="call.type === 'video'"
               [class.cometchat-call-logs__list-item-trailing-view-audio]="call.type !== 'video'"
               role="button"
               tabindex="-1"

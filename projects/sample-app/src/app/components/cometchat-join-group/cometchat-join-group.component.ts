@@ -4,6 +4,7 @@ import { TranslatePipe, CometChatAvatarComponent } from '@cometchat/chat-uikit-a
 import { GroupService } from '../../services/group.service';
 import { AppStateService } from '../../services/app-state.service';
 import { NavigationService } from '../../services/navigation.service';
+import { memberCountLabel } from '../../member-count';
 
 /**
  * CometChatJoinGroupComponent
@@ -27,6 +28,9 @@ export class CometChatJoinGroupComponent {
 
   /** The group pending join (read from AppStateService) */
   protected pendingGroup = this.appStateService.pendingJoinGroup;
+
+  /** "1 Member" / "١ عضو", as the message header writes it (RTL). */
+  protected readonly memberCountLabel = memberCountLabel;
 
   /** Form field: password */
   protected password = signal('');

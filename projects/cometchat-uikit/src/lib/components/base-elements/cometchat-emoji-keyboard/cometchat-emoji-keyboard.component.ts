@@ -21,9 +21,12 @@ import { Emojis } from './emojis';
 import { GridNavigationService } from '../../../services/grid-navigation.service';
 import { FocusTrapService } from '../../../services/focus-trap.service';
 import { LiveAnnouncerService } from '../../../services/live-announcer.service';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { isRtlElement, logicalArrowKey } from '../../../utils/layout-direction';
 
 @Component({
   selector: 'cometchat-emoji-keyboard',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, CometChatSearchBarComponent],
@@ -251,7 +254,10 @@ export class CometChatEmojiKeyboardComponent implements OnInit, AfterViewInit, O
     if (container) {
       let scrollAmount = event.deltaY * 0.5;
       if (event.deltaMode === 1 || event.deltaY > 100) scrollAmount = event.deltaY * 0.2;
-      container.scrollTo({ top: 0, left: container.scrollLeft + scrollAmount, behavior: 'auto' });
+      // Scrolling down moves along the tabs towards the last one: leftwards in RTL, where
+      // scrollLeft runs from 0 down to negative values (as in the stickers keyboard).
+      const forward = isRtlElement(container) ? -scrollAmount : scrollAmount;
+      container.scrollTo({ top: 0, left: container.scrollLeft + forward, behavior: 'auto' });
     }
   }
 
@@ -284,8 +290,12 @@ export class CometChatEmojiKeyboardComponent implements OnInit, AfterViewInit, O
   /** Handle keyboard navigation for category tabs. */
   onTabKeydown(event: KeyboardEvent, categoryId: string, index: number): void {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); this.onCategoryClick(categoryId); }
-    else if (event.key === 'ArrowLeft') { event.preventDefault(); event.stopPropagation(); this.focusPreviousTab(index); }
-    else if (event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); this.focusNextTab(index); }
+    else {
+      // The tabs run right-to-left in RTL, where ArrowLeft moves to the next tab.
+      const key = logicalArrowKey(event.key, event.currentTarget as Element | null);
+      if (key === 'ArrowLeft') { event.preventDefault(); event.stopPropagation(); this.focusPreviousTab(index); }
+      else if (key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); this.focusNextTab(index); }
+    }
   }
 
   focusPreviousTab(currentIndex: number): void {

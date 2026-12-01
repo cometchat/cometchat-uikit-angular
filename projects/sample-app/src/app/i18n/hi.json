@@ -39,6 +39,12 @@
   "selector_create_conversation": "बातचीत बनाएं",
   "selector_saved_messages": "सहेजे गए संदेश",
   "selector_logout": "लॉग आउट",
+  "kit_direction": "लेआउट दिशा",
+  "kit_direction_auto": "स्वचालित",
+  "kit_direction_ltr": "बाएँ से दाएँ",
+  "kit_direction_rtl": "दाएँ से बाएँ",
+  "language": "भाषा",
+  "language_system": "सिस्टम भाषा",
   "details_delete_group": "समूह हटाएं",
   "details_banned_members": "प्रतिबंधित सदस्य",
   "details_transfer_ownership": "स्वामित्व हस्तांतरित करें",
@@ -113,5 +119,7 @@
   "copy_failed": "कॉपी नहीं किया जा सका।",
   "no_conversation_to_send_to": "भेजने के लिए कोई वार्तालाप नहीं है।",
   "call_initiated": "कॉल शुरू की गई।",
-  "card_action_no_handler": "\"{id}\" के लिए कोई हैंडलर नहीं है।"
+  "card_action_no_handler": "\"{id}\" के लिए कोई हैंडलर नहीं है।",
+  "group_member_count_one": "सदस्य",
+  "group_member_count_other": "सदस्य"
 }

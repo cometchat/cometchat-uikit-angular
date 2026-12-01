@@ -15,8 +15,10 @@
   
   <!-- Poll Question -->
   <!-- @see Requirements 2.1, 2.3, 2.4 -->
+  <!-- <bdi>: the question and options are the sender's own text. Each keeps its own order
+       ("Lunch on Friday?") while the poll stays aligned to the layout's start (RTL). -->
   <div class="cometchat-poll-bubble__question">
-    {{ pollData?.question }}
+    <bdi>{{ pollData?.question }}</bdi>
   </div>
   
   <!-- Poll Options List -->
@@ -57,7 +59,7 @@
             <!-- Option Text -->
             <!-- @see Requirements 3.3 -->
             <div class="cometchat-poll-bubble__option-text">
-              {{ option.text }}
+              <bdi>{{ option.text }}</bdi>
             </div>
             
             <!-- Tail: Voter Avatars + Vote Count -->
@@ -82,7 +84,7 @@
               
               <!-- Vote Count -->
               <div class="cometchat-poll-bubble__vote-count">
-                {{ option.count }}
+                {{ formatCount(option.count) }}
               </div>
             </div>
           </div>

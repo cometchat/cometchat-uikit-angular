@@ -39,6 +39,12 @@
   "selector_create_conversation": "会話を作成",
   "selector_saved_messages": "保存したメッセージ",
   "selector_logout": "ログアウト",
+  "kit_direction": "レイアウトの方向",
+  "kit_direction_auto": "自動",
+  "kit_direction_ltr": "左から右",
+  "kit_direction_rtl": "右から左",
+  "language": "言語",
+  "language_system": "システムの言語",
   "details_delete_group": "グループを削除",
   "details_banned_members": "禁止されたメンバー",
   "details_transfer_ownership": "所有権を移転",
@@ -113,5 +119,7 @@
   "copy_failed": "コピーできませんでした。",
   "no_conversation_to_send_to": "送信先の会話がありません。",
   "call_initiated": "通話を開始しました。",
-  "card_action_no_handler": "「{id}」のハンドラーがありません。"
+  "card_action_no_handler": "「{id}」のハンドラーがありません。",
+  "group_member_count_one": "メンバー",
+  "group_member_count_other": "メンバー"
 }

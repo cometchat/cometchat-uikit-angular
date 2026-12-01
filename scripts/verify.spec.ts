@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { closestBase, relatedInputs, touchesLibrary } from './verify.mjs';
 import { foreignHooks } from './install-hooks-auto.mjs';
 
@@ -73,5 +74,20 @@ describe('install-hooks-auto: foreignHooks', () => {
 
   it("names a developer's own hook, so the install leaves it in place", () => {
     expect(foreignHooks('.git/hooks', files({ 'pre-commit': ours, 'pre-push': '#!/bin/sh\nmy-own-check\n' }))).toEqual(['pre-push']);
+  });
+});
+
+describe('sample-app builds for E2E', () => {
+  // The Playwright dev server (playwright.config.ts) and verify --full build with `-c e2e`, which
+  // keeps the kit's default, offline OFF. The workflow's E2E jobs must test the same app.
+  it('use -c e2e in verify and in every pr-gate job that runs Playwright on the build', () => {
+    expect(readFileSync('scripts/verify.mjs', 'utf8')).toContain("['ng', 'build', 'sample-app', '-c', 'e2e']");
+    const workflow = readFileSync('.github/workflows/pr-gate.yml', 'utf8');
+    const e2eBuilds = workflow
+      .split(/\n(?=  [\w-]+:\n)/)
+      .filter(job => /npx playwright test/.test(job))
+      .flatMap(job => job.match(/npx ng build sample-app[^\n]*/g) ?? []);
+    expect(e2eBuilds.length).toBeGreaterThan(0);
+    for (const build of e2eBuilds) expect(build).toMatch(/ -c e2e\b/);
   });
 });

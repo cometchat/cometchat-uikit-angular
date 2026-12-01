@@ -53,7 +53,9 @@
             <ng-container *ngTemplateOutlet="subtitleView"></ng-container>
           </ng-container>
           <ng-container *ngIf="!subtitleView && subtitle">
-            {{ subtitle }}
+            <!-- Content ("Hey, are you free?"): keeps its own direction and is cut at its end; it
+                 stays on the layout's start side (RTL). -->
+            <span class="cometchat-list-item__body-subtitle-text" dir="auto">{{ subtitle }}</span>
           </ng-container>
         </div>
       </div>

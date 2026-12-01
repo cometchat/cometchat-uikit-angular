@@ -29,6 +29,8 @@
  */
 .cometchat-mention {
   display: inline;
+  /* As .cometchat-mentions: isolated, in the direction of its own text (RTL). */
+  unicode-bidi: plaintext;
   padding: var(--cometchat-spacing) var(--cometchat-spacing-1);
   border-radius: var(--cometchat-radius-1);
   font: var(--cometchat-font-body-medium);
@@ -38,6 +40,10 @@
 
 .cometchat-mentions {
   display: inline-block;
+  /* Isolated, with its own direction taken from its text: a name in another script never
+     reorders the text around it, and "@" stays in front of a Latin name in a right-to-left
+     line (RTL). */
+  unicode-bidi: plaintext;
   white-space: nowrap;
   color: var(--cometchat-text-color-highlight);
   font: var(--cometchat-font-body-regular);

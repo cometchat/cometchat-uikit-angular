@@ -12,19 +12,21 @@ description: "Configure multi-language support, override translations globally, 
 | Key pipe | `TranslatePipe` (`translate` pipe in templates) |
 | Required setup | `CometChatUIKit.init(uiKitSettings)` |
 | Purpose | Multi-language support with runtime switching and global overrides |
-| Features | 19 built-in languages, runtime switching, custom translations |
-| Related | [Date/Time Formatting](/customization/date-time-formatting) \| [Theming](/customization/theming) |
+| Features | 20 built-in languages, runtime switching, custom translations |
+| Related | [Date/Time Formatting](/customization/date-time-formatting) \| [Right-to-Left Layout](/customization/right-to-left) \| [Theming](/customization/theming) |
 
 </Accordion>
 
-CometChat UIKit supports 19 languages out of the box with runtime language switching. You can override translations globally without modifying source files.
+CometChat UIKit supports 20 languages out of the box with runtime language switching. You can override translations globally without modifying source files.
 
 | Capability | Description |
 | --- | --- |
-| Built-in languages | en-US, en-GB, de, fr, es, ja, ko, zh, zh-TW, ru, hi, ms, pt, sv, lt, hu, it, nl, tr |
+| Built-in languages | en-US, en-GB, ar, de, fr, es, ja, ko, zh, zh-TW, ru, hi, ms, pt, sv, lt, hu, it, nl, tr |
 | Runtime switching | Change language at any time via `setCurrentLanguage` |
 | Global overrides | Replace any translation key for a language |
 | Custom languages | Add entirely new languages at runtime |
+
+Arabic (`ar`) lays out right to left. The kit follows the page's direction, which your app sets: see [Right-to-Left Layout](/customization/right-to-left).
 
 ---
 

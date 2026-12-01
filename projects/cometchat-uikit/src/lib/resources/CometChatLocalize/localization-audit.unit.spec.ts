@@ -12,6 +12,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { CometChatLocalize } from './cometchat-localize';
 
+import ar from './resources/ar/translation.json';
 import de from './resources/de/translation.json';
 import enGb from './resources/en-gb/translation.json';
 import enUs from './resources/en-us/translation.json';
@@ -33,6 +34,7 @@ import zh from './resources/zh/translation.json';
 import zhTw from './resources/zh-tw/translation.json';
 
 const allLanguageFiles: Record<string, Record<string, string>> = {
+  ar,
   de,
   'en-gb': enGb,
   'en-us': enUs,
@@ -354,7 +356,7 @@ describe('Unit Tests: Translation File Completeness', () => {
     }
   });
 
-  it('should have all 19 language files loaded', () => {
-    expect(Object.keys(allLanguageFiles).length).toBe(19);
+  it('should have all 20 language files loaded', () => {
+    expect(Object.keys(allLanguageFiles).length).toBe(20);
   });
 });

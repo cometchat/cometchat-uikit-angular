@@ -12,6 +12,7 @@ import {CometChatMentionsFormatter} from '../formatters/cometchat-mentions-forma
 import {CometChatTextFormatter} from '../formatters/cometchat-text-formatter';
 import {CometChat} from '@cometchat/chat-sdk-javascript';
 import {CometChatLogger} from '../utils/CometChatLogger';
+import {firstStrongDirection, isRtlElement} from '../utils/layout-direction';
 import {markdownToHtml as markdownToHtmlUtil, htmlToMarkdown as htmlToMarkdownUtil} from './rich-text-editor.markdown-utils';
 import {isMentionNode as isMentionNodeUtil, findMentionAncestor as findMentionAncestorUtil, moveCursorToMentionBoundary as moveCursorToMentionBoundaryUtil, getMentionsInRange as getMentionsInRangeUtil, doesRangeIntersectNode as doesRangeIntersectNodeUtil, extendSelectionToIncludeMentions as extendSelectionToIncludeMentionsUtil} from './rich-text-editor.mention-utils';
 import {handleKeyDownImpl} from './rich-text-editor.keydown-handler';
@@ -24,6 +25,10 @@ import {handleInputImpl, handleBeforeInputImpl, cleanupZeroWidthSpacesImpl, scro
 import {detectAndConvertMarkdownImpl, applyMarkdownFormatImpl, detectAndConvertAutoListImpl} from './rich-text-editor.markdown-detector';
 import {isInBlockquoteImpl, shouldExitBlockquoteImpl, exitBlockquoteImpl, isInCodeBlockImpl, shouldExitCodeBlockImpl, exitCodeBlockImpl, shouldExitListImpl, getCurrentListItemImpl} from './rich-text-editor.block-exit';
 import {handleMentionDeletionImpl, protectMentionsFromFormattingImpl, convertMentionsToPlainTextImpl} from './rich-text-editor.mention-deletion';
+
+
+/** Marks a list whose `dir` the editor set from its text (syncListDirections), not the host. */
+const AUTO_LIST_DIR = 'data-cometchat-auto-dir';
 
 export class RichTextEditor {
   private element: HTMLElement;
@@ -95,11 +100,19 @@ export class RichTextEditor {
     this.ariaLiveRegion.setAttribute('role', 'status');
     this.ariaLiveRegion.setAttribute('aria-live', 'polite');
     this.ariaLiveRegion.setAttribute('aria-atomic', 'true');
+    // Visually hidden by clipping, not by moving it off-screen: `left: -10000px` lands
+    // off the *end* of the page in RTL, which made the page ~10,000px wide and scrolled the
+    // composer out of view (RTL NG1.1).
     this.ariaLiveRegion.style.position = 'absolute';
-    this.ariaLiveRegion.style.left = '-10000px';
     this.ariaLiveRegion.style.width = '1px';
     this.ariaLiveRegion.style.height = '1px';
+    this.ariaLiveRegion.style.margin = '-1px';
+    this.ariaLiveRegion.style.padding = '0';
+    this.ariaLiveRegion.style.border = '0';
     this.ariaLiveRegion.style.overflow = 'hidden';
+    this.ariaLiveRegion.style.clip = 'rect(0 0 0 0)';
+    this.ariaLiveRegion.style.clipPath = 'inset(50%)';
+    this.ariaLiveRegion.style.whiteSpace = 'nowrap';
     this.element.appendChild(this.ariaLiveRegion);
   }
   private announceToScreenReader(message: string): void {
@@ -230,12 +243,65 @@ export class RichTextEditor {
     if (this.config.onSelectionUpdate) { this.config.onSelectionUpdate(this.currentFormatState); }
   }
   private emitUpdate(): void {
+    this.syncListDirections();
     if (this.config.onUpdate) { const html = this.getHTML(); const text = this.getText(); this.config.onUpdate(html, text); }
+  }
+  /**
+   * Gives each list the direction of its first letter, as a sent message's text takes its
+   * direction from its own (RTL). The editor's lines do this in CSS (`unicode-bidi: plaintext`),
+   * but a list item can't: its marker would stay in the list's direction. An English list in a
+   * right-to-left composer gets `dir="ltr"` (markers on the left, the caret after the last
+   * letter). A list with no letter yet, or one in the layout's own direction, gets no `dir`, so
+   * a new list doesn't jump sides and a left-to-right app never sees the attribute. `getHTML()`
+   * leaves the attribute out of the message.
+   */
+  private syncListDirections(): void {
+    // Runs on every input event, so it costs nothing without a list and reads each parent's
+    // direction once: the lists directly in the editor share one style lookup.
+    const lists = this.contentEditable.querySelectorAll('ul, ol');
+    if (lists.length === 0) return;
+    const parentDirection = new Map<Element | null, 'ltr' | 'rtl'>();
+    const directionOf = (parent: Element | null): 'ltr' | 'rtl' => {
+      let direction = parentDirection.get(parent);
+      if (!direction) {
+        direction = isRtlElement(parent) ? 'rtl' : 'ltr';
+        parentDirection.set(parent, direction);
+      }
+      return direction;
+    };
+    // Document order: an outer list is settled before the lists nested in it inherit from it.
+    // A nested list's parent is an item of the outer list, so its lookup comes after the outer
+    // list's dir is set (each item is looked up once, after its own list is done).
+    for (const list of Array.from(lists)) {
+      // A list with a dir the editor didn't set (from setHTML or the host) keeps it as it is.
+      if (list.hasAttribute('dir') && !list.hasAttribute(AUTO_LIST_DIR)) continue;
+      const own = firstStrongDirection(list.innerHTML);
+      const inherited = directionOf(list.parentElement);
+      if (own && own !== inherited) {
+        if (list.getAttribute('dir') !== own) list.setAttribute('dir', own);
+        list.setAttribute(AUTO_LIST_DIR, '');
+      } else if (list.hasAttribute(AUTO_LIST_DIR)) {
+        list.removeAttribute('dir');
+        list.removeAttribute(AUTO_LIST_DIR);
+      }
+    }
   }
   getElement(): HTMLElement { return this.element; }
   getContentEditable(): HTMLDivElement { return this.contentEditable; }
   isDestroyed(): boolean { return this.destroyed; }
-  getHTML(): string { return this.contentEditableManager.getHTML(); }
+  getHTML(): string {
+    // The dir syncListDirections set on a list is display-only, so the message doesn't carry it.
+    // A dir the host's own HTML gave a list stays.
+    const html = this.contentEditableManager.getHTML();
+    if (!html.includes(AUTO_LIST_DIR)) return html;
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    for (const list of Array.from(template.content.querySelectorAll(`[${AUTO_LIST_DIR}]`))) {
+      list.removeAttribute('dir');
+      list.removeAttribute(AUTO_LIST_DIR);
+    }
+    return template.innerHTML;
+  }
   getText(): string { return this.contentEditableManager.getText(); }
   setHTML(html: string): void { this.contentEditableManager.setHTML(html); }
   clear(): void { this.justAppliedFormatting = false; this.contentEditableManager.clear(); this.formatManager.resetPendingEmptyFormats(); this.updateFormatState(); }

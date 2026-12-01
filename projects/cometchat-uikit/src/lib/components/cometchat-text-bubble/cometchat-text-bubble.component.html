@@ -51,14 +51,16 @@
           <div class="cometchat-text-bubble__link-preview-content">
             <!-- Text content (title, description, domain) -->
             <div class="cometchat-text-bubble__link-preview-text">
+              <!-- The linked page's own text: dir="auto" gives it its own direction, and it is cut at
+                   its own end with "…" in every browser (RTL). -->
               @if (preview.title) {
-                <span class="cometchat-text-bubble__link-preview-title">
+                <span class="cometchat-text-bubble__link-preview-title" dir="auto">
                   {{ preview.title }}
                 </span>
               }
 
               @if (preview.description) {
-                <span class="cometchat-text-bubble__link-preview-description">
+                <span class="cometchat-text-bubble__link-preview-description" dir="auto">
                   {{ preview.description }}
                 </span>
               }
@@ -88,8 +90,10 @@
   @if (translatedText) {
     <div class="cometchat-text-bubble__translation-container">
       <!-- Original Text -->
+      <!-- dir="auto": the text keeps its own direction; the bubble stays on its side (RTL). -->
       <div
         class="cometchat-text-bubble__text"
+        dir="auto"
         [innerHTML]="formattedText"
         (click)="onTextContentClick($event)"
       ></div>
@@ -105,6 +109,7 @@
       <!-- Translated Text -->
       <div
         class="cometchat-text-bubble__translation-text"
+        dir="auto"
         [innerHTML]="formattedTranslatedText"
         (click)="onTextContentClick($event)"
       ></div>
@@ -114,6 +119,7 @@
     <div class="cometchat-text-bubble__content" #contentElement>
       <div
         class="cometchat-text-bubble__text"
+        dir="auto"
         [class.cometchat-text-bubble__text--truncated]="isContentTruncated && !isExpanded"
         [innerHTML]="formattedText"
         (click)="onTextContentClick($event)"

@@ -72,7 +72,8 @@
 <ng-template #messageItemTpl let-message let-idx="index">
   @if (shouldShowDateSeparator(idx ?? getMessageIndex(message))) {
     <div class="cometchat-search__messages-date-separator">
-      {{ formatMonthSeparator(message.getSentAt()) }}
+      <!-- <bdi>: "November 2026" keeps its order inside a right-to-left layout. -->
+      <bdi>{{ formatMonthSeparator(message.getSentAt()) }}</bdi>
     </div>
   }
 
@@ -127,16 +128,27 @@
           @if (subtitleView) {
             <ng-container *ngTemplateOutlet="subtitleView; context: { $implicit: message }"></ng-container>
           } @else if (subtitleHasHtml(message)) {
-            <span [innerHTML]="getMessageSubtitleHtml(message)"></span>
+            <!-- "Name:" in the UI language's direction; the message in its own, truncated at its
+                 end (RTL). -->
+            <!-- The prefix only with a message after it: an empty one would leave a bare "Name:". -->
+            @if (getMessageSubtitleHtml(message, false); as html) {
+              @if (getSubtitleSenderPrefix(message); as prefix) {
+                <span class="cometchat-search__messages-subtitle-sender" [attr.dir]="labelDir">{{ prefix }}</span>
+              }
+              <span
+                class="cometchat-search__messages-list-item-subtitle-content"
+                [attr.dir]="getSubtitleDir(html)"
+                [innerHTML]="html"></span>
+            }
           } @else {
             <!-- [thread] "You:" [type glyph] text -->
             @if (hasThreadReply(message)) {
               <span
-                class="cometchat-search__messages-subtitle-icon-thread"
+                class="cometchat-search__messages-subtitle-icon-thread cometchat-icon--mirror"
                 [attr.aria-label]="'thread_reply' | translate"></span>
             }
             @if (getSubtitleSenderPrefix(message); as prefix) {
-              <span class="cometchat-search__messages-subtitle-sender">{{ prefix }}</span>
+              <span class="cometchat-search__messages-subtitle-sender" [attr.dir]="labelDir">{{ prefix }}</span>
             }
             @if (getSubtitleIconType(message); as iconType) {
               <span
@@ -144,12 +156,16 @@
                 aria-hidden="true"
                 [class.cometchat-search__messages-subtitle-icon--image]="iconType === 'image'"
                 [class.cometchat-search__messages-subtitle-icon--video]="iconType === 'video'"
+                [class.cometchat-icon--mirror]="iconType === 'video'"
                 [class.cometchat-search__messages-subtitle-icon--audio]="iconType === 'audio'"
                 [class.cometchat-search__messages-subtitle-icon--file]="iconType === 'file'"></span>
             }
-            <span class="cometchat-search__messages-list-item-subtitle-content">{{
-              getMessageSubtitleContent(message)
-            }}</span>
+            <!-- Read once per check: the object alias is always truthy (no @let, which needs Angular 18.1). -->
+            @if ({ text: getMessageSubtitleContent(message) }; as content) {
+              <span class="cometchat-search__messages-list-item-subtitle-content" [attr.dir]="getSubtitleDir(content.text)">{{
+                content.text
+              }}</span>
+            }
           }
         </div>
       </div>
@@ -164,8 +180,8 @@
               <img [src]="getAttachmentUrl(message)" alt="" loading="lazy" />
               <!-- The subtitle omits the count for image/video batches; this badge carries it. -->
               @if (getAttachmentOverflow(message) > 0) {
-                <div class="cometchat-search__messages-trailing-overlay" aria-hidden="true">
-                  +{{ getAttachmentOverflow(message) }}
+                <div class="cometchat-search__messages-trailing-overlay" aria-hidden="true" dir="ltr">
+                  +{{ formatCount(getAttachmentOverflow(message)) }}
                 </div>
               }
             </div>
@@ -179,15 +195,15 @@
                 preload="metadata"></video>
               <div class="cometchat-search__messages-video-play-button"></div>
               @if (getAttachmentOverflow(message) > 0) {
-                <div class="cometchat-search__messages-trailing-overlay" aria-hidden="true">
-                  +{{ getAttachmentOverflow(message) }}
+                <div class="cometchat-search__messages-trailing-overlay" aria-hidden="true" dir="ltr">
+                  +{{ formatCount(getAttachmentOverflow(message)) }}
                 </div>
               }
             </div>
           }
           @case ('date') {
             <div class="cometchat-search__messages-trailing-view-date">
-              {{ getFormattedDate(message) }}
+              <bdi>{{ getFormattedDate(message) }}</bdi>
             </div>
           }
         }

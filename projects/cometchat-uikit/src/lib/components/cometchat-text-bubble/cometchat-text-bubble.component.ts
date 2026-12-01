@@ -47,12 +47,15 @@ import {
   stripInvalidMentionFormats,
   getDomainFromUrl,
 } from './cometchat-text-bubble.utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { isolateEmailsInHtml } from '../../utils/bidi-text';
 
 // Re-export for backward compatibility
 export type { LinkPreviewData } from './cometchat-text-bubble.types';
 
 @Component({
   selector: 'cometchat-text-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-text-bubble.component.html',
   styleUrls: ['./cometchat-text-bubble.component.css'],
@@ -187,6 +190,11 @@ export class CometChatTextBubbleComponent implements OnInit, OnChanges, AfterVie
     this.formattedTranslatedText = this.translatedText
       ? this.applyTextFormatters(this.translatedText)
       : '';
+
+    // Email addresses stay left to right inside right-to-left text (RTL). Runs on the final,
+    // sanitized HTML and only wraps text, never links, code or mentions.
+    this.formattedText = isolateEmailsInHtml(this.formattedText);
+    this.formattedTranslatedText = isolateEmailsInHtml(this.formattedTranslatedText);
 
     this.cdr.markForCheck();
   }

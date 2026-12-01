@@ -20,6 +20,8 @@ import type {
   AttachmentFile,
   AttachmentTileStatus,
 } from '../cometchat-message-composer/cometchat-message-composer.types';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { isRtlElement } from '../../utils/layout-direction';
 
 /**
  * Ensures at most one tray audio tile plays at a time. Pausing the previously-active element fires
@@ -133,6 +135,7 @@ interface TileView {
  */
 @Component({
   selector: 'cometchat-attachment-tile',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe],
@@ -303,10 +306,14 @@ export class CometChatAttachmentTileComponent implements OnDestroy {
     const max = (bounds ? bounds.right : viewportRight) - gap;
 
     // Centre over the tile, then pull fully inside [min, max]. If the bubble is wider than the
-    // available width (very narrow composer), pin to the left edge — best effort.
+    // available width (very narrow composer), pin to the start edge (the right in RTL) — best effort.
     let left = centerX - width / 2;
     const maxLeft = max - width;
-    left = maxLeft >= min ? Math.min(Math.max(left, min), maxLeft) : min;
+    if (maxLeft >= min) {
+      left = Math.min(Math.max(left, min), maxLeft);
+    } else {
+      left = isRtlElement(host) ? maxLeft : min;
+    }
 
     // Arrow follows the tile centre but stays under the rounded body.
     const inset = CometChatAttachmentTileComponent.TOOLTIP_ARROW_INSET;

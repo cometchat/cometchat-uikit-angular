@@ -17,6 +17,7 @@ import {
 } from '../base-elements/cometchat-fullscreen-viewer';
 import { MediaUploadTrayService } from '../../services/media-upload-tray.service';
 import type { AttachmentFile } from '../cometchat-message-composer/cometchat-message-composer.types';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 interface ViewerState {
   open: boolean;
@@ -35,6 +36,7 @@ interface ViewerState {
  */
 @Component({
   selector: 'cometchat-attachment-tray',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [

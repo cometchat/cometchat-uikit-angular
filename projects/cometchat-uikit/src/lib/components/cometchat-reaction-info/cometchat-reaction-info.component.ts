@@ -13,6 +13,7 @@ import { TranslatePipe } from '../../resources/CometChatLocalize';
 import { CometChatLocalize } from '../../resources/CometChatLocalize';
 import { CometChatUIKitConstants } from '../../constants';
 import { CometChatLogger } from '../../utils/CometChatLogger';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 import { isOfflineOn } from '../../utils/offline/offline-gate';
 import { readPageTwoPhase } from '../../utils/offline/two-phase';
 
@@ -30,6 +31,7 @@ import { readPageTwoPhase } from '../../utils/offline/two-phase';
  */
 @Component({
   selector: 'cometchat-reaction-info',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   templateUrl: './cometchat-reaction-info.component.html',

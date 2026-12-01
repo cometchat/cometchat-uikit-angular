@@ -35,6 +35,8 @@ import { handleCallError } from '../../utils/call-error-handler';
 import { DialogFocusManager } from '../../services/dialog-focus-manager.service';
 import { GlobalConfig, COMETCHAT_GLOBAL_CONFIG } from '../../services/global-config.service';
 import { IncomingCallTemplateContext } from './cometchat-incoming-call.types';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { isMirroredIcon } from '../../utils/mirrored-icons';
 
 export type { IncomingCallTemplateContext };
 
@@ -58,6 +60,7 @@ export type { IncomingCallTemplateContext };
  */
 @Component({
   selector: 'cometchat-incoming-call',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatListItemComponent, CometChatAvatarComponent, CometChatButtonComponent, CometChatOngoingCallComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +68,9 @@ export type { IncomingCallTemplateContext };
   styleUrls: ['./cometchat-incoming-call.component.css'],
 })
 export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterViewInit {
+  /** The kit's own directional icons mirror in RTL (NG2.1). */
+  protected readonly isMirroredIcon = isMirroredIcon;
+
   @HostBinding('class.cometchat-incoming-call--ongoing')
   get isOngoingCallActive(): boolean { return this.showOngoingCallScreen() && !!this.ongoingCallSessionId(); }
 

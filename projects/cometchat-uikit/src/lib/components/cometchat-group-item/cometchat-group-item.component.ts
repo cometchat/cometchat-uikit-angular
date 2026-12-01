@@ -21,12 +21,17 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatAvatarComponent } from '../base-elements/cometchat-avatar/cometchat-avatar.component';
 import { CometChatContextMenuComponent } from '../base-elements/cometchat-context-menu/cometchat-context-menu.component';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
+import { localizeCount } from '../../resources/CometChatLocalize/localize-count';
 import { CometChatOption } from '../../modals/CometChatOption';
 import { Placement } from '../../Enums/Enums';
 import { COMETCHAT_GLOBAL_CONFIG, GlobalConfig } from '../../services/global-config.service';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import type { CometChatTextDirection } from '../../utils/layout-direction';
+import { formatCount, labelDirection } from '../../utils/bidi-text';
 
 @Component({
   selector: 'cometchat-group-item',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, CometChatAvatarComponent, CometChatContextMenuComponent],
@@ -92,11 +97,21 @@ export class CometChatGroupItemComponent {
   get groupType(): string { return this.group?.getType() || ''; }
   get memberCount(): number { return this.group?.getMembersCount() || 0; }
 
+  /**
+   * "4 Members", in the UI language's plural form where it has one ("عضوان" for two in Arabic),
+   * as the message header reads. Languages without plural forms read as before.
+   */
   get memberCountText(): string {
     const count = this.memberCount;
-    return count === 1
-      ? `${count} ${CometChatLocalize.getLocalizedString('group_member')}`
-      : `${count} ${CometChatLocalize.getLocalizedString('group_members')}`;
+    return localizeCount('member_count', count, formatCount(count), () =>
+      `${formatCount(count)} ${CometChatLocalize.getLocalizedString(count === 1 ? 'group_member' : 'group_members')}`,
+      ['group_member', 'group_members']
+    );
+  }
+
+  /** The UI language's direction, for the member count label (RTL). */
+  get labelDir(): CometChatTextDirection {
+    return labelDirection();
   }
 
   get accessibleLabel(): string {

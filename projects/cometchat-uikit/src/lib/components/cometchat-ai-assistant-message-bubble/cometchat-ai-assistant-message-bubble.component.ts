@@ -21,6 +21,7 @@ import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe'
 import { CometChatCardViewComponent } from '@cometchat/cards-angular';
 import type { CometChatCardActionEvent } from '@cometchat/cards-angular';
 import { cardPayloadToJson, safeString } from '../../utils/card-utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * A normalized content block derived from one `AIAssistantElement`.
@@ -39,6 +40,7 @@ export type AIAssistantContentBlock =
  */
 @Component({
   selector: 'cometchat-ai-assistant-message-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CometChatMarkdownRenderer, CometChatCardViewComponent, TranslatePipe],

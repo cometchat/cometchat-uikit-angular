@@ -29,6 +29,7 @@ const KIT_RESOURCES = path.resolve(
 /** Sample-app locale file → UI Kit resource directory. */
 const LOCALES: Record<string, string> = {
   'en.json': 'en-us',
+  'ar.json': 'ar',
   'de.json': 'de',
   'es.json': 'es',
   'fr.json': 'fr',
@@ -113,7 +114,13 @@ describe('sample-app translations', () => {
       if (file === 'en.json') continue;
       const translations = readJson(path.join(I18N_DIR, file));
       const missing = englishKeys.filter((key) => !translations[key]?.trim());
-      const extra = Object.keys(translations).filter((key) => !englishKeys.includes(key));
+      // A language with more plural categories than English (Arabic: zero, two, few, many) adds
+      // `<key>_<category>` forms of a key English has as `<key>_other`.
+      const extraPluralForm = (key: string) => {
+        const match = /^(.+)_(zero|two|few|many)$/.exec(key);
+        return !!match && englishKeys.includes(`${match[1]}_other`);
+      };
+      const extra = Object.keys(translations).filter((key) => !englishKeys.includes(key) && !extraPluralForm(key));
       if (missing.length) problems.push(`${file} is missing: ${missing.join(', ')}`);
       if (extra.length) problems.push(`${file} has keys en.json does not: ${extra.join(', ')}`);
     }

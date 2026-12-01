@@ -167,7 +167,9 @@ async function main() {
     } else if (cmd === 'e2e-build') {
       const restore = withE2eEnvironment();
       code = await run('node', ['scripts/ci/write-environment.mjs']);
-      if (code === 0) code = await run('npx', ['ng', 'build', 'sample-app']);
+      // The `e2e` build configuration keeps the kit's default, offline OFF, which the online
+      // smoke suite covers (angular.json); the plain build turns the sample app's offline on.
+      if (code === 0) code = await run('npx', ['ng', 'build', 'sample-app', '-c', 'e2e']);
       restore();
     } else {
       code = await run(cmd, args, env);

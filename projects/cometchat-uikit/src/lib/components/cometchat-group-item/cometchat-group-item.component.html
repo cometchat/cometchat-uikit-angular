@@ -57,7 +57,8 @@
       <ng-container *ngTemplateOutlet="titleView; context: { $implicit: group }"></ng-container>
     } @else {
       <div class="cometchat-group-item__title">
-        <span class="cometchat-group-item__title-text">
+        <!-- dir="auto": a name keeps its own direction and is cut at its own end (RTL). -->
+        <span class="cometchat-group-item__title-text" dir="auto">
           {{ groupName }}
         </span>
       </div>
@@ -68,7 +69,8 @@
       <ng-container *ngTemplateOutlet="subtitleView; context: { $implicit: group }"></ng-container>
     } @else {
       <div class="cometchat-group-item__subtitle">
-        <span class="cometchat-group-item__subtitle-text">
+        <!-- In the UI language's direction: "3 Members" keeps its order (RTL). -->
+        <span class="cometchat-group-item__subtitle-text" [attr.dir]="labelDir">
           {{ memberCountText }}
         </span>
       </div>

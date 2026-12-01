@@ -48,4 +48,13 @@ export interface RelativeTimeConfig {
   hour?: string;
   /** Format for "X hours ago" (use %d for the number) */
   hours?: string;
+  /**
+   * Optional forms of "X minutes ago" for the language's plural categories (`Intl.PluralRules`:
+   * zero, one, two, few, many, other), with %d for the number. When the count's category has a
+   * form, or failing that `other` does, it is used instead of `minute` / `minutes`: Arabic says
+   * "منذ دقيقتين" for two minutes and "منذ %d دقائق" for three to ten.
+   */
+  minutesPlural?: Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>;
+  /** Optional forms of "X hours ago" by plural category, as `minutesPlural` is for minutes. */
+  hoursPlural?: Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>;
 }

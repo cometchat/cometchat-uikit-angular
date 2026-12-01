@@ -39,6 +39,12 @@
   "selector_create_conversation": "Crea conversazione",
   "selector_saved_messages": "Messaggi salvati",
   "selector_logout": "Disconnetti",
+  "kit_direction": "Direzione del layout",
+  "kit_direction_auto": "Automatica",
+  "kit_direction_ltr": "Da sinistra a destra",
+  "kit_direction_rtl": "Da destra a sinistra",
+  "language": "Lingua",
+  "language_system": "Lingua di sistema",
   "details_delete_group": "Elimina Gruppo",
   "details_banned_members": "Membri Bannati",
   "details_transfer_ownership": "Trasferisci Proprietà",
@@ -113,5 +119,7 @@
   "copy_failed": "Impossibile copiare.",
   "no_conversation_to_send_to": "Nessuna conversazione a cui inviare.",
   "call_initiated": "Chiamata avviata.",
-  "card_action_no_handler": "Nessun gestore per \"{id}\"."
+  "card_action_no_handler": "Nessun gestore per \"{id}\".",
+  "group_member_count_one": "Membro",
+  "group_member_count_other": "Membri"
 }

@@ -11,7 +11,7 @@
 .cometchat-fullscreen-viewer {
   position: var(--cometchat-fullscreen-viewer-position, fixed);
   top: var(--cometchat-fullscreen-viewer-top, 0);
-  left: var(--cometchat-fullscreen-viewer-left, 0);
+  inset-inline-start: var(--cometchat-fullscreen-viewer-left, 0);
   width: var(--cometchat-fullscreen-viewer-width, 100vw);
   height: var(--cometchat-fullscreen-viewer-height, 100vh);
   z-index: var(--cometchat-fullscreen-viewer-z-index, 10000);
@@ -78,7 +78,7 @@
 .cometchat-fullscreen-viewer__header {
   width: var(--cometchat-fullscreen-viewer-header-width, 100%);
   position: var(--cometchat-fullscreen-viewer-header-position, absolute);
-  left: var(--cometchat-fullscreen-viewer-header-left, 0);
+  inset-inline-start: var(--cometchat-fullscreen-viewer-header-left, 0);
   top: var(--cometchat-fullscreen-viewer-header-top, 0);
   display: var(--cometchat-fullscreen-viewer-header-display, flex);
   justify-content: var(--cometchat-fullscreen-viewer-header-justify-content, space-between);
@@ -534,12 +534,12 @@
 
 /* Modifier: nav-button--prev */
 .cometchat-fullscreen-viewer__nav-button--prev {
-  left: var(--cometchat-fullscreen-viewer-nav-button-prev-left, var(--cometchat-spacing-4, 16px));
+  inset-inline-start: var(--cometchat-fullscreen-viewer-nav-button-prev-left, var(--cometchat-spacing-4, 16px));
 }
 
 /* Modifier: nav-button--next */
 .cometchat-fullscreen-viewer__nav-button--next {
-  right: var(--cometchat-fullscreen-viewer-nav-button-next-right, var(--cometchat-spacing-4, 16px));
+  inset-inline-end: var(--cometchat-fullscreen-viewer-nav-button-next-right, var(--cometchat-spacing-4, 16px));
 }
 
 /* Modifier: nav-button--disabled */
@@ -696,11 +696,11 @@ circle.cometchat-fullscreen-viewer__body-download-progress-foreground {
   }
 
   .cometchat-fullscreen-viewer__nav-button--prev {
-    left: var(--cometchat-fullscreen-viewer-nav-button-prev-left, var(--cometchat-spacing-2, 8px));
+    inset-inline-start: var(--cometchat-fullscreen-viewer-nav-button-prev-left, var(--cometchat-spacing-2, 8px));
   }
 
   .cometchat-fullscreen-viewer__nav-button--next {
-    right: var(--cometchat-fullscreen-viewer-nav-button-next-right, var(--cometchat-spacing-2, 8px));
+    inset-inline-end: var(--cometchat-fullscreen-viewer-nav-button-next-right, var(--cometchat-spacing-2, 8px));
   }
 
   .cometchat-fullscreen-viewer__body {

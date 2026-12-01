@@ -3,6 +3,7 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { MessageBubbleAlignment } from '../../Enums/Enums';
 import { CometChatImageBubbleComponent } from '../cometchat-image-bubble/cometchat-image-bubble.component';
 import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatter';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatImagesBubble — receive-side bubble for a (multi-)image message (Phase 2).
@@ -15,6 +16,7 @@ import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatte
  */
 @Component({
   selector: 'cometchat-images-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CometChatImageBubbleComponent],

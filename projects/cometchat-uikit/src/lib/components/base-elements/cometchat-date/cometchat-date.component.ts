@@ -12,6 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
 import { CalendarObject } from '../../../resources/CometChatLocalize/localization.interfaces';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatDate is a component for displaying formatted dates.
@@ -28,6 +29,7 @@ import { CalendarObject } from '../../../resources/CometChatLocalize/localizatio
  */
 @Component({
   selector: 'cometchat-date',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule],
   templateUrl: './cometchat-date.component.html',

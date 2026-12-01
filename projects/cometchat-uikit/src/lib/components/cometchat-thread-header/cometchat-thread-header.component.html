@@ -28,7 +28,8 @@
       </span>
       @if (senderName) {
         <span class="cometchat-thread-header__sender-name">
-          {{ senderName }}
+          <!-- <bdi>: the name keeps its own order and the layout's side (RTL). -->
+          <bdi>{{ senderName }}</bdi>
         </span>
       }
     </div>
@@ -95,7 +96,8 @@
 
   <!-- ==================== Reply Count with Divider ==================== -->
   <div class="cometchat-thread-header__reply-count">
-    <span class="cometchat-thread-header__reply-count-text">
+    <!-- In the UI language's direction: "5 Replies" keeps its order in either layout (RTL). -->
+    <span class="cometchat-thread-header__reply-count-text" [attr.dir]="labelDir">
       {{ replyCountText }}
     </span>
     <span class="cometchat-thread-header__reply-count-divider"></span>

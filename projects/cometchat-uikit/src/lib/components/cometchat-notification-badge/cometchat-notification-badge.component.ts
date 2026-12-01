@@ -11,7 +11,10 @@ import {
 import { NotificationUnreadCountService } from '../../services/notification-unread-count.service';
 import { NotificationBadgeStyle } from './cometchat-notification-badge.types';
 import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe';
+import { BadgeCountPipe } from '../cometchat-notification-feed/cometchat-notification-feed.pipes';
+import { formatCount } from '../../utils/bidi-text';
 import { Subscription } from 'rxjs';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatNotificationBadge — Displays unread notification count.
@@ -24,8 +27,9 @@ import { Subscription } from 'rxjs';
  */
 @Component({
   selector: 'cometchat-notification-badge',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, BadgeCountPipe],
   templateUrl: './cometchat-notification-badge.component.html',
   styleUrls: ['./cometchat-notification-badge.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,10 +67,12 @@ export class CometChatNotificationBadgeComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Display text for the badge (computed signal for performance).
+   * Display text for the badge, in the UI locale's digits ("٩٩+" in Arabic), as the feed's
+   * badges are. The template formats through the feed's `badgeCount` pipe, which also follows a
+   * change of `max` (this signal only tracks the count).
    */
   readonly displayText = computed(() => {
     const c = this.count();
-    return c > this.max ? `${this.max}+` : `${c}`;
+    return c > this.max ? `${formatCount(this.max)}+` : formatCount(c);
   });
 }

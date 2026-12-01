@@ -50,7 +50,8 @@
       ></cometchat-avatar>
     </div>
     <div>
-      <div class="cometchat-user-details__content-title">{{ activeUser.getName() }}</div>
+      <!-- dir="auto": a name keeps its own word order inside a right-to-left page (RTL). -->
+      <div class="cometchat-user-details__content-title" dir="auto">{{ activeUser.getName() }}</div>
       @if (showStatus()) {
         <div class="cometchat-user-details__content-description">
           @if (isOnline()) {

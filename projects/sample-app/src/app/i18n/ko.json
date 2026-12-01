@@ -39,6 +39,12 @@
   "selector_create_conversation": "대화 만들기",
   "selector_saved_messages": "저장된 메시지",
   "selector_logout": "로그아웃",
+  "kit_direction": "레이아웃 방향",
+  "kit_direction_auto": "자동",
+  "kit_direction_ltr": "왼쪽에서 오른쪽",
+  "kit_direction_rtl": "오른쪽에서 왼쪽",
+  "language": "언어",
+  "language_system": "시스템 언어",
   "details_delete_group": "그룹 삭제",
   "details_banned_members": "차단된 멤버",
   "details_transfer_ownership": "소유권 이전",
@@ -113,5 +119,7 @@
   "copy_failed": "복사하지 못했습니다.",
   "no_conversation_to_send_to": "보낼 대화가 없습니다.",
   "call_initiated": "통화를 시작했습니다.",
-  "card_action_no_handler": "\"{id}\"에 대한 처리기가 없습니다."
+  "card_action_no_handler": "\"{id}\"에 대한 처리기가 없습니다.",
+  "group_member_count_one": "멤버",
+  "group_member_count_other": "멤버"
 }

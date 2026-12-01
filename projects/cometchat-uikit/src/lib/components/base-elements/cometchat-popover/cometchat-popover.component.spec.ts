@@ -1143,6 +1143,30 @@ describe('CometChatPopoverComponent', () => {
       expect(host.popover.positionStyle).toBeDefined();
     }));
 
+    it("honours align='start' and the direction on the height-independent path", fakeAsync(() => {
+      host.popover.align = 'start';
+      host.popover.placement = Placement.bottom;
+      host.popover.openPopover();
+      hostFixture.detectChanges();
+      tick(10);
+      const trigger = host.popover.childRef!.nativeElement as HTMLElement;
+      trigger.getBoundingClientRect = () =>
+        ({ top: 100, bottom: 124, left: 300, right: 340, width: 40, height: 24 }) as DOMRect;
+      Object.defineProperty(host.popover.popoverRef!.nativeElement, 'scrollWidth', { configurable: true, value: 100 });
+
+      host.popover.setPopoverHeight();
+      expect(host.popover.positionStyle['left']).toBe('300px');
+
+      host.popover.closePopover();
+      trigger.style.direction = 'rtl';
+      host.popover.openPopover();
+      hostFixture.detectChanges();
+      tick(10);
+      Object.defineProperty(host.popover.popoverRef!.nativeElement, 'scrollWidth', { configurable: true, value: 100 });
+      host.popover.setPopoverHeight();
+      expect(host.popover.positionStyle['left']).toBe('240px');
+    }));
+
     it('should merge contentStyle into the computed position', fakeAsync(() => {
       rebuild(h => { h.contentStyle = { borderRadius: '8px' }; });
       host.popover.openPopover();

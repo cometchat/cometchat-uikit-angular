@@ -31,6 +31,9 @@ import { getMediaPreview, isMediaPreviewType, getAttachmentCount, MediaPreviewTy
 import { HtmlSanitizerService } from '../../../services/html-sanitizer.service';
 import { FormatterConfigService } from '../../../services/formatter-config.service';
 import { stripRichTextFormatting } from '../../../utils/util';
+import { firstStrongDirection } from '../../../utils/layout-direction';
+import type { CometChatTextDirection } from '../../../utils/layout-direction';
+import { formatCount, isolateForBidi, labelDirection } from '../../../utils/bidi-text';
 
 /**
  * Renders message search results with type-specific views,
@@ -230,7 +233,24 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
     const senderName = isMe
       ? CometChatLocalize.getLocalizedString('search_message_subtitle_you')
       : (sender?.getName() ?? '');
-    return senderName ? `${senderName}:` : '';
+    // A right-to-left name is isolated, so the colon stays after it (RTL).
+    return senderName ? `${isolateForBidi(senderName)}:` : '';
+  }
+
+  /** The "+N" badge's count in the UI locale's digits ("+٣" in Arabic). */
+  protected readonly formatCount = formatCount;
+
+  /**
+   * The direction of a subtitle's own text, from its first letter (RTL). With no letters
+   * ("123 + 456 = 579") it reads left to right, as the message does.
+   */
+  getSubtitleDir(text: string): CometChatTextDirection {
+    return firstStrongDirection(text) ?? 'ltr';
+  }
+
+  /** The UI language's direction, for the "Name:" prefix (RTL). */
+  get labelDir(): CometChatTextDirection {
+    return labelDirection();
   }
 
   /**
@@ -317,7 +337,14 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
    * Returns sanitized HTML for the subtitle when subtitleHasHtml() is true.
    * Mirrors CometChatConversationItem.formatLastMessageSubtitle.
    */
-  getMessageSubtitleHtml(message: CometChat.BaseMessage): string {
+  getMessageSubtitleHtml(message: CometChat.BaseMessage, withSender = true): string {
+    const html = this.buildMessageSubtitleHtml(message);
+    if (html === null) return '';
+    return withSender ? this.prependSenderHtml(html, message) : html;
+  }
+
+  /** The HTML subtitle without the sender prefix, which the template renders on its own. */
+  private buildMessageSubtitleHtml(message: CometChat.BaseMessage): string | null {
     const textMessage = message as CometChat.TextMessage;
     const rawText = textMessage.getText() || '';
     const mentionedUsers = textMessage.getMentionedUsers?.() ?? [];
@@ -329,10 +356,10 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
         const richText = metadata?.['richText'] as { html?: string; hasFormatting?: boolean } | undefined;
         if (richText?.html && richText?.hasFormatting) {
           const sanitized = this.sanitizeSubtitleHtml(richText.html);
-          if (sanitized) return this.prependSenderHtml(sanitized, message);
+          if (sanitized) return sanitized;
         }
       } catch { /* ignore */ }
-      return '';
+      return null;
     }
 
     const formatters = this.getFormattersForSubtitle();
@@ -355,21 +382,21 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
           }
         } catch { /* ignore formatter errors */ }
       }
-      return this.prependSenderHtml(this.sanitizeSubtitleHtml(formattedText), message);
+      return this.sanitizeSubtitleHtml(formattedText);
     }
 
     // 3. Plain text path with mention formatting
     const plainText = stripRichTextFormatting(rawText);
     if (!formatters || formatters.length === 0) {
-      return this.prependSenderHtml(this.formatPlainMentions(plainText, mentionedUsers), message);
+      return this.formatPlainMentions(plainText, mentionedUsers);
     }
     const hasCustomFormatters = formatters.some(f => !(f instanceof CometChatMentionsFormatter) && f.id !== 'tiptap-formatter');
     const hasMentionsFormatter = formatters.some(f => f instanceof CometChatMentionsFormatter);
     if (!hasSdkMentions && !hasCustomFormatters) {
-      return this.prependSenderHtml(plainText, message);
+      return plainText;
     }
     if (!hasMentionsFormatter && !hasCustomFormatters) {
-      return this.prependSenderHtml(this.formatPlainMentions(plainText, mentionedUsers), message);
+      return this.formatPlainMentions(plainText, mentionedUsers);
     }
     const escapedText = this.htmlSanitizer.escapeUserHtml(plainText);
     let formattedText = escapedText;
@@ -386,7 +413,7 @@ export class CometChatSearchMessagesListComponent implements OnInit, OnChanges, 
         }
       } catch { /* ignore formatter errors */ }
     }
-    return this.prependSenderHtml(this.sanitizeSubtitleHtml(formattedText), message);
+    return this.sanitizeSubtitleHtml(formattedText);
   }
 
   /** Prepend "You: " or "SenderName: " as plain text before the HTML subtitle. */

@@ -69,7 +69,26 @@ export function getContextMenuPlacement(
 }
 
 /**
+ * Resolves the `placement` a host asked for to the physical side the menu opens on.
+ *
+ * Hosts pass `left`/`right` meaning the side towards the content the menu belongs to: a list row's
+ * trailing menu opens `left`, inwards; an incoming bubble's options open `right`, away from it.
+ * In a right-to-left layout everything is mirrored, so those sides swap (RTL NG1.2). LTR is unchanged,
+ * and `top`/`bottom` never change.
+ */
+export function resolveContextMenuPlacement(placement: Placement, isRtl: boolean): Placement {
+  if (!isRtl) return placement;
+  if (placement === Placement.left) return Placement.right;
+  if (placement === Placement.right) return Placement.left;
+  return placement;
+}
+
+/**
  * Calculates the position style for the context menu.
+ *
+ * `availablePlacement` is physical (see `resolveContextMenuPlacement`). `isRtl` mirrors the
+ * horizontal alignment of a `top`/`bottom` menu: it lines up with the trigger's start edge, its left
+ * in LTR and its right in RTL, and extends towards the end.
  */
 export function calculateContextMenuPosition(
   rect: DOMRect,
@@ -78,40 +97,44 @@ export function calculateContextMenuPosition(
   availablePlacement: Placement,
   positioningStrategy: 'viewport' | 'parent' | 'centered',
   forceStaticPlacement: boolean,
-  useParentHeight: boolean
+  useParentHeight: boolean,
+  isRtl = false
 ): Record<string, string> {
   const { width, height } = menuDimensions;
-  const positionStyle: Record<string, string> = {};
   const padding = 10;
 
   if (forceStaticPlacement) {
-    return calculateStaticPosition(rect, width, height, availablePlacement, padding);
+    return calculateStaticPosition(rect, width, height, availablePlacement, padding, isRtl);
   }
 
   if (positioningStrategy === 'parent' && parentRect) {
-    return calculateParentStrategyPosition(rect, width, height, parentRect, availablePlacement, padding, useParentHeight);
+    return calculateParentStrategyPosition(
+      rect, width, height, parentRect, availablePlacement, padding, useParentHeight, isRtl
+    );
   }
 
   if (positioningStrategy === 'centered' && parentRect) {
     return calculateCenteredPosition(rect, width, height, parentRect, availablePlacement, padding);
   }
 
-  return calculateViewportStrategyPosition(rect, width, height, availablePlacement, padding);
+  return calculateViewportStrategyPosition(rect, width, height, availablePlacement, padding, isRtl);
 }
 
 function calculateStaticPosition(
-  rect: DOMRect, width: number, height: number, placement: Placement, padding: number
+  rect: DOMRect, width: number, height: number, placement: Placement, padding: number, isRtl: boolean
 ): Record<string, string> {
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
   const positionStyle: Record<string, string> = {};
 
+  // Above or below: aligned with the trigger's start edge (its right in RTL).
+  const startAlignedLeft = isRtl ? rect.right - width : rect.left;
   let left = rect.left;
   let top = rect.top;
 
   switch (placement) {
-    case Placement.top: top = rect.top - height - padding; left = rect.left; break;
-    case Placement.bottom: top = rect.bottom + padding; left = rect.left; break;
+    case Placement.top: top = rect.top - height - padding; left = startAlignedLeft; break;
+    case Placement.bottom: top = rect.bottom + padding; left = startAlignedLeft; break;
     case Placement.left: top = rect.top; left = rect.left - width - padding; break;
     case Placement.right: top = rect.top; left = rect.right + padding; break;
     default: top = rect.top; left = rect.left - width - padding; break;
@@ -129,7 +152,7 @@ function calculateStaticPosition(
 
 function calculateParentStrategyPosition(
   rect: DOMRect, width: number, height: number, parentRect: DOMRect,
-  placement: Placement, padding: number, useParentHeight: boolean
+  placement: Placement, padding: number, useParentHeight: boolean, isRtl: boolean
 ): Record<string, string> {
   const positionStyle: Record<string, string> = {};
 
@@ -143,8 +166,15 @@ function calculateParentStrategyPosition(
         ? `${rect.bottom + padding}px`
         : `${rect.top - height - padding}px`;
     }
-    let adjustedLeft = Math.max(parentRect.left, rect.left);
-    adjustedLeft = Math.min(adjustedLeft, parentRect.right - width - padding);
+    let adjustedLeft: number;
+    if (isRtl) {
+      // Mirror of the LTR rule: right edges aligned, kept inside the parent's left edge.
+      adjustedLeft = Math.min(parentRect.right, rect.right) - width;
+      adjustedLeft = Math.max(adjustedLeft, parentRect.left + padding);
+    } else {
+      adjustedLeft = Math.max(parentRect.left, rect.left);
+      adjustedLeft = Math.min(adjustedLeft, parentRect.right - width - padding);
+    }
     positionStyle['left'] = `${adjustedLeft}px`;
   } else {
     positionStyle['left'] = placement === Placement.left
@@ -156,7 +186,11 @@ function calculateParentStrategyPosition(
       adjustedTop = Math.min(adjustedTop, parentRect.bottom - height - padding);
       positionStyle['top'] = `${adjustedTop}px`;
     } else {
-      positionStyle['top'] = `${rect.top}px`;
+      // Level with the trigger, but inside the window: a menu taller than the room below it
+      // (a short window, or 150% zoom) moves up rather than running off the bottom edge.
+      let adjustedTop = Math.min(rect.top, window.innerHeight - height - padding);
+      adjustedTop = Math.max(adjustedTop, padding);
+      positionStyle['top'] = `${adjustedTop}px`;
     }
   }
 
@@ -188,7 +222,7 @@ function calculateCenteredPosition(
 }
 
 function calculateViewportStrategyPosition(
-  rect: DOMRect, width: number, height: number, placement: Placement, padding: number
+  rect: DOMRect, width: number, height: number, placement: Placement, padding: number, isRtl: boolean
 ): Record<string, string> {
   const viewportHeight = window.innerHeight;
   const viewportWidth = window.innerWidth;
@@ -198,9 +232,17 @@ function calculateViewportStrategyPosition(
     positionStyle['top'] = placement === Placement.bottom
       ? `${rect.bottom + height + padding > viewportHeight ? rect.top - height - padding : rect.bottom + padding}px`
       : `${rect.top - height - padding < 0 ? rect.bottom + padding : rect.top - height - padding}px`;
-    positionStyle['left'] = rect.left + width - padding > viewportWidth
-      ? `${viewportWidth - width - padding}px`
-      : `${rect.left - padding}px`;
+    if (isRtl) {
+      // Mirror of the LTR rule: right edge just past the trigger's, kept off both edges.
+      const left = rect.right + padding - width;
+      positionStyle['left'] = left < 0
+        ? `${padding}px`
+        : `${Math.min(left, viewportWidth - width - padding)}px`;
+    } else {
+      positionStyle['left'] = rect.left + width - padding > viewportWidth
+        ? `${viewportWidth - width - padding}px`
+        : `${rect.left - padding}px`;
+    }
   } else {
     positionStyle['left'] = placement === Placement.left
       ? `${rect.left - width - padding < 0 ? rect.right + padding : rect.left - width - padding}px`

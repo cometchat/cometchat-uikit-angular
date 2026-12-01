@@ -20,120 +20,125 @@
       </div>
     </div>
   } @else {
-    <!-- Delete Button (always visible) -->
-    <div
-      class="cometchat-media-recorder__inline-delete"
-      (click)="handleCloseRecording()"
-      (keydown)="handleKeydown($event, 'close')"
-      role="button"
-      tabindex="0"
-      [attr.aria-label]="'media_recorder_delete' | translate">
-      <div class="cometchat-media-recorder__inline-delete-icon"></div>
-    </div>
-
-    @if (!isPaused) {
-      <!-- RECORDING STATE: dot + real-time waveform + timer + pause -->
-      <div class="cometchat-media-recorder__recording-dot" aria-hidden="true"></div>
-
-      <!-- Real-time Waveform Visualization -->
-      <div class="cometchat-media-recorder__waveform" aria-hidden="true">
-        @for (height of waveformHeights; track $index) {
-          <div
-            class="cometchat-media-recorder__waveform-bar cometchat-media-recorder__waveform-bar--active"
-            [style.height.px]="height">
-          </div>
-        }
-      </div>
-
-      <!-- Timer Display -->
+    <!-- The recording strip (delete, record/play, waveform, timer, pause/resume) reads left to
+         right in every layout direction, like the audio players; the recorder itself still sits at
+         the layout's end (design: Media Recorder in RTL; RTL plan NG4.1). -->
+    <div class="cometchat-media-recorder__strip" dir="ltr">
+      <!-- Delete Button (always visible) -->
       <div
-        class="cometchat-media-recorder__timer"
-        role="timer"
-        aria-live="off"
-        [attr.aria-label]="durationAriaLabel">
-        {{ formattedCounter }}
-      </div>
-
-      <!-- Pause Button -->
-      <div
-        class="cometchat-media-recorder__inline-pause"
-        (click)="handlePauseRecording()"
-        (keydown)="handleKeydown($event, 'pause')"
+        class="cometchat-media-recorder__inline-delete"
+        (click)="handleCloseRecording()"
+        (keydown)="handleKeydown($event, 'close')"
         role="button"
         tabindex="0"
-        [attr.aria-label]="'media_recorder_pause' | translate">
-        <div class="cometchat-media-recorder__inline-pause-icon"></div>
+        [attr.aria-label]="'media_recorder_delete' | translate">
+        <div class="cometchat-media-recorder__inline-delete-icon"></div>
       </div>
-    } @else if (isPaused) {
-      <!-- PAUSED STATE: play-preview + wavesurfer waveform + timer + resume -->
 
-      <!-- Play Preview Button -->
-      <div
-        class="cometchat-media-recorder__inline-play"
-        (click)="togglePreviewPlayback()"
-        (keydown)="handleKeydown($event, 'preview')"
-        role="button"
-        tabindex="0"
-        [attr.aria-label]="isPreviewPlaying ? ('media_recorder_pause' | translate) : ('media_recorder_play_preview' | translate)">
-        <div
-          class="cometchat-media-recorder__inline-play-icon"
-          [class.cometchat-media-recorder__inline-play-icon--playing]="isPreviewPlaying">
+      @if (!isPaused) {
+        <!-- RECORDING STATE: dot + real-time waveform + timer + pause -->
+        <div class="cometchat-media-recorder__recording-dot" aria-hidden="true"></div>
+
+        <!-- Real-time Waveform Visualization -->
+        <div class="cometchat-media-recorder__waveform" aria-hidden="true">
+          @for (height of waveformHeights; track $index) {
+            <div
+              class="cometchat-media-recorder__waveform-bar cometchat-media-recorder__waveform-bar--active"
+              [style.height.px]="height">
+            </div>
+          }
         </div>
-      </div>
 
-      <!-- WaveSurfer Waveform Container for preview playback -->
-      <div class="cometchat-media-recorder__waveform-preview" #waveformContainer></div>
+        <!-- Timer Display -->
+        <div
+          class="cometchat-media-recorder__timer"
+          role="timer"
+          aria-live="off"
+          [attr.aria-label]="durationAriaLabel">
+          {{ formattedCounter }}
+        </div>
 
-      <!-- Timer Display -->
-      <div
-        class="cometchat-media-recorder__timer"
-        role="timer"
-        aria-live="off"
-        [attr.aria-label]="durationAriaLabel">
-        {{ previewTimeDisplay }}
-      </div>
+        <!-- Pause Button -->
+        <div
+          class="cometchat-media-recorder__inline-pause"
+          (click)="handlePauseRecording()"
+          (keydown)="handleKeydown($event, 'pause')"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'media_recorder_pause' | translate">
+          <div class="cometchat-media-recorder__inline-pause-icon"></div>
+        </div>
+      } @else if (isPaused) {
+        <!-- PAUSED STATE: play-preview + wavesurfer waveform + timer + resume -->
 
-      <!-- Resume Recording Button -->
-      <div
-        class="cometchat-media-recorder__inline-resume"
-        (click)="handleStartRecording()"
-        (keydown)="handleKeydown($event, 'start')"
-        role="button"
-        tabindex="0"
-        [attr.aria-label]="'media_recorder_resume' | translate">
-        <div class="cometchat-media-recorder__inline-resume-icon"></div>
-      </div>
-    } @else {
-      <!-- IDLE STATE (not recording, not paused - initial or after stop with no preview) -->
-      <div
-        class="cometchat-media-recorder__inline-record"
-        (click)="handleStartRecording()"
-        (keydown)="handleKeydown($event, 'start')"
-        role="button"
-        tabindex="0"
-        [attr.aria-label]="recordButtonAriaLabel"
-        [attr.aria-pressed]="recordButtonAriaPressed">
-        <div class="cometchat-media-recorder__inline-record-icon"></div>
-      </div>
-
-      <!-- Idle Waveform -->
-      <div class="cometchat-media-recorder__waveform" aria-hidden="true">
-        @for (height of waveformHeights; track $index) {
+        <!-- Play Preview Button -->
+        <div
+          class="cometchat-media-recorder__inline-play"
+          (click)="togglePreviewPlayback()"
+          (keydown)="handleKeydown($event, 'preview')"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="isPreviewPlaying ? ('media_recorder_pause' | translate) : ('media_recorder_play_preview' | translate)">
           <div
-            class="cometchat-media-recorder__waveform-bar"
-            [style.height.px]="height">
+            class="cometchat-media-recorder__inline-play-icon"
+            [class.cometchat-media-recorder__inline-play-icon--playing]="isPreviewPlaying">
           </div>
-        }
-      </div>
+        </div>
 
-      <!-- Timer Display -->
-      <div
-        class="cometchat-media-recorder__timer"
-        role="timer"
-        aria-live="off"
-        [attr.aria-label]="durationAriaLabel">
-        {{ formattedCounter }}
-      </div>
-    }
+        <!-- WaveSurfer Waveform Container for preview playback -->
+        <div class="cometchat-media-recorder__waveform-preview" #waveformContainer></div>
+
+        <!-- Timer Display -->
+        <div
+          class="cometchat-media-recorder__timer"
+          role="timer"
+          aria-live="off"
+          [attr.aria-label]="durationAriaLabel">
+          {{ previewTimeDisplay }}
+        </div>
+
+        <!-- Resume Recording Button -->
+        <div
+          class="cometchat-media-recorder__inline-resume"
+          (click)="handleStartRecording()"
+          (keydown)="handleKeydown($event, 'start')"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'media_recorder_resume' | translate">
+          <div class="cometchat-media-recorder__inline-resume-icon"></div>
+        </div>
+      } @else {
+        <!-- IDLE STATE (not recording, not paused - initial or after stop with no preview) -->
+        <div
+          class="cometchat-media-recorder__inline-record"
+          (click)="handleStartRecording()"
+          (keydown)="handleKeydown($event, 'start')"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="recordButtonAriaLabel"
+          [attr.aria-pressed]="recordButtonAriaPressed">
+          <div class="cometchat-media-recorder__inline-record-icon"></div>
+        </div>
+
+        <!-- Idle Waveform -->
+        <div class="cometchat-media-recorder__waveform" aria-hidden="true">
+          @for (height of waveformHeights; track $index) {
+            <div
+              class="cometchat-media-recorder__waveform-bar"
+              [style.height.px]="height">
+            </div>
+          }
+        </div>
+
+        <!-- Timer Display -->
+        <div
+          class="cometchat-media-recorder__timer"
+          role="timer"
+          aria-live="off"
+          [attr.aria-label]="durationAriaLabel">
+          {{ formattedCounter }}
+        </div>
+      }
+    </div>
   }
 </div>

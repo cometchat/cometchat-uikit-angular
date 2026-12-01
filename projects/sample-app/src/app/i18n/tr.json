@@ -39,6 +39,12 @@
   "selector_create_conversation": "Sohbet oluştur",
   "selector_saved_messages": "Kaydedilen mesajlar",
   "selector_logout": "Çıkış Yap",
+  "kit_direction": "Düzen yönü",
+  "kit_direction_auto": "Otomatik",
+  "kit_direction_ltr": "Soldan sağa",
+  "kit_direction_rtl": "Sağdan sola",
+  "language": "Dil",
+  "language_system": "Sistem dili",
   "details_delete_group": "Grubu Sil",
   "details_banned_members": "Yasaklı Üyeler",
   "details_transfer_ownership": "Sahipliği Devret",
@@ -113,5 +119,7 @@
   "copy_failed": "Kopyalanamadı.",
   "no_conversation_to_send_to": "Gönderilecek sohbet yok.",
   "call_initiated": "Arama başlatıldı.",
-  "card_action_no_handler": "\"{id}\" için işleyici yok."
+  "card_action_no_handler": "\"{id}\" için işleyici yok.",
+  "group_member_count_one": "Üye",
+  "group_member_count_other": "Üyeler"
 }

@@ -783,6 +783,17 @@ describe('CometChatListItemComponent — Template Projection', () => {
     expect(hostEl.querySelector('.test-subtitle')).toBeNull();
   });
 
+  // RTL: the default subtitle is content ("Hey, are you free?"), so it keeps its own direction and
+  // is cut at its end; its side comes from the row (cometchat-list-item.component.css).
+  it('renders the default subtitle in its own direction (dir="auto")', () => {
+    host.subtitle = 'Hey, are you free?';
+    hostFixture.detectChanges();
+
+    const text = hostEl.querySelector('.cometchat-list-item__body-subtitle > .cometchat-list-item__body-subtitle-text');
+    expect(text?.textContent).toBe('Hey, are you free?');
+    expect(text?.getAttribute('dir')).toBe('auto');
+  });
+
   it('should render custom titleView template and hide default title', () => {
     host.titleViewRef = host.titleTpl;
     hostFixture.detectChanges();

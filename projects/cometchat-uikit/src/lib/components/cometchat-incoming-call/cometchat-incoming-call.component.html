@@ -68,6 +68,7 @@
   <div class="cometchat-incoming-call__subtitle">
     <div
       class="cometchat-incoming-call__subtitle-icon"
+      [class.cometchat-icon--mirror]="isMirroredIcon(callTypeIconUrl)"
       [style.-webkit-mask-image]="'url(' + callTypeIconUrl + ')'"
       [style.mask-image]="'url(' + callTypeIconUrl + ')'"
       aria-hidden="true">

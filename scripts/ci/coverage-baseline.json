@@ -1,10 +1,10 @@
 {
-  "//": "Coverage floors for the PR gate (CI 2). Measured on ci-sandbox-v5, PR #598 (24 Oct 2026). Raise them when coverage rises; never lower them without a reviewed reason.",
+  "//": "Coverage floors for the PR gate (CI 2). Each floor is max(origin/dev-v5 floor, measured rounded down to 2 decimals). Measured 1 Dec 2026 by npm run verify:full on PR #673 commit fbe646f3 (full unit suite, 21,055 tests, all passing: statements 92.08, branches 85.88, functions 92.88, lines 92.90); dev-v5 floors were 91.37 / 85.22 / 91.87 / 92.30. Raise them when coverage rises; never lower them without a reviewed reason.",
   "floors": {
-    "statements": 91.37,
-    "branches": 85.22,
-    "functions": 91.87,
-    "lines": 92.3
+    "statements": 92.08,
+    "branches": 85.88,
+    "functions": 92.88,
+    "lines": 92.9
   },
   "tolerance": 0.1,
   "raiseBy": 0.5,

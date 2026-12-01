@@ -123,7 +123,7 @@
 /* Unread Indicator */
 .cometchat-notification-feed__unread-indicator {
   position: absolute;
-  left: 8px;
+  inset-inline-start: 8px;
   top: 50%;
   transform: translateY(-50%);
   width: 8px;
@@ -382,11 +382,11 @@
   content: "";
   position: absolute;
   bottom: -2px;
-  right: 2px;
+  inset-inline-end: 2px;
   width: 0;
   height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
+  border-inline-start: 4px solid transparent;
+  border-inline-end: 4px solid transparent;
   border-top: 6px solid var(--cometchat-error-color, #F44336);
   transform: rotate(-45deg);
 }

@@ -23,7 +23,7 @@
     <!-- Thread Icon -->
     <!-- @see Requirement 2.3 -->
     <img
-      class="cometchat-thread-view__icon"
+      class="cometchat-thread-view__icon cometchat-icon--mirror"
       [src]="threadIconUrl"
       alt=""
       aria-hidden="true"
@@ -31,7 +31,8 @@
 
     <!-- Reply Count Text -->
     <!-- @see Requirement 2.2, 2.7 -->
-    <span class="cometchat-thread-view__count">
+    <!-- In the UI language's direction: "5 Replies" keeps its order (RTL). -->
+    <span class="cometchat-thread-view__count" [attr.dir]="labelDir">
       {{ replyCountText }}
     </span>
 

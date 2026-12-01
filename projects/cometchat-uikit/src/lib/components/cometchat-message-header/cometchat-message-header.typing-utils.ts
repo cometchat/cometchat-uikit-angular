@@ -7,50 +7,50 @@
 
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
+import { formatCount, isolateForBidi } from '../../utils/bidi-text';
 
 // ==================== Typing Text ====================
 
 /**
- * Returns the localized typing indicator text for the header subtitle.
+ * Returns the localized typing indicator text for the header subtitle. The header's
+ * `getTypingText()` delegates here.
  *
  * For 1-on-1 chats: "Typing..."
  * For group chats with 1 typer: "Alice is typing..."
- * For group chats with 2 typers: "Alice, Bob are typing..."
+ * For group chats with 2 typers: "Alice and Bob are typing..."
  * For group chats with 3+ typers: "Alice and 2 others are typing..."
+ *
+ * Names are isolated (FSI…PDI) when right-to-left text is involved, so a name like "علي (QA)"
+ * can't reorder the label around it, and the count is in the UI language's digits ("٢" in
+ * Arabic). English text with Latin names reads exactly as before.
  *
  * @param typingUsers - Array of users currently typing
  * @param isGroup - Whether this is a group conversation
+ * @param sender - The typing indicator's sender, named when a group's typing list is still empty
  */
 export function getTypingText(
   typingUsers: CometChat.User[],
-  isGroup: boolean
+  isGroup: boolean,
+  sender?: CometChat.User | null
 ): string {
-  if (typingUsers.length === 0) return '';
+  const t = (key: string) => CometChatLocalize.getLocalizedString(key);
+  if (!isGroup) return t('message_header_typing');
 
-  if (!isGroup) {
-    return CometChatLocalize.getLocalizedString('message_header_typing');
-  }
+  const listed = typingUsers.length > 0 ? typingUsers : sender ? [sender] : [];
+  if (listed.length === 0) return t('message_header_typing');
 
-  if (typingUsers.length === 1) {
-    const name = typingUsers[0].getName() || '';
-    return `${name} ${CometChatLocalize.getLocalizedString('message_header_is_typing')}`;
-  }
+  const rawNames = listed.slice(0, 2).map(u => u.getName() || '');
+  const labels =
+    listed.length === 1
+      ? [t('message_header_is_typing')]
+      : listed.length === 2
+        ? [t('message_header_and'), t('message_header_are_typing')]
+        : [t('message_header_and'), t('message_header_others_typing')];
+  const name = (i: number) => isolateForBidi(rawNames[i] ?? '', ...rawNames, ...labels);
 
-  if (typingUsers.length === 2) {
-    const names = typingUsers.map(u => u.getName() || '').join(', ');
-    return `${names} ${CometChatLocalize.getLocalizedString('message_header_are_typing')}`;
-  }
-
-  // 3+ typers
-  const firstName = typingUsers[0].getName() || '';
-  const othersCount = typingUsers.length - 1;
-  const othersText = othersCount === 1
-    ? CometChatLocalize.getLocalizedString('message_header_and_one_other')
-    : CometChatLocalize.getLocalizedString('message_header_and_n_others').replace(
-        '{count}',
-        () => othersCount.toString()
-      );
-  return `${firstName} ${othersText} ${CometChatLocalize.getLocalizedString('message_header_are_typing')}`;
+  if (listed.length === 1) return `${name(0)} ${labels[0]}`;
+  if (listed.length === 2) return `${name(0)} ${labels[0]} ${name(1)} ${labels[1]}`;
+  return `${name(0)} ${labels[0]} ${formatCount(listed.length - 1)} ${labels[1]}`;
 }
 
 /**

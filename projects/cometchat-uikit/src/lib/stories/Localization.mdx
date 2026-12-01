@@ -4,7 +4,7 @@ import { Meta } from 'storybook/blocks';
 
 # Localization (i18n)
 
-CometChat Angular UIKit ships with built-in support for 19 languages. All text rendered by UIKit
+CometChat Angular UIKit ships with built-in support for 20 languages. All text rendered by UIKit
 components is driven by `CometChatLocalize` — a zero-dependency static service that handles
 translation lookup, runtime language switching, and date/time formatting.
 
@@ -14,6 +14,7 @@ translation lookup, runtime language switching, and date/time formatting.
 |-------------|----------|
 | `en-US` | English (United States) |
 | `en-GB` | English (United Kingdom) |
+| `ar` | العربية (Arabic, right to left) |
 | `de` | Deutsch (German) |
 | `es` | Español (Spanish) |
 | `fr` | Français (French) |
@@ -37,7 +38,7 @@ translation lookup, runtime language switching, and date/time formatting.
 The Storybook toolbar includes a globe icon for switching locales:
 
 1. Click the **globe icon** in the top toolbar
-2. Select any of the 19 supported locales
+2. Select any of the 20 supported locales
 3. All UIKit component text updates immediately
 
 The selected locale persists across page reloads via Storybook globals.
@@ -77,7 +78,7 @@ const title = CometChatLocalize.getLocalizedString('conversation_chat_title');
 
 ```typescript
 const langs = CometChatLocalize.getAvailableLanguages();
-// Returns: ['en-US', 'en-GB', 'de', 'es', 'fr', 'hi', 'hu', 'it',
+// Returns: ['en-US', 'en-GB', 'ar', 'de', 'es', 'fr', 'hi', 'hu', 'it',
 //           'ja', 'ko', 'lt', 'ms', 'nl', 'pt', 'ru', 'sv', 'tr', 'zh', 'zh-TW']
 ```
 
@@ -87,7 +88,7 @@ const langs = CometChatLocalize.getAvailableLanguages();
 const supported = CometChatLocalize.isLanguageAvailable('fr');
 // Returns: true
 
-const unsupported = CometChatLocalize.isLanguageAvailable('ar');
+const unsupported = CometChatLocalize.isLanguageAvailable('he');
 // Returns: false
 ```
 
@@ -272,5 +273,5 @@ The correct method is `setCurrentLanguage(language: string)`.
 
 <div style={{ padding: '16px', background: '#e8f5e9', borderRadius: '8px', marginTop: '32px' }}>
   <strong>✅ Tip:</strong> Use the globe icon in the Storybook toolbar to preview your components
-  in any of the 19 supported locales without writing any code.
+  in any of the 20 supported locales without writing any code.
 </div>

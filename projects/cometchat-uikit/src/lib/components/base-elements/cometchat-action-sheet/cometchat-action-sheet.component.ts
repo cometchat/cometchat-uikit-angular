@@ -17,6 +17,8 @@ import {
   getNextIndex,
   getNavigationDirection,
 } from '../../../utils/keyboard-utils';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { isMirroredIcon } from '../../../utils/mirrored-icons';
 
 /**
  * CometChatActionSheet is a composite component used to display a list of action items.
@@ -32,6 +34,7 @@ import {
  */
 @Component({
   selector: 'cometchat-action-sheet',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe],
@@ -39,6 +42,9 @@ import {
   styleUrls: ['./cometchat-action-sheet.component.css'],
 })
 export class CometChatActionSheetComponent implements AfterViewInit {
+  /** The kit's own directional icons (the videocam…) mirror in RTL (NG2.1). */
+  protected readonly isMirroredIcon = isMirroredIcon;
+
   /**
    * Array of action items to be displayed in the action sheet.
    * Each action can be either a CometChatMessageComposerAction or CometChatActionsView.

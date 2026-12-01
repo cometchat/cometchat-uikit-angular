@@ -12,6 +12,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { CometChatNotificationBadgeComponent } from './cometchat-notification-badge.component';
 import { NotificationUnreadCountService } from '../../services/notification-unread-count.service';
+import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 
 describe('CometChatNotificationBadgeComponent', () => {
   let fixture: ComponentFixture<CometChatNotificationBadgeComponent>;
@@ -263,6 +264,35 @@ describe('CometChatNotificationBadgeComponent', () => {
       fixture.detectChanges();
       emitCount(500);
       expect(badge()?.getAttribute('aria-label')).toMatch(/^99\+\s/);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Locale digits
+  // -------------------------------------------------------------------------
+
+  describe('in Arabic', () => {
+    beforeEach(() => CometChatLocalize.setCurrentLanguage('ar'));
+    afterEach(() => CometChatLocalize.setCurrentLanguage('en-US'));
+
+    it('writes the count, the cap and the aria-label in Arabic-Indic digits', () => {
+      fixture.detectChanges();
+      emitCount(5);
+      expect(badge()?.textContent?.trim()).toBe('٥');
+      expect(badge()?.getAttribute('aria-label')).toMatch(/^٥\s/);
+      emitCount(150);
+      expect(badge()?.textContent?.trim()).toBe('٩٩+');
+      expect(badge()?.getAttribute('aria-label')).toMatch(/^٩٩\+\s/);
+      expect(component.displayText()).toBe('٩٩+');
+    });
+
+    it('shows a new cap at once when max changes and the count does not', () => {
+      fixture.detectChanges();
+      emitCount(15);
+      expect(badge()?.textContent?.trim()).toBe('١٥');
+      fixture.componentRef.setInput('max', 9);
+      fixture.detectChanges();
+      expect(badge()?.textContent?.trim()).toBe('٩+');
     });
   });
 

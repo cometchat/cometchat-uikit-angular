@@ -5,9 +5,9 @@
     [style.color]="style?.textColor"
     [style.fontSize]="style?.fontSize"
     [style.borderRadius]="style?.borderRadius"
-    [attr.aria-label]="displayText() + ' ' + ('notifications_unread_badge' | translate)"
+    [attr.aria-label]="(count() | badgeCount: max) + ' ' + ('notifications_unread_badge' | translate)"
     role="status"
   >
-    {{ displayText() }}
+    {{ count() | badgeCount: max }}
   </span>
 }

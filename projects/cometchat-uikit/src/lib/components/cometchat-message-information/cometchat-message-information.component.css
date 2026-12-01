@@ -123,8 +123,8 @@
 
 /* Ensure outgoing messages align to the right */
 .cometchat-message-information__message-section .cometchat-message-bubble-outgoing {
-  margin-left: auto;
-  margin-right: 0;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
 }
 
 /* ==================== Content Section ==================== */
@@ -460,7 +460,7 @@
 /* High Contrast Mode Support */
 @media (prefers-contrast: high) {
   .cometchat-message-information {
-    border-left: var(--cometchat-message-information-border-left-high-contrast, 2px solid currentColor);
+    border-inline-start: var(--cometchat-message-information-border-left-high-contrast, 2px solid currentColor);
   }
 
   .cometchat-message-information__header {
@@ -493,7 +493,7 @@
 @media print {
   .cometchat-message-information {
     background: var(--cometchat-message-information-background-print, white);
-    border-left: var(--cometchat-message-information-border-left-print, 1px solid #000);
+    border-inline-start: var(--cometchat-message-information-border-left-print, 1px solid #000);
     max-width: var(--cometchat-message-information-max-width-print, 100%);
   }
 

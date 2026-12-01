@@ -39,6 +39,12 @@
   "selector_create_conversation": "Buat perbualan",
   "selector_saved_messages": "Mesej disimpan",
   "selector_logout": "Log Keluar",
+  "kit_direction": "Arah susun atur",
+  "kit_direction_auto": "Automatik",
+  "kit_direction_ltr": "Kiri ke kanan",
+  "kit_direction_rtl": "Kanan ke kiri",
+  "language": "Bahasa",
+  "language_system": "Bahasa sistem",
   "details_delete_group": "Padam Kumpulan",
   "details_banned_members": "Ahli yang Dilarang",
   "details_transfer_ownership": "Pindah Hak Milik",
@@ -113,5 +119,7 @@
   "copy_failed": "Tidak dapat menyalin.",
   "no_conversation_to_send_to": "Tiada perbualan untuk dihantar.",
   "call_initiated": "Panggilan dimulakan.",
-  "card_action_no_handler": "Tiada pengendali untuk \"{id}\"."
+  "card_action_no_handler": "Tiada pengendali untuk \"{id}\".",
+  "group_member_count_one": "Ahli",
+  "group_member_count_other": "Ahli"
 }

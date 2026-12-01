@@ -7,6 +7,7 @@ import { CalendarObject } from './localization.interfaces';
 export const LANGUAGE_CALENDAR_DEFAULTS: Record<string, CalendarObject> = {
   'en-US': { today: 'hh:mm A', yesterday: '[Yesterday]', lastWeek: 'dddd', otherDays: 'MM/DD/YYYY' },
   'en-GB': { today: 'HH:mm', yesterday: '[Yesterday]', lastWeek: 'dddd', otherDays: 'DD/MM/YYYY' },
+  ar: { today: 'hh:mm A', yesterday: '[أمس]', lastWeek: 'dddd', otherDays: 'DD/MM/YYYY' },
   de: { today: 'HH:mm', yesterday: '[Gestern]', lastWeek: 'dddd', otherDays: 'DD.MM.YYYY' },
   fr: { today: 'HH:mm', yesterday: '[Hier]', lastWeek: 'dddd', otherDays: 'DD/MM/YYYY' },
   es: { today: 'HH:mm', yesterday: '[Ayer]', lastWeek: 'dddd', otherDays: 'DD/MM/YYYY' },
@@ -32,6 +33,7 @@ export const LANGUAGE_CALENDAR_DEFAULTS: Record<string, CalendarObject> = {
 export const DEFAULT_TIMEZONES: Record<string, string> = {
   'en-US': 'America/New_York',
   'en-GB': 'Europe/London',
+  ar: 'Asia/Riyadh',
   ru: 'Europe/Moscow',
   fr: 'Europe/Paris',
   de: 'Europe/Berlin',

@@ -166,7 +166,7 @@
 .cometchat-groups__list-item-type-icon {
   position: absolute;
   bottom: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: var(--cometchat-groups-list-item-type-icon-size, 16px);
   height: var(--cometchat-groups-list-item-type-icon-size, 16px);
   border-radius: var(--cometchat-groups-list-item-type-icon-border-radius, var(--cometchat-radius-max));
@@ -387,7 +387,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-left: var(--cometchat-groups-selection-control-padding-left, var(--cometchat-padding-2, 8px));
+  padding-inline-start: var(--cometchat-groups-selection-control-padding-left, var(--cometchat-padding-2, 8px));
 }
 
 /* ==================== Scrollbar Modifier ==================== */

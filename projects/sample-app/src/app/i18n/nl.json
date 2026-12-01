@@ -39,6 +39,12 @@
   "selector_create_conversation": "Gesprek aanmaken",
   "selector_saved_messages": "Opgeslagen berichten",
   "selector_logout": "Uitloggen",
+  "kit_direction": "Lay-outrichting",
+  "kit_direction_auto": "Automatisch",
+  "kit_direction_ltr": "Van links naar rechts",
+  "kit_direction_rtl": "Van rechts naar links",
+  "language": "Taal",
+  "language_system": "Systeemtaal",
   "details_delete_group": "Groep Verwijderen",
   "details_banned_members": "Verbannen Leden",
   "details_transfer_ownership": "Eigendom Overdragen",
@@ -113,5 +119,7 @@
   "copy_failed": "Kopiëren niet gelukt.",
   "no_conversation_to_send_to": "Geen gesprek om naar te verzenden.",
   "call_initiated": "Oproep gestart.",
-  "card_action_no_handler": "Geen handler voor \"{id}\"."
+  "card_action_no_handler": "Geen handler voor \"{id}\".",
+  "group_member_count_one": "Lid",
+  "group_member_count_other": "Leden"
 }

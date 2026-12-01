@@ -33,7 +33,7 @@
             [image]="group.getIcon()"
           ></cometchat-avatar>
           <span class="cometchat-join-group__group-name">{{ group.getName() }}</span>
-          <span class="cometchat-join-group__group-members">{{ group.getMembersCount() }} {{ 'members' | translate }}</span>
+          <span class="cometchat-join-group__group-members">{{ memberCountLabel(group.getMembersCount()) }}</span>
         </div>
       }
 

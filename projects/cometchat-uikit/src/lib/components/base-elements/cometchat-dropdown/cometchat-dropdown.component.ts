@@ -20,9 +20,11 @@ import {
   getNextIndex,
 } from '../../../utils/keyboard-utils';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 @Component({
   selector: 'cometchat-dropdown',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],

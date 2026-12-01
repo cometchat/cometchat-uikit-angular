@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Unit Tests for CometChatOngoingCallComponent
@@ -679,5 +682,17 @@ describe('CometChatOngoingCallComponent Unit Tests', () => {
       component.sessionID = 'test-session';
       expect(component.sessionID).toBe('test-session');
     });
+  });
+});
+
+describe('CometChatOngoingCallComponent template — direction', () => {
+  // The call screen is the Calls SDK's own UI; a right-to-left kit or page must not mirror it.
+  it('keeps the Calls SDK screen left to right', () => {
+    const html = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), 'cometchat-ongoing-call.component.html'),
+      'utf8'
+    );
+    const frame = /<div\b[^>]*#callScreenFrame[^>]*>/.exec(html)?.[0] ?? '';
+    expect(frame).toContain('dir="ltr"');
   });
 });

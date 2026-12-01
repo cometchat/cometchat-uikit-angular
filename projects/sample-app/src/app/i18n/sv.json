@@ -39,6 +39,12 @@
   "selector_create_conversation": "Skapa konversation",
   "selector_saved_messages": "Sparade meddelanden",
   "selector_logout": "Logga Ut",
+  "kit_direction": "Layoutriktning",
+  "kit_direction_auto": "Automatisk",
+  "kit_direction_ltr": "Vänster till höger",
+  "kit_direction_rtl": "Höger till vänster",
+  "language": "Språk",
+  "language_system": "Systemspråk",
   "details_delete_group": "Ta Bort Grupp",
   "details_banned_members": "Bannlysta Medlemmar",
   "details_transfer_ownership": "Överför Äganderätt",
@@ -113,5 +119,7 @@
   "copy_failed": "Det gick inte att kopiera.",
   "no_conversation_to_send_to": "Ingen konversation att skicka till.",
   "call_initiated": "Samtalet har startats.",
-  "card_action_no_handler": "Ingen hanterare för ”{id}”."
+  "card_action_no_handler": "Ingen hanterare för ”{id}”.",
+  "group_member_count_one": "Medlem",
+  "group_member_count_other": "Medlemmar"
 }

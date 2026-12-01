@@ -1,8 +1,5 @@
-import {
-  Component, Input, Output, EventEmitter, TemplateRef, ViewChild, ElementRef,
-  ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnDestroy,
-  inject, HostListener, signal, computed, booleanAttribute, DestroyRef, effect, untracked,
-} from '@angular/core';
+import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnDestroy, inject, HostListener, signal, computed, booleanAttribute, DestroyRef, untracked } from '@angular/core';
+import { safeEffect } from '../../utils/safe-effect';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
@@ -30,9 +27,11 @@ import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-l
 import { handleListKeyDown, ListKeyboardHost } from '../../utils/list-keyboard-handler';
 import { focusNextGroupItem, focusPreviousGroupItem, scrollGroupItemIntoView, focusGroupItemAtIndex } from './cometchat-groups.keyboard';
 import { emitGroupSelectionChange, selectGroupRange, selectAllGroups, clearGroupSelection } from './cometchat-groups.selection';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 @Component({
   selector: 'cometchat-groups',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatPaginatedListComponent, CometChatGroupItemComponent, CometChatCheckboxComponent, CometChatRadioButtonComponent, CometChatSearchBarComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   templateUrl: './cometchat-groups.component.html',
@@ -149,7 +148,7 @@ export class CometChatGroupsComponent implements OnInit, OnDestroy {
       .subscribe(v => this.hasMore.set(v));
     // Offline (D83): a load the kit started itself (reconnect, cache reset) redraws the list.
     // The counter only moves on the offline path, so offline off adds no redraw.
-    effect(() => {
+    safeEffect(() => {
       if (this.groupsService.offlineSettled() > 0) untracked(() => this.syncStateFromService());
     });
   }

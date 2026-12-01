@@ -11,6 +11,78 @@ cutting the release.
 
 ## [Unreleased]
 
+## [5.4.0]
+
+_Not yet released; the date is set when it is tagged._ Full notes:
+[`docs/release-notes/5.4.0-rtl.md`](docs/release-notes/5.4.0-rtl.md).
+
+### Added
+
+- Right-to-left (RTL) layout support. `UIKitSettingsBuilder.setLayoutDirection('auto' | 'ltr' | 'rtl')`
+  (default `'auto'`: follow the app), `CometChatUIKit.setLayoutDirection()`, and a `layoutDirection`
+  input on every composite component. Base elements (avatar, button, popover, list item…) and the two
+  search result lists have no input; they follow the component they sit in. With `'auto'` and nothing set, the kit writes no `dir` on its
+  components; a `dir` the app writes or binds on a kit element is kept. Docs:
+  `docs/customization/right-to-left.mdx`.
+- `CometChatLocalize.getDirection(language?)`: `'rtl'` for languages written in a right-to-left
+  script (Arabic, Hebrew, Persian, Urdu, Pashto, Sindhi, Sorani Kurdish, Uyghur, Yiddish, Dhivehi…).
+  With no argument it uses the language the kit's strings are shown in.
+- Arabic (`ar`) translations for the kit and the sample app.
+- Counts use the language's plural forms where its translation has them. Arabic reads "عضوان",
+  "١١ عضوًا", "ردّان" and "منذ دقيقتين" for the member count in the message header and the Groups list,
+  thread reply counts and last seen. English and the other languages read as before.
+  New translation keys, each with a `_zero`, `_one`, `_two`, `_few`, `_many` and `_other` form
+  (`Intl.PluralRules` categories; a missing form falls back to `_other`), with `{{count}}` for the number:
+  `member_count`, `thread_reply_count`, `thread_view_reply_count`, `last_seen_minutes_ago` and
+  `last_seen_hours_ago`. Only Arabic ships them; an app adds them for its own languages with
+  `CometChatLocalize.addTranslation`. An app that changed an old count word with `addTranslation`
+  (`group_member(s)`, `message_header_member(s)`, `thread_reply` / `thread_replies`,
+  `message_header_minute(s)_ago`, `message_header_hour(s)_ago`) and not the new key keeps its word.
+- `RelativeTimeConfig` adds optional `minutesPlural` and `hoursPlural` (forms by plural category, with `%d`).
+- `--cometchat-popover-content-box-shadow` (default `none`). The composer's emoji popover uses it, so
+  the keyboard's shadow is no longer clipped by the popover's scrolling box.
+
+### Changed
+
+These are visible in left-to-right apps too, with nothing set:
+
+- Conversation rows: a group's sender-name prefix ("George Alan:") takes at most half the row and
+  ends in "…" instead of pushing the message out.
+- Popover: placed above or below its trigger, it gets a `max-height` that fits the room on that side;
+  placed to its left or right, it is kept 10px inside the viewport.
+- Context menu: a menu placed beside its trigger is kept inside the window vertically.
+- Emoji keyboard: 320px wide (was 300px), with a light border, a softer two-layer shadow,
+  `box-sizing: border-box` and a 4px emoji gap (was 8px). The composer's placeholder while it loads
+  has the same size, so the popover no longer grows when the keyboard appears.
+- Message list: the list is a size container (`container: cometchat-message-list / inline-size`), which
+  changes how the files bubble is sized in lists narrower than 560px: there a batch is 240px wide, or the
+  app's `--cometchat-multi-attachment-width` when that is smaller.
+- List-item subtitles and search message rows end in "…" when cut.
+- Text bubbles and text fields use `unicode-bidi: plaintext`, and message text, previews, names and the
+  kit's labels carry their own `dir` (`dir="auto"`, or the direction of their text or of the UI
+  language). A preview with no letters ("123 + 456 = 579") reads left to right. In an all-English app
+  this changes no visible order, but DOM snapshot tests may change.
+- `CometChatLocalize.init()` writes `data-cometchat-language-direction` on `<body>` (once the body exists,
+  when called before it); it never writes `dir`.
+- `CometChatLocalize.getDateLocaleLanguage()` returns `'ar-u-nu-arab'` when the language is `'ar'`, so the
+  kit's Arabic dates and counts use Arabic-Indic digits. A regional tag (`'ar-EG'`) is returned as it is.
+
+- Conversation item: the template renders `senderName` and the colon itself; `senderNamePrefix` still
+  returns `'Name:'` for templates that bind it.
+- Search messages list: `getMessageSubtitleHtml(message, withSender = true)` gains an optional
+  `withSender` argument, and the template renders the sender prefix through
+  `getSubtitleSenderPrefix(message)`. An app template that binds the one-argument form gets the same
+  result as before.
+- `<cometchat-notification-badge>` writes its count and aria-label in the UI language's digits
+  ("٩٩+"), and shows a new `max` straight away.
+
+### Fixed
+
+- Call-log subtitle icons: missed and incoming calls showed each other's icon.
+- A code block in a sent message reads left to right even when its first line starts in Arabic.
+- The audio bubble's "+N" reads "+3" in right-to-left layouts.
+- Sample app: a group with no member count shows "Members", not "NaN Members".
+
 ## [5.3.0]
 
 _Not yet released; the date is set when it is tagged._ Full notes:

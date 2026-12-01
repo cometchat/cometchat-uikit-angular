@@ -163,6 +163,11 @@
   mask-image: url('../../../assets/leaveGroup.svg');
 }
 
+/* Leave: the exit arrow points along the reading direction. */
+.cometchat-group-details__content-action-item-icon--leave:dir(rtl) {
+  scale: -1 1;
+}
+
 /* Danger action text */
 .cometchat-group-details__content-action-item-text {
   color: var(--cometchat-error-color);
@@ -306,7 +311,7 @@
   height: 100%;
   width: 100%;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -335,7 +340,7 @@
   height: 100%;
   width: 100%;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   display: flex;
   justify-content: center;
   align-items: center;

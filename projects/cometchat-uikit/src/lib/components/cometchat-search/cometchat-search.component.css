@@ -123,6 +123,14 @@
   color: var(--cometchat-text-color-tertiary);
 }
 
+/* Text the user types takes its own direction, so English typed in a right-to-left layout
+   reads "hello world." with the caret after the last letter, as in the search bar; an empty
+   field keeps the layout's direction, and its placeholder reads in its own on the layout's
+   start side (styles/text-direction.css, RTL). */
+.cometchat-search__input input {
+  unicode-bidi: plaintext;
+}
+
 /* ── Clear button ── */
 
 .cometchat-search__input-clear-button {

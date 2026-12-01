@@ -36,7 +36,7 @@
   height: var(--cometchat-pinned-messages-height, 100%);
   box-sizing: border-box;
   background: var(--cometchat-pinned-messages-background, var(--cometchat-background-color-01, #fff));
-  border-left: var(--cometchat-pinned-messages-border, 1px solid var(--cometchat-border-color-light, #f5f5f5));
+  border-inline-start: var(--cometchat-pinned-messages-border, 1px solid var(--cometchat-border-color-light, #f5f5f5));
 }
 
 /* ==================== Header ==================== */
@@ -245,6 +245,13 @@
   color: var(--cometchat-pinned-messages-entry-date-color, var(--cometchat-text-color-secondary));
 }
 
+/* The date reads in its own direction (cometchat-date), so in a right-to-left header the space
+   in front of it lands on its far side and the date touches the dot ("11/17/2026·Nancy Grace").
+   This puts a space's width back between the dot and the date (RTL). */
+.cometchat-pinned-messages__entry-date:dir(rtl) {
+  margin-inline-start: 0.25em;
+}
+
 /* ==================== States ==================== */
 .cometchat-pinned-messages__state {
   display: flex;
@@ -309,7 +316,7 @@
 @media (max-width: 767px) {
   .cometchat-pinned-messages {
     width: var(--cometchat-pinned-messages-width-mobile, 100%);
-    border-left: none;
+    border-inline-start: none;
   }
 }
 

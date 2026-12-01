@@ -133,7 +133,7 @@ cometchat-message-composer {
 .cometchat-skip-link:focus {
   position: fixed;
   top: var(--cometchat-spacing-2);
-  left: var(--cometchat-spacing-2);
+  inset-inline-start: var(--cometchat-spacing-2);
   width: auto;
   height: auto;
   padding: var(--cometchat-spacing-2) var(--cometchat-spacing-3);

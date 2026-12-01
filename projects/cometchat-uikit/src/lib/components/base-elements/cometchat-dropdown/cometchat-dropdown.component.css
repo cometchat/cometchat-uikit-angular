@@ -90,14 +90,14 @@
 
 .cometchat-dropdown__button-text {
   flex: 1;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cometchat-dropdown__button-icon {
-  margin-left: var(--cometchat-dropdown-button-icon-margin-left, var(--cometchat-margin-2, 8px));
+  margin-inline-start: var(--cometchat-dropdown-button-icon-margin-left, var(--cometchat-margin-2, 8px));
   font: var(--cometchat-dropdown-button-icon-font, var(--cometchat-font-caption1-regular));
   transition: var(--cometchat-dropdown-button-icon-transition, transform 0.2s ease);
 }
@@ -109,8 +109,8 @@
 .cometchat-dropdown__menu {
   position: absolute;
   top: var(--cometchat-dropdown-menu-top, calc(100% + 4px));
-  left: var(--cometchat-dropdown-menu-left, 0);
-  right: var(--cometchat-dropdown-menu-right, 0);
+  inset-inline-start: var(--cometchat-dropdown-menu-left, 0);
+  inset-inline-end: var(--cometchat-dropdown-menu-right, 0);
   z-index: var(--cometchat-dropdown-menu-z-index, 1000);
   margin: var(--cometchat-dropdown-menu-margin, 0);
   padding: var(--cometchat-dropdown-menu-padding, var(--cometchat-padding-1, 4px) 0);

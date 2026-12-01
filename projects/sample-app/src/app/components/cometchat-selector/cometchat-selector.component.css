@@ -76,9 +76,14 @@
 .cometchat-selector__context-menu {
   position: absolute;
   top: 100%;
-  right: 0;
+  inset-inline-end: 0;
   z-index: 10;
-  min-width: 160px;
+  /* At least 212px (the v6 width), wider for a longer label (a language name, "Kit direction:
+     Right to left" in Arabic), up to the screen's width. Being absolutely positioned inside a
+     24px wrapper, it would otherwise shrink to its narrowest word. */
+  width: max-content;
+  min-width: 212px;
+  max-width: min(320px, calc(100vw - 2 * var(--cometchat-spacing-4)));
   padding: var(--cometchat-spacing-1) 0;
   background: var(--cometchat-background-color-01);
   border: 1px solid var(--cometchat-border-color-light);
@@ -97,9 +102,8 @@
   font: var(--cometchat-font-body-regular);
   color: var(--cometchat-text-color-primary);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: background-color 0.15s ease;
-  min-width: 200px;
 }
 
 .cometchat-selector__context-menu-item:hover {
@@ -197,10 +201,72 @@
   background-color: var(--cometchat-error-color);
 }
 
+/* Log Out: the exit arrow points along the reading direction. */
+.cometchat-selector__context-menu-icon--logout:dir(rtl) {
+  scale: -1 1;
+}
+
 /* ── Responsive Design ── */
 
 @media (max-width: 480px) {
   .cometchat-selector__header-title {
     font: var(--cometchat-font-heading4-bold);
   }
+}
+
+/* Kit direction switch (RTL NG1.3) and language picker (RTL NG6.1): a menu item that opens its
+   choices in place. */
+.cometchat-selector__context-menu-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.cometchat-selector__context-menu-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.cometchat-selector__context-menu-chevron {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background-color: var(--cometchat-icon-color-secondary);
+  -webkit-mask: url('../../../assets/keyboard_arrow_down.svg') center center / contain no-repeat;
+  mask: url('../../../assets/keyboard_arrow_down.svg') center center / contain no-repeat;
+}
+
+[aria-expanded='true'] > .cometchat-selector__context-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.cometchat-selector__context-menu-options {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+/* A choice lines up with its menu item's label: icon width + gap. */
+.cometchat-selector__context-menu-item--option {
+  padding-inline-start: calc(var(--cometchat-padding-3) + 24px + var(--cometchat-spacing-2));
+}
+
+.cometchat-selector__context-menu-icon--language {
+  -webkit-mask-image: url('../../../assets/language.svg');
+  mask-image: url('../../../assets/language.svg');
+}
+
+.cometchat-selector__context-menu-icon--direction-ltr {
+  -webkit-mask-image: url('../../../assets/text_direction_l_to_r.svg');
+  mask-image: url('../../../assets/text_direction_l_to_r.svg');
+}
+
+.cometchat-selector__context-menu-icon--direction-rtl {
+  -webkit-mask-image: url('../../../assets/text_direction_r_to_l.svg');
+  mask-image: url('../../../assets/text_direction_r_to_l.svg');
+}
+
+.cometchat-selector__context-menu-item--selected {
+  font: var(--cometchat-font-body-medium);
+  color: var(--cometchat-primary-color);
 }

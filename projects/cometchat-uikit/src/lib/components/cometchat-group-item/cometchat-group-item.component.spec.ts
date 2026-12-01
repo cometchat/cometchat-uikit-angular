@@ -226,6 +226,7 @@ vi.mock('@cometchat/chat-sdk-javascript', () => {
 import { EventEmitter, computed } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatGroupItemComponent } from './cometchat-group-item.component';
+import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 
 // ==================== Helper Factories ====================
 
@@ -471,6 +472,32 @@ describe('CometChatGroupItemComponent', () => {
       const group = createMockGroup({ membersCount: 25 });
       const component = createComponent({ group });
       expect(component.memberCountText).toContain('25');
+    });
+
+    // The Groups list read "٢ أعضاء" and "١١ أعضاء" where the message header reads "عضوان" and
+    // "١١ عضوًا": it still used the one-or-many words. Both now use Arabic's plural forms.
+    it.each([
+      [0, '٠ عضو'],
+      [1, 'عضو واحد'],
+      [2, 'عضوان'],
+      [5, '٥ أعضاء'],
+      [11, '١١ عضوًا'],
+      [100, '١٠٠ عضو'],
+    ])('writes %i members in Arabic as "%s", as the message header does', (count, expected) => {
+      CometChatLocalize.setCurrentLanguage('ar');
+      try {
+        const component = createComponent({ group: createMockGroup({ membersCount: count }) });
+        expect(component.memberCountText).toBe(expected);
+        // The row's aria label reads the same text.
+        expect(component.accessibleLabel).toContain(expected);
+      } finally {
+        CometChatLocalize.setCurrentLanguage('en-US');
+      }
+    });
+
+    it('reads as before in English: "1 Member", "25 Members"', () => {
+      expect(createComponent({ group: createMockGroup({ membersCount: 1 }) }).memberCountText).toBe('1 Member');
+      expect(createComponent({ group: createMockGroup({ membersCount: 25 }) }).memberCountText).toBe('25 Members');
     });
 
     it('formats zero member count text', () => {

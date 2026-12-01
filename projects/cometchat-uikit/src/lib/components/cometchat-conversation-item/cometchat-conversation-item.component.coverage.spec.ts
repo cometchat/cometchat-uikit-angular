@@ -928,6 +928,22 @@ describe('CometChatConversationItemComponent — behavioural coverage', () => {
       }
     });
 
+    it('mirrors the directional icons in RTL (videocam, sticker), not the others (NG2.1)', () => {
+      const { c } = build();
+      const cases: [string, boolean][] = [
+        ['video', true],
+        ['extension_sticker', true],
+        ['image', false],
+        ['audio', false],
+        ['file', false],
+        ['extension_poll', false],
+      ];
+      for (const [type, mirrored] of cases) {
+        withMessage(c, makeMsg({ getType: () => type }));
+        expect(c.isSubtitleIconMirrored, type).toBe(mirrored);
+      }
+    });
+
     it('is unsupported for an unknown type', () => {
       const { c } = build();
       withMessage(c, makeMsg({ getType: () => 'quantum_teleport' }));

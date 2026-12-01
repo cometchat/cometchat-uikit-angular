@@ -41,6 +41,7 @@ import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatte
 import { FocusTrapService } from '../../services/focus-trap.service';
 import { COMETCHAT_GLOBAL_CONFIG, GlobalConfig } from '../../services/global-config.service';
 import { CometChatLogger } from '../../utils/CometChatLogger';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 // Re-export types for backward compatibility
 export type { UserReceiptInfo } from './cometchat-message-information.types';
@@ -57,6 +58,7 @@ import {
  */
 @Component({
   selector: 'cometchat-message-information',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CommonModule,

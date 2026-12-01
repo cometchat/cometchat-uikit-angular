@@ -28,9 +28,15 @@ import {getConversationAvatarImage, getConversationAvatarName, getConversationUs
 import {CometChatLogger} from '../../utils/CometChatLogger';
 import {convertMarkdownToHtml} from '../cometchat-text-bubble/cometchat-text-bubble.utils';
 import {getAgentMessageSubtitleText} from '../../utils/agent-message-utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { rememberedTextDirection } from '../../utils/layout-direction';
+import type { CometChatTextDirection } from '../../utils/layout-direction';
+import { formatCount, labelDirection } from '../../utils/bidi-text';
+import { isMirroredMessageIcon } from '../../utils/mirrored-icons';
 
 @Component({
   selector: 'cometchat-conversation-item',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, CometChatAvatarComponent, CometChatDateComponent, CometChatContextMenuComponent, TranslatePipe],
@@ -218,6 +224,12 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
       default: if (messageCategory === 'custom') return this.getCustomMessageText() || messageType; return messageType;
     }
   }
+
+  /** Whether the subtitle icon is directional (videocam, sticker, call arrows), mirrored in RTL (NG2.1). */
+  get isSubtitleIconMirrored(): boolean {
+    return isMirroredMessageIcon(this.subtitleIconName);
+  }
+
   get subtitleIconName(): string {
     if (!this.lastMessage) { return 'none'; }
     const typeKey = `${this.lastMessage.getType()}_${this.lastMessage.getCategory()}`; const iconOverride = this.subtitleService.getIconOverride(typeKey); if (iconOverride !== null) return iconOverride;
@@ -392,14 +404,63 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
     let r = text.replace(/<@uid:(.*?)>/g, (_m, uid) => `@${userMap.get(uid) || uid}`);
     return r.replace(/<@all:(.*?)>/g, (_m, label) => `@${label}`);
   }
+  /**
+   * The last message's own direction, from its first letter (RTL): an English message reads
+   * correctly in a right-to-left list and the other way round. With no letters at all
+   * ("123 + 456 = 579", emoji) it reads left to right, as its bubble does (`dir="auto"`);
+   * following a right-to-left list would show the numbers reversed ("579 = 456 + 123"). An action,
+   * call or meeting preview ("Carol added Layla") is the kit's own sentence with names in it: it
+   * reads in the UI language's direction, whatever language the first name is in.
+   */
+  get subtitleDir(): CometChatTextDirection {
+    return this.subtitleDirOf(this.subtitleText);
+  }
+  /**
+   * {@link subtitleDir} for a subtitle the caller already has. The template reads the subtitle
+   * once per check and passes it here, rather than building it a second time for its direction;
+   * the direction is scanned again only when the text changes.
+   */
+  protected subtitleDirOf(text: string): CometChatTextDirection {
+    return this.isSystemSubtitle ? labelDirection() : this.ownSubtitleDirection(text);
+  }
+  private readonly ownSubtitleDirection = rememberedTextDirection();
+  /** Whether the subtitle is the kit's sentence for an action, call or meeting (see `subtitleDir`). */
+  private get isSystemSubtitle(): boolean {
+    const message = this.lastMessage;
+    if (!message || this.isAgentConversation || message.getDeletedAt()) return false;
+    // The category first: an ordinary message never asks the subtitle service a second time.
+    const category = message.getCategory();
+    const isSystem = category === 'action' || category === 'call'
+      || (category === 'custom' && message.getType() === CometChatUIKitConstants.calls.meeting);
+    return isSystem
+      && this.subtitleService.getSubtitle(`${message.getType()}_${category}`, message) === null;
+  }
+  /** The unread badge: "99+" above 99, in the UI locale's digits ("٥" in Arabic). */
+  protected get badgeCountText(): string {
+    return this.unreadCount > 99 ? `${formatCount(99)}+` : formatCount(this.unreadCount);
+  }
+  /** The UI language's direction, for the "Name:" prefix and the typing label (RTL). */
+  get labelDir(): CometChatTextDirection {
+    return labelDirection();
+  }
   get senderNamePrefix(): string {
-    if (!this.lastMessage) return '';
+    const name = this.senderName;
+    if (!name) return '';
+    // Plain text, as before RTL support; the template isolates the name itself.
+    return name + ':';
+  }
+  /**
+   * The sender before a group's last message ("George Alan", or "You" for mine), or '' for none.
+   * The template shows it with its own direction, so a long name is cut at its own end (RTL).
+   */
+  protected get senderName(): string {
+    if (!this.lastMessage || !this.isGroupConversation) return '';
     const messageCategory = this.lastMessage.getCategory();
     if (messageCategory === 'action') return '';
     if (messageCategory === 'call') return '';
     if (messageCategory === 'custom' && this.lastMessage.getType() === CometChatUIKitConstants.calls.meeting) return '';
-    if (this.isGroupConversation) { if (this.isLastMessageByMe) return CometChatLocalize.getLocalizedString('conversation_subtitle_you_message') + ':'; const sender = this.lastMessage.getSender(); if (sender) return sender.getName() + ':'; }
-    return '';
+    if (this.isLastMessageByMe) return CometChatLocalize.getLocalizedString('conversation_subtitle_you_message');
+    return this.lastMessage.getSender()?.getName() ?? '';
   }
   private getActionMessageText(): string {
     const action = this.lastMessage as CometChat.Action; const actionType = action.getAction?.() || ''; const actionBy = action.getActionBy?.(); const actionOn = action.getActionOn?.();

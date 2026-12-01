@@ -19,6 +19,7 @@ import { MessageStatus } from '../../Enums/Enums';
 import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 import { CometChatUIKitConstants } from '../../constants';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 import { isOfflineOn } from '../../utils/offline/offline-gate';
 import { mergeSnapshotPage, readPageTwoPhase } from '../../utils/offline/two-phase';
 import { OfflineListSession, watchOfflineSession } from '../../utils/offline/list-session';
@@ -33,6 +34,7 @@ import { ConnectionStateService } from '../../services/connection-state.service'
  */
 @Component({
   selector: 'cometchat-ai-assistant-chat-history',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, TranslatePipe],

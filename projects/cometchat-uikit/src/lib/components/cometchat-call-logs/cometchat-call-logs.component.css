@@ -52,7 +52,7 @@ cometchat-paginated-list{
   background: var(--cometchat-call-logs-outgoing-call-background, rgba(0, 0, 0, 0.5));
   position: fixed;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   height: 100%;
   width: 100%;
   z-index: var(--cometchat-call-logs-outgoing-call-z-index, 9998);
@@ -67,7 +67,7 @@ cometchat-paginated-list{
 .cometchat-call-logs__ongoing-call {
   position: absolute;
   top: var(--cometchat-call-logs-ongoing-call-top, 0);
-  left: var(--cometchat-call-logs-ongoing-call-left, 0);
+  inset-inline-start: var(--cometchat-call-logs-ongoing-call-left, 0);
   height: var(--cometchat-call-logs-ongoing-call-height, 100%);
   width: var(--cometchat-call-logs-ongoing-call-width, 100%);
   z-index: var(--cometchat-call-logs-ongoing-call-z-index, 10);
@@ -168,16 +168,16 @@ cometchat-paginated-list{
 }
 
 .cometchat-call-logs__list-item-subtitle-icon-missed-call {
-  -webkit-mask: url('../../assets/call_received.svg') center center no-repeat;
-  mask: url('../../assets/call_received.svg') center center no-repeat;
+  -webkit-mask: url('../../assets/missedCallIcon.svg') center center no-repeat;
+  mask: url('../../assets/missedCallIcon.svg') center center no-repeat;
   -webkit-mask-size: contain;
   mask-size: contain;
   background-color: var(--cometchat-call-logs-call-icon-missed-background, var(--cometchat-error-color));
 }
 
 .cometchat-call-logs__list-item-subtitle-icon-incoming-call {
-  -webkit-mask: url('../../assets/missedCallIcon.svg') center center no-repeat;
-  mask: url('../../assets/missedCallIcon.svg') center center no-repeat;
+  -webkit-mask: url('../../assets/call_received.svg') center center no-repeat;
+  mask: url('../../assets/call_received.svg') center center no-repeat;
   -webkit-mask-size: contain;
   mask-size: contain;
   background-color: var(--cometchat-call-logs-call-icon-incoming-background, var(--cometchat-success-color));

@@ -1915,6 +1915,37 @@ describe('CometChatMessageHeaderComponent (behaviour)', () => {
       expect(c.getTypingText()).toBe(' message_header_and 2 message_header_others_typing');
     });
 
+    it('isolates a right-to-left name, so it cannot reorder the label around it', async () => {
+      await build({ group: makeGroup('g1'), detect: true });
+      svc.typingIndicator.set(makeTypingIndicator(makeUser('u1')));
+      svc.typingUsers.set([makeUser('u1', { name: 'علي (QA)' }), makeUser('u2', { name: 'Bob' })]);
+
+      expect(c.getTypingText()).toBe(
+        '\u2068علي (QA)\u2069 message_header_and \u2068Bob\u2069 message_header_are_typing'
+      );
+    });
+
+    it("writes the others count in the UI language's digits", async () => {
+      vi.spyOn(CometChatLocalize, 'getDateLocaleLanguage').mockReturnValue('ar-u-nu-arab');
+      await build({ group: makeGroup('g1'), detect: true });
+      svc.typingIndicator.set(makeTypingIndicator(makeUser('u1')));
+      svc.typingUsers.set([
+        makeUser('u1', { name: 'Alice' }),
+        makeUser('u2', { name: 'Bob' }),
+        makeUser('u3', { name: 'Cara' }),
+        makeUser('u4', { name: 'Dan' }),
+      ]);
+
+      expect(c.getTypingText()).toBe('Alice message_header_and ٣ message_header_others_typing');
+    });
+
+    it('isolates the indicator sender in a group when the typing list is empty', async () => {
+      await build({ group: makeGroup('g1'), detect: true });
+      svc.typingIndicator.set(makeTypingIndicator(makeUser('u1', { name: 'שרה' })));
+
+      expect(c.getTypingText()).toBe('\u2068שרה\u2069 message_header_is_typing');
+    });
+
     it('falls back to a generic phrase with an indicator but no conversation', async () => {
       await build({ detect: false });
       svc.typingIndicator.set(makeTypingIndicator(makeUser('u1', { name: 'Alice' })));

@@ -18,6 +18,10 @@
 
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { NgStyle } from '@angular/common';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { isMirroredIcon } from '../../utils/mirrored-icons';
+import { labelDirection } from '../../utils/bidi-text';
+import type { CometChatTextDirection } from '../../utils/layout-direction';
 
 /**
  * CometChatActionBubble is a standalone Angular component that renders
@@ -46,6 +50,7 @@ import { NgStyle } from '@angular/common';
  */
 @Component({
   selector: 'cometchat-action-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [NgStyle],
   templateUrl: './cometchat-action-bubble.component.html',
@@ -53,6 +58,17 @@ import { NgStyle } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CometChatActionBubbleComponent {
+  /** The kit's own directional icons mirror in RTL (NG2.1). */
+  protected readonly isMirroredIcon = isMirroredIcon;
+
+  /**
+   * The UI language's direction, for the text: "Alice added ليلى" reads in English order in a
+   * right-to-left layout, and an Arabic sentence with Latin names in Arabic order (RTL).
+   */
+  protected get labelDir(): CometChatTextDirection {
+    return labelDirection();
+  }
+
   /**
    * The action/system message text to display.
    * If empty, null, undefined, or whitespace-only, the component renders nothing.

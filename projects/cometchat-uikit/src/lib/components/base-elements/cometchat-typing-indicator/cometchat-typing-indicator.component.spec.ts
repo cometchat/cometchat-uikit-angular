@@ -220,6 +220,27 @@ describe('CometChatTypingIndicatorComponent', () => {
   // -------------------------------------------------------------------------
 
   describe('Rendering', () => {
+    it('writes the label left to right in a Hebrew browser, where the kit shows English', () => {
+      CometChatLocalize.setCurrentLanguage('he-IL');
+      try {
+        render([typist('Alice')], true);
+        expect(text()).toContain('is typing');
+        expect(el.querySelector('.cometchat-typing-indicator__text')?.getAttribute('dir')).toBe('ltr');
+      } finally {
+        CometChatLocalize.setCurrentLanguage('en-US');
+      }
+    });
+
+    it('writes the label right to left in Arabic', () => {
+      CometChatLocalize.setCurrentLanguage('ar');
+      try {
+        render([typist('Alice')], true);
+        expect(el.querySelector('.cometchat-typing-indicator__text')?.getAttribute('dir')).toBe('rtl');
+      } finally {
+        CometChatLocalize.setCurrentLanguage('en-US');
+      }
+    });
+
     it('should render nothing when nobody is typing', () => {
       render([]);
       expect(root()).toBeNull();

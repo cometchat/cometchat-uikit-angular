@@ -2,7 +2,10 @@
   @if (callScreenView) {
     <ng-container *ngTemplateOutlet="callScreenView; context: templateContext"></ng-container>
   } @else {
+    <!-- The call screen is the Calls SDK's own UI: always left to right, never mirrored by the
+         kit's direction or the page's. -->
     <div
+      dir="ltr"
       class="cometchat-ongoing-call"
       #callScreenFrame
       role="application"

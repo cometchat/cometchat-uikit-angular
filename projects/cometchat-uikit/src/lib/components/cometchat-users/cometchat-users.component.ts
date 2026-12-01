@@ -1,8 +1,5 @@
-import {
-  Component, Input, Output, EventEmitter, TemplateRef, ViewChild, ElementRef,
-  ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnDestroy,
-  inject, HostListener, signal, computed, DestroyRef, booleanAttribute, effect, untracked,
-} from '@angular/core';
+import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnDestroy, inject, HostListener, signal, computed, DestroyRef, booleanAttribute, untracked } from '@angular/core';
+import { safeEffect } from '../../utils/safe-effect';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -33,9 +30,11 @@ import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-l
 import { handleListKeyDown, ListKeyboardHost } from '../../utils/list-keyboard-handler';
 import { focusNextUserItem, focusPreviousUserItem, scrollUserItemIntoView, focusUserItemAtIndex } from './cometchat-users.keyboard';
 import { emitUserSelectionChange, selectUserRange, selectAllUsers, clearUserSelection } from './cometchat-users.selection';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 @Component({
   selector: 'cometchat-users',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatPaginatedListComponent, CometChatUserItemComponent, CometChatAvatarComponent, CometChatCheckboxComponent, CometChatRadioButtonComponent, CometChatSearchBarComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   templateUrl: './cometchat-users.component.html',
@@ -162,7 +161,7 @@ export class CometChatUsersComponent implements OnInit, OnDestroy {
       .subscribe(v => this.hasMore.set(v));
     // Offline (D83): a load the kit started itself (reconnect, cache reset) redraws the list.
     // The counter only moves on the offline path, so offline off adds no redraw.
-    effect(() => {
+    safeEffect(() => {
       if (this.usersService.offlineSettled() > 0) untracked(() => this.syncStateFromService());
     });
   }

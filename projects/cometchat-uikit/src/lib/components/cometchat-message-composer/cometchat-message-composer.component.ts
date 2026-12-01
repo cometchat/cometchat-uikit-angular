@@ -65,6 +65,10 @@ import {setupConstructorEffectsImpl, ngOnInitImpl as composerNgOnInitImpl, ngOnC
 import {CometChatAttachmentTrayComponent} from '../cometchat-attachment-tray';
 import {MediaUploadTrayService, detectAttachmentType} from '../../services/media-upload-tray.service';
 import {stampBatchMetadata, markMessageFailed} from '../../utils/message-metadata-utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { isMirroredIcon } from '../../utils/mirrored-icons';
+import { rememberedTextDirection } from '../../utils/layout-direction';
+import type { CometChatTextDirection } from '../../utils/layout-direction';
 import {isOfflineOn, sdkConnected} from '../../utils/offline/offline-gate';
 
 export const MENTIONS_LIMIT = 10;
@@ -97,6 +101,7 @@ export interface FileSizeError {
 }
 @Component({
   selector: 'cometchat-message-composer',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CommonModule,
@@ -125,6 +130,20 @@ export interface FileSizeError {
 export class CometChatMessageComposerComponent
   implements OnInit, OnDestroy, OnChanges, AfterViewInit
 {
+  /** The kit's own directional icons mirror in RTL (NG2.1). */
+  protected readonly isMirroredIcon = isMirroredIcon;
+
+  /**
+   * The direction of quoted or edited text, from its first letter, as the sent bubble's quote
+   * has it (RTL). With no letters ("123 + 456 = 579") it reads left to right, as the message
+   * does; following a right-to-left layout would show the numbers reversed. The template asks on
+   * every check; the text is scanned again only when it changes.
+   */
+  protected textDir(html: string): CometChatTextDirection {
+    return this.quotedTextDirection(html);
+  }
+  private readonly quotedTextDirection = rememberedTextDirection();
+
   private messageComposerService = inject(MessageComposerService);
   /** Offline: a mentions keyword search needs a connection; the popup says so. */
   private threadSubscription = inject(ThreadSubscriptionService);

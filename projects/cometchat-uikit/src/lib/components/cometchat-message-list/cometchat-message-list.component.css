@@ -63,6 +63,10 @@
 /* ==================== Element: Container ==================== */
 .cometchat-message-list__container {
   flex: 1;
+  /* A size container, so bubbles can fit the list's own width rather than the window's (a thread
+     panel or a phone screen is narrower than the window): see cometchat-files-bubble. It only
+     answers @container queries; fixed-position menus inside still place against the window. */
+  container: cometchat-message-list / inline-size;
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
@@ -415,7 +419,7 @@
  */
 .cometchat-message-list__scroll-to-bottom {
   position: absolute;
-  right: var(--cometchat-message-list-scroll-to-bottom-right, var(--cometchat-spacing-3));
+  inset-inline-end: var(--cometchat-message-list-scroll-to-bottom-right, var(--cometchat-spacing-3));
   bottom: var(--cometchat-message-list-scroll-to-bottom-bottom, var(--cometchat-spacing-2));
   z-index: var(--cometchat-message-list-scroll-to-bottom-z-index, 10);
   display: flex;
@@ -565,7 +569,7 @@
 
   .cometchat-message-list__scroll-to-bottom {
     bottom: var(--cometchat-message-list-scroll-to-bottom-bottom-mobile, var(--cometchat-spacing-2));
-    right: var(--cometchat-message-list-scroll-to-bottom-right-mobile, var(--cometchat-spacing-2));
+    inset-inline-end: var(--cometchat-message-list-scroll-to-bottom-right-mobile, var(--cometchat-spacing-2));
   }
 }
 
@@ -573,8 +577,8 @@
 .cometchat-message-list__dialog-overlay {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: var(--cometchat-message-list-dialog-overlay-z-index, 100);
   display: flex;
@@ -593,8 +597,8 @@
 .cometchat-message-list__info-panel {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: var(--cometchat-message-list-info-panel-z-index, 1000);
   display: flex;
@@ -650,8 +654,8 @@
 .cometchat-message-list__emoji-keyboard-backdrop {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: var(--cometchat-message-list-emoji-keyboard-backdrop-z-index, 100);
 }
@@ -695,13 +699,13 @@
 /* Modifier: Left-aligned fallback (incoming messages) */
 .cometchat-message-list__bubble-error--left {
   align-self: flex-start;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 /* Modifier: Right-aligned fallback (outgoing messages) */
 .cometchat-message-list__bubble-error--right {
   align-self: flex-end;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .cometchat-message-list__bubble-error-text {

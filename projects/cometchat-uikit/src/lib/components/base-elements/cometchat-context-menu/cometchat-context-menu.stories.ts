@@ -439,7 +439,7 @@ export const OrganiseFlyoutOpen: Story = {
     docs: {
       description: {
         story:
-          'The same menu with the Organise row activated, so its flyout is open to the right of the list. Choosing Pin or Save emits optionClick with that child; the group row itself never emits and never closes the menu.',
+          'The same menu with the Organise row activated, so its flyout is open at the inline end of the list (to the right; to the left in RTL). Choosing Pin or Save emits optionClick with that child; the group row itself never emits and never closes the menu.',
       },
     },
   },
@@ -757,9 +757,12 @@ export const TestOrganiseFlyoutStaysOnScreen: Story = {
     // they share rather than one of the two.
     await waitFor(() => {
       const moved =
-        flyout.classList.contains('cometchat-menu-list__group-flyout--flip') || !!flyout.style.left;
+        flyout.classList.contains('cometchat-menu-list__group-flyout--flip') ||
+        !!flyout.style.getPropertyValue('inset-inline-start');
       expect(moved).toBe(true);
     });
-    expect(Math.round(flyout.getBoundingClientRect().right)).toBeLessThanOrEqual(window.innerWidth);
+    const box = flyout.getBoundingClientRect();
+    expect(Math.round(box.right)).toBeLessThanOrEqual(window.innerWidth);
+    expect(Math.round(box.left)).toBeGreaterThanOrEqual(0);
   },
 };

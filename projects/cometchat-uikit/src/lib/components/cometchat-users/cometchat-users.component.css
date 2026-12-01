@@ -276,7 +276,7 @@
 .cometchat-users__list-item-status {
   position: absolute;
   bottom: var(--cometchat-users-status-position-bottom, 0);
-  right: var(--cometchat-users-status-position-right, 0);
+  inset-inline-end: var(--cometchat-users-status-position-right, 0);
   width: var(--cometchat-users-status-size, 10px);
   height: var(--cometchat-users-status-size, 10px);
   border-radius: var(--cometchat-users-status-border-radius, var(--cometchat-radius-max, 1000px));
@@ -324,7 +324,7 @@
   color: var(--cometchat-primary-color);
   font: var(--cometchat-font-heading4-medium);
   font-style: normal;
-  text-align: left;
+  text-align: start;
 }
 
 /* ==================== Shimmer Loading State ==================== */
@@ -502,7 +502,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-left: var(--cometchat-users-selection-control-padding-left, var(--cometchat-padding-2, 8px));
+  padding-inline-start: var(--cometchat-users-selection-control-padding-left, var(--cometchat-padding-2, 8px));
 }
 
 /* ==================== Scrollbar Modifier ==================== */

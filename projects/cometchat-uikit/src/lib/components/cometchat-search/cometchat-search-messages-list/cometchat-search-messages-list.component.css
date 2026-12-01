@@ -96,10 +96,22 @@
 
 /* Only the text is allowed to shrink; min-width:0 lets it actually do so inside the flex row. */
 .cometchat-search__messages-list-item-subtitle-content {
+  /* Carries the message's own dir, so a long English text is cut at its end with "…" in a
+     right-to-left list; aligned to the list's side below (RTL). */
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Its own "start" is the side its text starts on, so the side comes from the parent, which has
+   the list's direction. */
+.cometchat-search-messages__list-item-subtitle:dir(ltr) > .cometchat-search__messages-list-item-subtitle-content {
+  text-align: left;
+}
+
+.cometchat-search-messages__list-item-subtitle:dir(rtl) > .cometchat-search__messages-list-item-subtitle-content {
+  text-align: right;
 }
 
 /* Inline media glyph, between the sender prefix and the text. Independent of the LEADING view —
@@ -152,7 +164,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .cometchat-search-messages__see-more:hover {

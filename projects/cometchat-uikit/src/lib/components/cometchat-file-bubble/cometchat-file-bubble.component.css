@@ -166,6 +166,17 @@
   white-space: nowrap;
 }
 
+/* The name has dir="auto", so its own "start" is the side its text starts on: an English name
+   would sit on the left in RTL. The side comes from the parent, which has the layout's direction
+   (RTL); a long name is still cut at its end. */
+.cometchat-file-bubble__metadata:dir(ltr) > .cometchat-file-bubble__filename {
+  text-align: left;
+}
+
+.cometchat-file-bubble__metadata:dir(rtl) > .cometchat-file-bubble__filename {
+  text-align: right;
+}
+
 /* ============================================
    Element: File Size
    ============================================ */
@@ -441,10 +452,8 @@
  * Mobile and tablet adjustments
  */
 @media (max-width: 768px) {
-  .cometchat-file-bubble__container {
-    max-width: 100%;
-  }
-
+  /* The container keeps its 240px cap here too (as React's does): a bubble sizes to its content,
+     so "max-width: 100%" capped nothing and a long filename pushed it off a phone screen. */
   .cometchat-file-bubble__filename {
     font: var(--cometchat-file-bubble-filename-font-mobile, var(--cometchat-font-caption1-medium));
   }

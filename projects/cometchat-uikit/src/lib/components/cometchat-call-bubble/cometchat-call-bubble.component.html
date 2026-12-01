@@ -20,6 +20,7 @@
     <div class="cometchat-call-bubble__icon-wrapper">
       <div
         class="cometchat-call-bubble__icon"
+        [class.cometchat-icon--mirror]="isMirroredIcon(computedIconUrl)"
         [style.mask]="'url(' + computedIconUrl + ') center center no-repeat'"
         [style.-webkit-mask]="'url(' + computedIconUrl + ') center center no-repeat'"
         [style.mask-size]="'contain'"
@@ -37,7 +38,8 @@
       
       <!-- Subtitle -->
       <div class="cometchat-call-bubble__subtitle">
-        {{ computedSubtitle }}
+        <!-- <bdi>: "13 Nov, 12:35 PM" keeps its order inside a right-to-left layout. -->
+        <bdi>{{ computedSubtitle }}</bdi>
       </div>
     </div>
   </div>

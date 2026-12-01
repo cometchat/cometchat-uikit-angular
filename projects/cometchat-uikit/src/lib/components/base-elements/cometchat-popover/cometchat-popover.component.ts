@@ -20,11 +20,15 @@ import {
   isDocsMode,
   getTopMostCometChatElement,
   getAvailablePlacement,
+  resolvePopoverPlacement,
   calculateViewportPosition,
   calculateParentPosition,
   calculateNoParentHeightPosition,
   getFocusableElements,
+  placementInsideContainer,
 } from './cometchat-popover.utils';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { isRtlElement } from '../../../utils/layout-direction';
 
 /**
  * CometChatPopover provides a floating popover positioned relative to a trigger element
@@ -32,6 +36,7 @@ import {
  */
 @Component({
   selector: 'cometchat-popover',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
@@ -44,7 +49,19 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
 
   private cdr = inject(ChangeDetectorRef);
 
+  /**
+   * Where the popover opens relative to its trigger. `left`/`right` are written for a
+   * left-to-right layout and mirror in a right-to-left one (read from the trigger's computed
+   * direction when the popover opens).
+   */
   @Input() placement: Placement = Placement.bottom;
+  /**
+   * Above or below the trigger: `center` centres the popover on it; `start` lines it up with the
+   * trigger's start edge (its left in LTR, its right in RTL), as the React kit's popover does.
+   * Applies on every placement path (viewport, parent container, constrained, and with
+   * `useParentHeight` off); the popover is then still kept inside the viewport or its parent.
+   */
+  @Input() align: 'center' | 'start' = 'center';
   @Input() closeOnOutsideClick = true;
   @Input() showOnHover = false;
   @Input() debounceOnHover = 500;
@@ -98,6 +115,8 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
   private contentResizeObserver: ResizeObserver | null = null;
   private contentResizeFrame: number | null = null;
   private justOpened = false;
+  /** The trigger's direction, read once per open: repositioning runs on every scroll and resize. */
+  private openedRtl: boolean | null = null;
 
   Placement = Placement;
   popoverId = `cometchat-popover-${Math.random().toString(36).substr(2, 9)}`;
@@ -152,6 +171,7 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
     CometChatPopoverComponent.openInstances.forEach(i => { if (i !== this) i.closePopover(); });
     CometChatPopoverComponent.openInstances.add(this);
     this.isPositioned = false;
+    this.openedRtl = null;
     this.justOpened = true;
     setTimeout(() => { this.justOpened = false; }, 0);
     this.saveFocus();
@@ -238,7 +258,18 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   getAvailablePlacement(rect: DOMRect, height: number): Placement {
-    return getAvailablePlacement(rect, height, this.placement, this.useParentContainer, this.parentViewRef);
+    const rtl = this.isRtl();
+    return getAvailablePlacement(
+      rect, height, resolvePopoverPlacement(this.placement, rtl), this.useParentContainer, this.parentViewRef, rtl
+    );
+  }
+
+  /** Whether the trigger lays out right-to-left; read once per open. */
+  private isRtl(): boolean {
+    if (this.openedRtl === null) {
+      this.openedRtl = isRtlElement(this.childRef?.nativeElement);
+    }
+    return this.openedRtl;
   }
 
   getPopoverPositionStyle(): void {
@@ -268,11 +299,17 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
         const parentRect = this.parentViewRef.getBoundingClientRect();
         // Use viewport-based placement (not parent-based) so the menu opens above
         // even when the trigger is at the bottom of the parent container.
-        const availablePlacement = getAvailablePlacement(rect, height, this.placement, false, undefined);
+        const rtl = this.isRtl();
+        let availablePlacement = getAvailablePlacement(
+          rect, height, resolvePopoverPlacement(this.placement, rtl), false, undefined, rtl
+        );
+        if (this.constrainHorizontal) {
+          availablePlacement = placementInsideContainer(rect, width, parentRect, availablePlacement);
+        }
         this.availablePlacement = availablePlacement;
         this.positionStyle = calculateParentPosition(
           rect, height, width, parentRect, availablePlacement, false, null, this.showTooltip,
-          this.constrainHorizontal, this.constrainVertical
+          this.constrainHorizontal, this.constrainVertical, this.align, rtl
         );
         this.isPositioned = true;
         this.cdr.detectChanges();
@@ -282,7 +319,7 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
 
     const availablePlacement = this.getAvailablePlacement(rect, height);
     this.availablePlacement = availablePlacement;
-    this.positionStyle = calculateViewportPosition(rect, height, width, availablePlacement);
+    this.positionStyle = calculateViewportPosition(rect, height, width, availablePlacement, 10, this.align, this.isRtl());
     this.isPositioned = true;
     this.cdr.detectChanges();
   }
@@ -316,7 +353,7 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
 
     this.positionStyle = calculateParentPosition(
       rect, height, width, parentRect, availablePlacement, inDocsMode, hostRect, this.showTooltip,
-      this.constrainHorizontal, this.constrainVertical
+      this.constrainHorizontal, this.constrainVertical, this.align, this.isRtl()
     );
     this.isPositioned = true;
     this.cdr.detectChanges();
@@ -330,7 +367,9 @@ export class CometChatPopoverComponent implements OnInit, AfterViewInit, OnDestr
       left: 0, right: window.innerWidth, width: window.innerWidth,
     };
     const height = this.popoverRef.nativeElement.scrollHeight;
-    this.positionStyle = calculateNoParentHeightPosition(rect, popoverWidth, height, parentRect, this.placement);
+    this.positionStyle = calculateNoParentHeightPosition(
+      rect, popoverWidth, height, parentRect, this.placement, this.align, this.isRtl()
+    );
     this.isPositioned = true;
     this.cdr.detectChanges();
   }

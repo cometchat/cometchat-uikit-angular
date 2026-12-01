@@ -10,6 +10,7 @@ import {
   SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CometChatAvatarComponent } from '../cometchat-avatar/cometchat-avatar.component';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatListItem is a composite component used to display a list item with avatar, title, subtitle, and customizable views.
@@ -29,6 +30,7 @@ import { CometChatAvatarComponent } from '../cometchat-avatar/cometchat-avatar.c
  */
 @Component({
   selector: 'cometchat-list-item',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, CometChatAvatarComponent],

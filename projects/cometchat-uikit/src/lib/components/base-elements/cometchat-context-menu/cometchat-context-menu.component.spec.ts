@@ -1041,4 +1041,44 @@ describe('CometChatContextMenuComponent', () => {
       expect(getMoreButton()).toBeTruthy();
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // RTL: the sub-menu is moved to document.body, outside the opener's DOM
+  // ---------------------------------------------------------------------------
+
+  describe('Layout direction (RTL NG1.3)', () => {
+    async function openPortalledSubMenu(direction: string): Promise<{ wrapper: HTMLElement; subMenu: HTMLElement }> {
+      const wrapper = document.createElement('div');
+      wrapper.setAttribute('dir', direction);
+      wrapper.style.direction = direction;
+      wrapper.appendChild(el);
+      document.body.appendChild(wrapper);
+      component.data = createSampleActions(5);
+      component.topMenuSize = 2;
+      fixture.detectChanges();
+      const subMenu = getSubMenuList()!;
+      // jsdom has no UA stylesheet, so give the sub-menu's parent the computed direction
+      // a browser would inherit from the wrapper.
+      subMenu.parentElement!.style.direction = direction;
+      component.handleMenuClick();
+      fixture.detectChanges();
+      await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+      return { wrapper, subMenu };
+    }
+
+    it("carries the opener's direction onto the sub-menu it moves to document.body", async () => {
+      const { wrapper, subMenu } = await openPortalledSubMenu('rtl');
+      try {
+        expect(subMenu.parentElement).toBe(document.body);
+        expect(subMenu.getAttribute('dir')).toBe('rtl');
+        component.handleMenuClick();
+        fixture.detectChanges();
+        expect(subMenu.parentElement).not.toBe(document.body);
+        expect(subMenu.hasAttribute('dir')).toBe(false);
+      } finally {
+        subMenu.remove();
+        wrapper.remove();
+      }
+    });
+  });
 });

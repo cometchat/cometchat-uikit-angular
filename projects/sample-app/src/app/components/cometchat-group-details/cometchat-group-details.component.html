@@ -90,9 +90,10 @@
           ></cometchat-avatar>
         </div>
         <div>
-          <div class="cometchat-group-details__content-title">{{ activeGroup.getName() }}</div>
+          <!-- dir="auto": a name keeps its own word order inside a right-to-left page (RTL). -->
+          <div class="cometchat-group-details__content-title" dir="auto">{{ activeGroup.getName() }}</div>
           <div class="cometchat-group-details__content-description">
-            {{ memberCount() }} {{ 'details_members' | translate }}
+            {{ memberCountLabel(memberCount()) }}
           </div>
         </div>
       </div>

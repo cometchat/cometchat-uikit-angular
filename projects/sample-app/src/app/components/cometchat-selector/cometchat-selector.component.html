@@ -60,6 +60,8 @@
       <div
         class="cometchat-selector__context-menu"
         role="menu"
+        tabindex="-1"
+        (keydown)="onContextMenuKeydown($event)"
       >
         @if (loggedInUserName()) {
           <div class="cometchat-selector__context-menu-user" role="menuitem">
@@ -88,6 +90,71 @@
           <span class="cometchat-selector__context-menu-icon cometchat-selector__context-menu-icon--saved" aria-hidden="true"></span>
           {{ 'selector_saved_messages' | translate }}
         </button>
+        <!--
+          Kit direction and Language open their choices in place. The two are separate settings:
+          the language decides <html dir> (set by the app), Kit direction only the kit's own layout.
+          Their labels read in the UI language's direction, so "Language: English" keeps its colon
+          after "Language" when the kit is right to left in an English app.
+        -->
+        <div class="cometchat-selector__context-menu-group" role="group" data-submenu="kit-direction" [attr.aria-label]="'kit_direction' | translate">
+          <button
+            class="cometchat-selector__context-menu-item"
+            role="menuitem"
+            aria-haspopup="true"
+            [attr.aria-expanded]="openSubmenu() === 'kit-direction'"
+            (click)="toggleSubmenu('kit-direction')"
+          >
+            <span
+              class="cometchat-selector__context-menu-icon"
+              [class.cometchat-selector__context-menu-icon--direction-ltr]="effectiveKitDirection === 'ltr'"
+              [class.cometchat-selector__context-menu-icon--direction-rtl]="effectiveKitDirection === 'rtl'"
+              aria-hidden="true"
+            ></span>
+            <span class="cometchat-selector__context-menu-label" [attr.dir]="direction(language)">{{ 'kit_direction' | translate }}: {{ 'kit_direction_' + kitDirection | translate }}</span>
+            <span class="cometchat-selector__context-menu-chevron" aria-hidden="true"></span>
+          </button>
+          @if (openSubmenu() === 'kit-direction') {
+            @for (direction of kitDirections; track direction) {
+              <button
+                class="cometchat-selector__context-menu-item cometchat-selector__context-menu-item--option"
+                role="menuitemradio"
+                [attr.aria-checked]="direction === kitDirection"
+                [class.cometchat-selector__context-menu-item--selected]="direction === kitDirection"
+                (click)="onKitDirection(direction)"
+              >
+                {{ 'kit_direction_' + direction | translate }}
+              </button>
+            }
+          }
+        </div>
+        <div class="cometchat-selector__context-menu-group" role="group" data-submenu="language" [attr.aria-label]="'language' | translate">
+          <button
+            class="cometchat-selector__context-menu-item"
+            role="menuitem"
+            aria-haspopup="true"
+            [attr.aria-expanded]="openSubmenu() === 'language'"
+            (click)="toggleSubmenu('language')"
+          >
+            <span class="cometchat-selector__context-menu-icon cometchat-selector__context-menu-icon--language" aria-hidden="true"></span>
+            <span class="cometchat-selector__context-menu-label" [attr.dir]="direction(language)">{{ 'language' | translate }}: <bdi [attr.lang]="optionLang(languageChoice)">{{ languageName(languageChoice) }}</bdi></span>
+            <span class="cometchat-selector__context-menu-chevron" aria-hidden="true"></span>
+          </button>
+          @if (openSubmenu() === 'language') {
+            <div class="cometchat-selector__context-menu-options">
+              @for (code of languages; track code) {
+                <button
+                  class="cometchat-selector__context-menu-item cometchat-selector__context-menu-item--option"
+                  role="menuitemradio"
+                  [attr.aria-checked]="code === languageChoice"
+                  [class.cometchat-selector__context-menu-item--selected]="code === languageChoice"
+                  (click)="onLanguage(code)"
+                >
+                  <bdi [attr.lang]="optionLang(code)">{{ languageName(code) }}</bdi>
+                </button>
+              }
+            </div>
+          }
+        </div>
         <button
           class="cometchat-selector__context-menu-item cometchat-selector__context-menu-item--danger"
           role="menuitem"

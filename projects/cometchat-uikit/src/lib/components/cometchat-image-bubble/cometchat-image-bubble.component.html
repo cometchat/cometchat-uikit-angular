@@ -144,7 +144,8 @@
         [attr.aria-label]="overflowAriaLabel"
         [style.background-image]="'url(' + (attachments[3].displayUrl ?? attachments[3].url) + ')'">
         <div class="cometchat-image-bubble__overflow-overlay">
-          <span class="cometchat-image-bubble__overflow-text" aria-hidden="true">
+          <!-- dir="ltr": "+3" keeps its sign in front in RTL, as the reactions' "+N" does. -->
+          <span class="cometchat-image-bubble__overflow-text" aria-hidden="true" dir="ltr">
             {{ getOverflowText() }}
           </span>
         </div>

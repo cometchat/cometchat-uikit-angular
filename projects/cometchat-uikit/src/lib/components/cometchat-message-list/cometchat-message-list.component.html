@@ -296,7 +296,7 @@
              role="status"
              aria-live="polite"
              [attr.aria-label]="(markedAsUnreadCount() || newMessagesCount() || unreadCount()) + ' unread messages'">
-          {{ markedAsUnreadCount() || newMessagesCount() || unreadCount() }}
+          {{ formatCount(markedAsUnreadCount() || newMessagesCount() || unreadCount()) }}
         </div>
       }
       <cometchat-button

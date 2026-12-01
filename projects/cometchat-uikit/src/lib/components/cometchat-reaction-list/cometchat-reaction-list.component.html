@@ -28,7 +28,7 @@
           <span 
             class="cometchat-reaction-list__tabs-tab-count"
             [class.cometchat-reaction-list__tabs-tab-count-active]="selectedEmoji() === null">
-            {{ totalReactionCount() }}
+            {{ formatCount(totalReactionCount()) }}
           </span>
         </button>
 
@@ -50,7 +50,7 @@
             <span 
               class="cometchat-reaction-list__tabs-tab-count"
               [class.cometchat-reaction-list__tabs-tab-count-active]="selectedEmoji() === emoji">
-              {{ getEmojiCount(emoji) }}
+              {{ formatCount(getEmojiCount(emoji)) }}
             </span>
           </button>
         }

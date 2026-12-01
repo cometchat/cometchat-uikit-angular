@@ -25,6 +25,8 @@ import { MessageBubbleAlignment, Placement } from '../../Enums/Enums';
 import { LiveAnnouncerService } from '../../services/live-announcer.service';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 import { getMaxVisibleEmojis } from './cometchat-reactions.utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { formatCount } from '../../utils/bidi-text';
 
 export { getMaxVisibleEmojis };
 
@@ -34,6 +36,7 @@ export { getMaxVisibleEmojis };
  */
 @Component({
   selector: 'cometchat-reactions',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatPopoverComponent, CometChatReactionInfoComponent, CometChatReactionListComponent, TranslatePipe],
   templateUrl: './cometchat-reactions.component.html',
@@ -45,6 +48,9 @@ export class CometChatReactionsComponent implements AfterViewInit, OnDestroy, On
   @Input() alignment: MessageBubbleAlignment = MessageBubbleAlignment.left;
   @Input() reactionsRequestBuilder?: CometChat.ReactionsRequestBuilder;
   @Input() hoverDebounceTime = 500;
+
+  /** Counts in the UI locale's digits ("٢" in Arabic). */
+  protected readonly formatCount = formatCount;
 
   @Output() reactionClick = new EventEmitter<{ reaction: CometChat.ReactionCount; message: CometChat.BaseMessage; }>();
   @Output() reactionListItemClick = new EventEmitter<{ reaction: CometChat.Reaction; message: CometChat.BaseMessage; }>();

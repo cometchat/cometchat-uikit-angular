@@ -594,7 +594,7 @@
 
 /* Message Type Icons (emojis are inline) */
 .cometchat-conversations__subtitle-text::before {
-  margin-right: var(--cometchat-conversations-subtitle-icon-margin-right, var(--cometchat-margin-1, 4px));
+  margin-inline-end: var(--cometchat-conversations-subtitle-icon-margin-right, var(--cometchat-margin-1, 4px));
 }
 
 /* ==================== Trailing View Section (Task 11) ==================== */
@@ -606,7 +606,7 @@
   align-items: flex-end;
   justify-content: center;
   flex-shrink: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   transition: var(--cometchat-conversations-context-menu-transition);
 }
 
@@ -702,7 +702,7 @@
 /* Context Menu Container */
 .cometchat-conversations__context-menu-section {
   position: absolute;
-  right: var(--cometchat-spacing-4);
+  inset-inline-end: var(--cometchat-spacing-4);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -843,7 +843,7 @@
 
 /* Ensure proper spacing when selection controls are present */
 .cometchat-conversations__list-item--with-selection {
-  padding-left: var(--cometchat-conversations-item-selection-padding-left, var(--cometchat-padding-2, 8px));
+  padding-inline-start: var(--cometchat-conversations-item-selection-padding-left, var(--cometchat-padding-2, 8px));
 }
 
 /* ==================== Error State View (Task 17) ==================== */
@@ -989,7 +989,7 @@
 /* Pinned Modifier (Future Enhancement) */
 .cometchat-conversations__list-item--pinned {
   background-color: var(--cometchat-conversations-item-background-pinned, var(--cometchat-background-color-02, #F5F5F5));
-  border-left: var(--cometchat-conversations-item-pinned-border-width, 3px) solid var(--cometchat-conversations-item-pinned-border-color, var(--cometchat-primary-color, #6852D6));
+  border-inline-start: var(--cometchat-conversations-item-pinned-border-width, 3px) solid var(--cometchat-conversations-item-pinned-border-color, var(--cometchat-primary-color, #6852D6));
 }
 
 /* Archived Modifier (Future Enhancement) */
@@ -1285,7 +1285,7 @@
 .cometchat-conversations__focus-trap {
   position: fixed;
   top: var(--cometchat-conversations-focus-trap-top, 0);
-  left: var(--cometchat-conversations-focus-trap-left, 0);
+  inset-inline-start: var(--cometchat-conversations-focus-trap-left, 0);
   width: var(--cometchat-conversations-focus-trap-width, 1px);
   height: var(--cometchat-conversations-focus-trap-height, 1px);
   opacity: var(--cometchat-conversations-focus-trap-opacity, 0);
@@ -1394,8 +1394,8 @@ Usage Example:
 .cometchat-conversations__dialog-overlay {
   position: absolute;
   top: var(--cometchat-conversations-dialog-overlay-top, 0);
-  left: var(--cometchat-conversations-dialog-overlay-left, 0);
-  right: var(--cometchat-conversations-dialog-overlay-right, 0);
+  inset-inline-start: var(--cometchat-conversations-dialog-overlay-left, 0);
+  inset-inline-end: var(--cometchat-conversations-dialog-overlay-right, 0);
   bottom: var(--cometchat-conversations-dialog-overlay-bottom, 0);
   display: flex;
   align-items: center;

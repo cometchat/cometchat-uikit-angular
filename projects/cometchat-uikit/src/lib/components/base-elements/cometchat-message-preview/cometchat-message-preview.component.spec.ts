@@ -14,7 +14,7 @@
  * Validates: Requirements 1.1, 1.2, 1.3, 2.1, 2.2, 2.4, 3.1, 3.2, 3.5,
  *            14.4, 14.5, 15.7
  */
-import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, TemplateRef, ViewChild } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ensureSdkReady, sdkCleanup } from '../../../testing';
@@ -194,6 +194,36 @@ describe('CometChatMessagePreviewComponent', () => {
   // ---------------------------------------------------------------------------
   // Input Bindings
   // ---------------------------------------------------------------------------
+  describe('Quoted text direction (RTL)', () => {
+    it('reads a quote with no letters left to right, so "123 + 456 = 579" is not reversed', () => {
+      el.setAttribute('dir', 'rtl');
+      component.message = createMockMessage({ text: '123 + 456 = 579' });
+      fixture.detectChanges();
+      expect(getSubtitleText()?.textContent?.trim()).toBe('123 + 456 = 579');
+      expect(getSubtitleText()?.getAttribute('dir')).toBe('ltr');
+    });
+
+    it('still gives a quote with letters its own direction', () => {
+      component.message = createMockMessage({ text: 'مرحبا 123' });
+      fixture.detectChanges();
+      expect(getSubtitleText()?.getAttribute('dir')).toBe('rtl');
+    });
+
+    it('builds the quoted text once per check for its text and direction, not again through previewDir', () => {
+      component.message = createMockMessage({ text: 'مرحبا 123' });
+      fixture.detectChanges();
+      const textReads = vi.spyOn(component, 'messageContentPreview', 'get');
+      const dirReads = vi.spyOn(component, 'previewDir', 'get');
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+      // One read for the subtitle span (its text and its dir), one for the container's aria-label.
+      expect(textReads).toHaveBeenCalledTimes(2);
+      expect(dirReads).not.toHaveBeenCalled();
+      expect(getSubtitleText()?.getAttribute('dir')).toBe('rtl');
+      expect(getSubtitleText()?.textContent?.trim()).toBe('مرحبا 123');
+    });
+  });
+
   describe('Input Bindings', () => {
     it('should accept message input and reflect senderName', () => {
       component.message = createMockMessage({ senderName: 'Alice' });
@@ -738,6 +768,27 @@ describe('CometChatMessagePreviewComponent', () => {
   // ---------------------------------------------------------------------------
   // Edge Cases
   // ---------------------------------------------------------------------------
+  describe('RTL mirrored media icon (NG2.1)', () => {
+    it.each([
+      ['video', true],
+      ['image', false],
+      ['audio', false],
+      ['file', false],
+    ])('a %s message icon mirrors: %s', (type, mirrored) => {
+      component.message = createMockMessage({ type });
+      fixture.detectChanges();
+      const icon = el.querySelector('.cometchat-message-preview__subtitle-icon');
+      expect(icon).not.toBeNull();
+      expect(icon!.classList.contains('cometchat-icon--mirror')).toBe(mirrored);
+    });
+
+    it('never mirrors the close button', () => {
+      component.message = createMockMessage({ type: 'video' });
+      fixture.detectChanges();
+      expect(el.querySelector('.cometchat-message-preview__close')?.classList).not.toContain('cometchat-icon--mirror');
+    });
+  });
+
   describe('Edge Cases', () => {
     it('should not throw when created with no inputs', () => {
       expect(() => fixture.detectChanges()).not.toThrow();

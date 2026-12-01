@@ -18,6 +18,8 @@ import {
   createUser,
   updateUser,
 } from './cometchat-uikit.utils';
+import { setGlobalLayoutDirection } from './utils/layout-direction';
+import type { CometChatLayoutDirection } from './utils/layout-direction';
 
 // Re-export types for backward compatibility
 export type { CometChatUiKitWindow } from './cometchat-uikit.types';
@@ -90,6 +92,8 @@ export class CometChatUIKit {
     CometChatUIKit._uiKitSettings = uiKitSettings;
     // Plain developer path — the Calls SDK must go through plain init() too.
     CometChatUIKit._cometChatSettings = null;
+    // Before any await, so components created while init runs see it.
+    setGlobalLayoutDirection(uiKitSettings?.getLayoutDirection?.() ?? 'auto');
     if (!CometChatUIKit.checkAuthSettings()) return undefined;
     const builder = new CometChat.AppSettingsBuilder();
     if (uiKitSettings!.getRoles()) { builder.subscribePresenceForRoles(uiKitSettings!.getRoles()!); }
@@ -111,7 +115,7 @@ export class CometChatUIKit {
     if (CometChat.setSource) { CometChat.setSource('uikit-v5', 'web', 'angular'); }
     CometChatLocalize.setCurrentLanguage(CometChatLocalize.getBrowserLanguage());
     return new Promise((resolve, reject) => {
-      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.3.0' };
+      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.4.0' };
       CometChat.init(uiKitSettings?.appId, appSettings)
         .then(() => {
           OfflineHub.getInstance().start();
@@ -211,7 +215,7 @@ export class CometChatUIKit {
     // This is the SDK's file-based init path which sets
     // integrationSource = "ai-agent" for telemetry.
     return new Promise((resolve, reject) => {
-      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.3.0' };
+      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.4.0' };
 
       // `chatSDK.offline` (from the file or `offlineConfig`) reaches the SDK here.
       CometChat.initFromSettings(settings)
@@ -235,6 +239,21 @@ export class CometChatUIKit {
           return reject(error);
         });
     });
+  }
+
+  // ── Layout direction ──────────────────────────────────────────────────────
+
+  /**
+   * Changes the global layout direction after init.
+   *
+   * Applies to components created afterwards; components already on screen
+   * keep their direction until they are created again (reopen the screen).
+   * A component's own `layoutDirection` input still overrides it.
+   *
+   * @param direction - `'auto'` (follow the app), `'ltr'` or `'rtl'`.
+   */
+  static setLayoutDirection(direction: CometChatLayoutDirection): void {
+    setGlobalLayoutDirection(direction);
   }
 
   static isInitialized(): boolean {

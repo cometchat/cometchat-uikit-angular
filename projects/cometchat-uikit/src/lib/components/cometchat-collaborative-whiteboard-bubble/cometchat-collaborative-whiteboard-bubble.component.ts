@@ -42,9 +42,11 @@ import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-l
 import { MessageBubbleAlignment } from '../../Enums/Enums';
 import { getThemeMode } from '../../utils/util';
 import { extractExtensionUrl } from '../../utils/extension-url-extractor';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 @Component({
   selector: 'cometchat-collaborative-whiteboard-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-collaborative-whiteboard-bubble.component.html',
   styleUrls: ['./cometchat-collaborative-whiteboard-bubble.component.css'],

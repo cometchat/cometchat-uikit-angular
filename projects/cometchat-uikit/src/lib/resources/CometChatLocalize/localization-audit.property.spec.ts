@@ -2,7 +2,7 @@
  * Property-Based Tests for UIKit Localization Audit
  *
  * These tests validate that the 9 new localization keys added by the
- * localization audit exist in all 19 language translation files.
+ * localization audit exist in all 20 language translation files.
  *
  * @see Design Document: Correctness Properties
  */
@@ -10,6 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 
+import ar from './resources/ar/translation.json';
 import de from './resources/de/translation.json';
 import enGb from './resources/en-gb/translation.json';
 import enUs from './resources/en-us/translation.json';
@@ -30,8 +31,9 @@ import tr from './resources/tr/translation.json';
 import zh from './resources/zh/translation.json';
 import zhTw from './resources/zh-tw/translation.json';
 
-/** All 19 language files keyed by language code */
+/** All 20 language files keyed by language code */
 const languageFiles: Record<string, Record<string, string>> = {
+  ar,
   de,
   'en-gb': enGb,
   'en-us': enUs,
@@ -75,13 +77,13 @@ const testConfig = { numRuns: 100 };
  * Feature: uikit-localization-audit, Property 1: Translation key parity across all language files
  *
  * For any audit key present in en-us/translation.json, that key must also exist
- * in every other language's translation.json file (all 19 files), and no language
+ * in every other language's translation.json file (all 20 files), and no language
  * file should be missing any of the audit keys.
  *
  * **Validates: Requirements 3.3, 6.6, 6.7**
  */
 describe('Feature: uikit-localization-audit, Property 1: Translation key parity across all language files', () => {
-  it('should have every audit key present in all 19 language files', () => {
+  it('should have every audit key present in all 20 language files', () => {
     fc.assert(
       fc.property(fc.constantFrom(...auditKeys), fc.constantFrom(...languageCodes), (key, lang) => {
         const translations = languageFiles[lang];
@@ -161,6 +163,7 @@ import { CometChatLocalize } from './cometchat-localize';
  * internal language codes (mixed case) used in the translations map.
  */
 const jsonToInternalLangCode: Record<string, string> = {
+  ar: 'ar',
   de: 'de',
   'en-gb': 'en-GB',
   'en-us': 'en-US',

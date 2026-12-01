@@ -55,6 +55,7 @@ import {
   isInteractiveTarget,
 } from '../../utils/pin-save-utils';
 import { States } from '../../Enums/Enums';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatPinnedMessages — the pinned messages of ONE conversation, newest pin
@@ -66,6 +67,7 @@ import { States } from '../../Enums/Enums';
  */
 @Component({
   selector: 'cometchat-pinned-messages',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CometChatPinSaveConfirmDialogComponent,

@@ -4,7 +4,7 @@
  *
  * Three review rounds each found a locale-specific defect that the per-feature
  * tests missed, because each was written for the case being fixed. This runs
- * the whole matrix — the 19 bundled locales plus 39 region tags — through the
+ * the whole matrix — the 20 bundled locales plus 39 region tags — through the
  * real `CometChatLocalize` and asserts the output is actually usable.
  *
  * Defects this would have caught, in the order they were found by hand:
@@ -25,7 +25,7 @@ const REGION_TAGS = [
   'es-ES', 'es-MX', 'es-AR', 'pt-BR', 'pt-PT', 'it-IT',
   'nl-NL', 'nl-BE', 'sv-SE', 'ru-RU', 'ja-JP', 'ko-KR',
   'zh-CN', 'zh-TW', 'zh-HK', 'hi-IN', 'tr-TR', 'hu-HU',
-  'lt-LT', 'ms-MY',
+  'lt-LT', 'ms-MY', 'ar-SA', 'ar-EG', 'ar-AE',
 ];
 
 /** Locales with no bundle at all — these legitimately fall back to English. */
@@ -221,6 +221,16 @@ describe('locale matrix', () => {
     expect(CometChatLocalize.hasCustomCalendarObject()).toBe(false);
     CometChatLocalize.setGlobalCalendarObject({ today: 'YYYY' });
     expect(CometChatLocalize.hasCustomCalendarObject()).toBe(true);
+    CometChatLocalize.init({ language: 'en-US', fallbackLanguage: 'en-US' });
+  });
+
+  it('resolves a region-tagged Arabic code to the Arabic bundle, read right to left', () => {
+    for (const tag of ['ar', 'ar-SA', 'ar-EG', 'ar-AE', 'ar-MA']) {
+      CometChatLocalize.init({ language: tag, fallbackLanguage: 'en-US' });
+      expect(CometChatLocalize.getCurrentLanguage(), tag).toBe('ar');
+      expect(CometChatLocalize.getLocalizedString('yesterday'), tag).toBe('أمس');
+      expect(CometChatLocalize.getDirection(), tag).toBe('rtl');
+    }
     CometChatLocalize.init({ language: 'en-US', fallbackLanguage: 'en-US' });
   });
 

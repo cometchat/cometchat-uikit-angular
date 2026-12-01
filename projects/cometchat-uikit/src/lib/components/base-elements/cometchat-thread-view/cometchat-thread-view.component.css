@@ -78,7 +78,7 @@
   width: var(--cometchat-thread-view-panel-width, 100%);
   height: var(--cometchat-thread-view-panel-height, 100%);
   background: var(--cometchat-thread-view-panel-background, var(--cometchat-background-color-01, #FFFFFF));
-  border-left: var(--cometchat-thread-view-panel-border-left, 1px solid var(--cometchat-border-color-light, #E8E8E8));
+  border-inline-start: var(--cometchat-thread-view-panel-border-left, 1px solid var(--cometchat-border-color-light, #E8E8E8));
   padding: var(--cometchat-thread-view-panel-padding, 0);
   cursor: var(--cometchat-thread-view-panel-cursor, default);
   user-select: var(--cometchat-thread-view-panel-user-select, auto);

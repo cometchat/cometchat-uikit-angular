@@ -16,6 +16,7 @@ import {
   getNextIndex,
   NavigationDirection,
 } from '../../../utils/keyboard-utils';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
 
 /**
  * CometChatRadioButton is a generic component for radio button input.
@@ -23,6 +24,7 @@ import {
  */
 @Component({
   selector: 'cometchat-radio-button',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
@@ -126,8 +128,8 @@ export class CometChatRadioButtonComponent implements ControlValueAccessor, OnIn
       return;
     }
 
-    // Handle Arrow keys for group navigation
-    const direction = getNavigationDirection(event);
+    // Handle Arrow keys for group navigation (left/right follow the layout direction)
+    const direction = getNavigationDirection(event, target);
     if (direction) {
       event.preventDefault();
       this.navigateToNextRadio(target, direction);

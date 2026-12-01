@@ -102,6 +102,16 @@ describe('CometChatAvatarComponent', () => {
       expect(text?.textContent?.trim()).toBe('BS');
     });
 
+    // RTL: "Research & Development" showed "&R" in a right-to-left layout. The initials take the
+    // direction of their own first letter, so they keep their order.
+    it('gives the initials their own direction (dir="auto")', () => {
+      fixture.componentRef.setInput('name', 'Research & Development');
+      fixture.detectChanges();
+      const text = el.querySelector('.cometchat-avatar__text');
+      expect(text?.textContent?.trim()).toBe('R&');
+      expect(text?.getAttribute('dir')).toBe('auto');
+    });
+
     it('should handle null-like empty string for image gracefully', () => {
       component.image = '';
       fixture.detectChanges();

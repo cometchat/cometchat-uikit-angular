@@ -1,4 +1,5 @@
 import en from './en.json';
+import ar from './ar.json';
 import de from './de.json';
 import es from './es.json';
 import fr from './fr.json';
@@ -24,6 +25,7 @@ import zhTw from './zh-tw.json';
 export const sampleAppTranslations: Record<string, Record<string, string>> = {
   'en-US': en,
   'en-GB': en,
+  'ar': ar,
   'de': de,
   'es': es,
   'fr': fr,

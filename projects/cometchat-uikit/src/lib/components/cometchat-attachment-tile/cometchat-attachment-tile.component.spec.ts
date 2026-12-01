@@ -382,6 +382,18 @@ describe('CometChatAttachmentTileComponent', () => {
     expect(el.querySelector('[data-testid="attachment-tile-retry"]')).toBeNull();
   });
 
+  // RTL: the player stays left to right in every layout (NG4.1); a failed or rejected card has no
+  // player, only its status line, so it follows the layout like the file card.
+  it.each([
+    ['uploaded', 'ltr'],
+    ['uploading', 'ltr'],
+    ['failed', null],
+    ['rejected', null],
+  ] as const)('%s audio card dir: %s', (status, dir) => {
+    render(audioTile({ status, uploadProgress: 30 }));
+    expect(el.querySelector('.cometchat-attachment-tile__card--audio')?.getAttribute('dir')).toBe(dir);
+  });
+
   it('uploading audio keeps the seek bar and time visible under the ring', () => {
     render(audioTile({ status: 'uploading', uploadProgress: 30 }));
     expect(el.querySelector('.cometchat-attachment-tile__audio-bar')).toBeTruthy();

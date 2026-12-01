@@ -11,7 +11,7 @@
 .cometchat-popover__overlay {
   position: fixed;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   width: 100vw;
   height: 100vh;
   z-index: var(--cometchat-popover-overlay-z-index, 999);
@@ -28,6 +28,9 @@
   padding: var(--cometchat-popover-content-padding, 0);
   max-width: var(--cometchat-popover-content-max-width, 300px);
   max-height: var(--cometchat-popover-content-max-height, calc(100vh - 20px));
+  /* None by default, as in the React kit. The content scrolls (overflow: auto), so a raised
+     surface inside it can't draw its own shadow past the box; it sets this one instead. */
+  box-shadow: var(--cometchat-popover-content-box-shadow, none);
   overflow: auto;
   word-wrap: break-word;
   /* Start hidden until position is calculated */

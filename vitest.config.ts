@@ -65,7 +65,6 @@ export default defineConfig({
         '**/cometchat-message-bubble.aria-utils.ts',
         '**/cometchat-message-composer.toolbar-utils.ts',
         '**/cometchat-message-bubble.call-utils.ts',
-        '**/cometchat-message-header.typing-utils.ts',
         '**/cometchat-conversations.keyboard.ts',
         '**/cometchat-groups.utils.ts',
         '**/cometchat-users.section-utils.ts',

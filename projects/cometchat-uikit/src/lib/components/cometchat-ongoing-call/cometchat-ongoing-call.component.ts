@@ -27,6 +27,7 @@ import { CallWorkflow } from '../../Enums/Enums';
 import { CallAnnouncerService } from '../../services/call-announcer.service';
 import { handleCallError } from '../../utils/call-error-handler';
 import { CometChatUIKitCalls } from '../../CometChatCalls';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatOngoingCallComponent renders a full-screen container into which
@@ -50,6 +51,7 @@ import { CometChatUIKitCalls } from '../../CometChatCalls';
  */
 @Component({
   selector: 'cometchat-ongoing-call',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,

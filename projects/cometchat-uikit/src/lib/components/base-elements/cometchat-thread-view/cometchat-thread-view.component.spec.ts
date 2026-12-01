@@ -409,6 +409,20 @@ describe('CometChatThreadViewComponent', () => {
         expect(component.replyCountText).toBe(`5 ${plural}`);
       });
 
+      it("uses Arabic's plural forms, and 999+ takes the form of 999", () => {
+        CometChatLocalize.setCurrentLanguage('ar');
+        try {
+          component.replyCount = 2;
+          expect(component.replyCountText).toBe('ردّان');
+          component.replyCount = 5;
+          expect(component.replyCountText).toBe('٥ ردود');
+          component.replyCount = 1500;
+          expect(component.replyCountText).toBe('٩٩٩+ ردًا');
+        } finally {
+          CometChatLocalize.setCurrentLanguage('en-US');
+        }
+      });
+
       it('should update when replyCount changes', () => {
         component.replyCount = 1;
         fixture.detectChanges();

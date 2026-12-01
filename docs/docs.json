@@ -68,6 +68,7 @@
         "pages": [
           "customization/theming",
           "customization/localization",
+          "customization/right-to-left",
           "customization/global-config",
           "sound-manager"
         ]

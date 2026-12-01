@@ -1,0 +1,18 @@
+/*
+ * Right-to-left: directional icons (RTL plan NG2.1)
+ *
+ * Icons that point a direction (back/forward arrows, sideways chevrons, send, reply,
+ * call-direction arrows, videocam, content_copy, chat, sticky_note_2) mirror in RTL.
+ * Media controls, a bare handset, mic, attach, emoji, close, search, ticks, pin, file
+ * types, logos and flags never do. The kit adds the class to its own directional icons
+ * (utils/mirrored-icons.ts).
+ *
+ * - :dir(rtl), so an icon inside a component set to ltr in an RTL page stays as drawn.
+ * - The individual `scale` property, not `transform`, so the flip composes with any
+ *   transform the icon already has (a hover scale, a translate) instead of replacing it.
+ * - Global (imported by css-variables.css), so it reaches every component whatever its
+ *   view encapsulation.
+ */
+.cometchat-icon--mirror:dir(rtl) {
+  scale: -1 1;
+}

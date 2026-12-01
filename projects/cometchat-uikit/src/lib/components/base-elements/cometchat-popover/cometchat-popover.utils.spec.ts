@@ -18,6 +18,8 @@ import {
   calculateParentPosition,
   calculateNoParentHeightPosition,
   getFocusableElements,
+  verticalRoom,
+  placementInsideContainer,
 } from './cometchat-popover.utils';
 
 /** A DOMRect-shaped literal; these utils only read geometry. */
@@ -468,6 +470,27 @@ describe('calculateNoParentHeightPosition', () => {
     expect(px(pos['left'])).toBe(parent.right - W - 10);
   });
 
+  it("align 'start' lines up with the trigger's left edge in LTR and its right edge in RTL", () => {
+    const r = rect({ top: 300, left: 300, width: 40 });
+    const ltr = calculateNoParentHeightPosition(r, W, H, parent, Placement.bottom, 'start', false);
+    const rtl = calculateNoParentHeightPosition(r, W, H, parent, Placement.bottom, 'start', true);
+    expect(px(ltr['left'])).toBe(300);
+    expect(px(rtl['left'])).toBe(340 - W);
+    // Centred by default, as before.
+    expect(px(calculateNoParentHeightPosition(r, W, H, parent, Placement.bottom)['left'])).toBe(270);
+  });
+
+  it("align 'start' still keeps the popover inside the parent", () => {
+    const nearRight = rect({ top: 300, left: 560, width: 40 });
+    expect(
+      px(calculateNoParentHeightPosition(nearRight, W, H, parent, Placement.bottom, 'start', false)['left'])
+    ).toBe(parent.right - W - 10);
+    const nearLeft = rect({ top: 300, left: 0, width: 40 });
+    expect(
+      px(calculateNoParentHeightPosition(nearLeft, W, H, parent, Placement.bottom, 'start', true)['left'])
+    ).toBe(parent.left + 10);
+  });
+
   it('omits top for a side placement but still sets left', () => {
     const pos = calculateNoParentHeightPosition(rect(), W, H, parent, Placement.left);
     expect(pos['top']).toBeUndefined();
@@ -528,5 +551,129 @@ describe('getFocusableElements', () => {
   it('finds nested focusables', () => {
     const el = container('<div><span><button>deep</button></span></div>');
     expect(getFocusableElements(el)).toHaveLength(1);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// ENG-41607: a popover above or below its trigger stays inside the window
+// ---------------------------------------------------------------------------
+
+describe('verticalRoom', () => {
+  it('is the space above the trigger, less the gap and a 10px margin, for top', () => {
+    expect(verticalRoom(rect({ top: 855 }), Placement.top)).toBe(855 - 10 - 10);
+  });
+
+  it('is the space below the trigger for bottom', () => {
+    const r = rect({ top: 100, height: 20 });
+    expect(verticalRoom(r, Placement.bottom)).toBe(window.innerHeight - 120 - 10 - 10);
+  });
+
+  it('honours a custom offset', () => {
+    expect(verticalRoom(rect({ top: 400 }), Placement.top, 5)).toBe(400 - 5 - 10);
+  });
+
+  it('is null for a side placement', () => {
+    expect(verticalRoom(rect({ top: 400 }), Placement.left)).toBeNull();
+    expect(verticalRoom(rect({ top: 400 }), Placement.right)).toBeNull();
+  });
+
+  it('is null when there is too little room to cap to', () => {
+    expect(verticalRoom(rect({ top: 60 }), Placement.top)).toBeNull();
+  });
+});
+
+describe('a menu taller than the room on its side (ENG-41607)', () => {
+  // The composer's attachment menu: 7 options, 392px, above a button near the window's bottom.
+  const TALL = 392;
+  const W = 245;
+
+  it('opens above in full when it fits, with the cap above its height', () => {
+    const r = rect({ top: 855, left: 457, width: 24, height: 24 });
+    const pos = calculateViewportPosition(r, TALL, W, Placement.top);
+    expect(px(pos['top'])).toBe(855 - TALL - 10);
+    expect(pos['maxHeight']).toBe('min(var(--cometchat-popover-content-max-height, calc(100vh - 20px)), 835px)');
+  });
+
+  it('is capped to the room above and placed 10px from the top, so it never covers its trigger', () => {
+    const r = rect({ top: 357, left: 20, width: 24, height: 24 });
+    const pos = calculateViewportPosition(r, TALL, W, Placement.top);
+    expect(pos['maxHeight']).toContain('337px');
+    expect(px(pos['top'])).toBe(10);
+    expect(px(pos['top']) + 337 + 10).toBe(r.top);
+  });
+
+  it('is capped to the room below for a bottom placement', () => {
+    const r = rect({ top: window.innerHeight - 200, height: 20 });
+    const pos = calculateViewportPosition(r, TALL, W, Placement.bottom);
+    expect(px(pos['top'])).toBe(r.bottom + 10);
+    expect(pos['maxHeight']).toContain(`${window.innerHeight - r.bottom - 20}px`);
+  });
+
+  it('gets no cap beside its trigger, where the side placement already keeps it on screen', () => {
+    const pos = calculateViewportPosition(rect({ top: 300, left: 600 }), TALL, W, Placement.left);
+    expect(pos['maxHeight']).toBeUndefined();
+  });
+
+  it('gets no cap when the room is a sliver', () => {
+    const pos = calculateViewportPosition(rect({ top: 5, left: 300 }), TALL, W, Placement.top);
+    expect(pos['maxHeight']).toBeUndefined();
+  });
+
+  it('is capped the same way inside a parent container', () => {
+    const parent = rect({ top: 0, left: 444, bottom: 900, right: 1440 });
+    const r = rect({ top: 357, left: 457, width: 24, height: 24 });
+    const pos = calculateParentPosition(r, TALL, W, parent, Placement.top, false, null, false, true, false);
+    expect(pos['maxHeight']).toContain('337px');
+    expect(px(pos['top'])).toBe(10);
+    const below = calculateParentPosition(rect({ top: 100, left: 457 }), TALL, W, parent, Placement.bottom, false, null, false, true, false);
+    expect(below['maxHeight']).toContain(`${window.innerHeight - 120 - 20}px`);
+  });
+
+  it('stays below its trigger, capped, when kept inside its parent vertically', () => {
+    // A short window: 392px doesn't fit below, but the room left after capping does.
+    const parent = rect({ top: 0, left: 444, bottom: window.innerHeight, right: 1440 });
+    const r = rect({ top: window.innerHeight - 290, left: 457, width: 24, height: 24 });
+    const room = window.innerHeight - r.bottom - 20;
+    const pos = calculateParentPosition(r, TALL, W, parent, Placement.bottom, false, null, false, true, true);
+    expect(pos['maxHeight']).toContain(`${room}px`);
+    expect(px(pos['top'])).toBe(r.bottom + 10);
+    expect(px(pos['top']) + room).toBeLessThanOrEqual(parent.bottom);
+  });
+
+  it('is still pulled inside its parent when it is not capped', () => {
+    // Not capped (the room below is a sliver), so its own height keeps it inside, as before.
+    const parent = rect({ top: 0, left: 444, bottom: window.innerHeight, right: 1440 });
+    const r = rect({ top: window.innerHeight - 50, left: 457, width: 24, height: 24 });
+    const pos = calculateParentPosition(r, TALL, W, parent, Placement.bottom, false, null, false, true, true);
+    expect(pos['maxHeight']).toBeUndefined();
+    expect(px(pos['top'])).toBe(parent.bottom - TALL);
+  });
+});
+
+describe('placementInsideContainer', () => {
+  const W = 245;
+  // The single-line composer: the attach button sits at the container's start edge.
+  const parent = rect({ top: 0, left: 444, bottom: 420, right: 1440 });
+
+  it('keeps top and bottom as they are', () => {
+    const r = rect({ top: 375, left: 457 });
+    expect(placementInsideContainer(r, W, parent, Placement.top)).toBe(Placement.top);
+    expect(placementInsideContainer(r, W, parent, Placement.bottom)).toBe(Placement.bottom);
+  });
+
+  it('keeps a side placement that fits inside the container', () => {
+    const r = rect({ top: 375, left: 1395 });
+    expect(placementInsideContainer(r, W, parent, Placement.left)).toBe(Placement.left);
+    expect(placementInsideContainer(rect({ top: 375, left: 457 }), W, parent, Placement.right)).toBe(Placement.right);
+  });
+
+  it('opens above instead of beside a trigger at the container edge, when above has more room', () => {
+    const r = rect({ top: window.innerHeight - 45, left: 457, width: 24, height: 24 });
+    expect(placementInsideContainer(r, W, parent, Placement.left)).toBe(Placement.top);
+  });
+
+  it('opens below instead when below has more room', () => {
+    const r = rect({ top: 20, left: 1420, width: 24, height: 24 });
+    expect(placementInsideContainer(r, W, parent, Placement.right)).toBe(Placement.bottom);
   });
 });

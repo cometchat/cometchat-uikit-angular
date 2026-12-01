@@ -24,10 +24,11 @@
   --cometchat-confirm-dialog-icon-wrapper-display: none;
   /* Text runs along the leading edge, not centred. `stretch` lets the content
      block fill the dialog so the left edge lands on the padding rather than
-     wherever the longest line happens to centre. `start` rather than `left`
-     keeps it correct under RTL. The button row is unchanged — its children are
+     wherever the longest line happens to centre. The leading edge is set by
+     direction below. The button row is unchanged — its children are
      already `flex: 1`, so they stay equal-width side by side. */
   --cometchat-confirm-dialog-align-items: stretch;
+  /* Fallback for browsers without :dir() (Chrome < 120, Safari < 16.4), as before RTL support. */
   --cometchat-confirm-dialog-title-text-align: start;
   --cometchat-confirm-dialog-description-text-align: start;
 
@@ -44,4 +45,17 @@
   --cometchat-confirm-dialog-submit-button-background: var(--cometchat-primary-color);
   --cometchat-confirm-dialog-submit-button-background-hover: var(--cometchat-primary-color);
   --cometchat-confirm-dialog-submit-button-background-active: var(--cometchat-primary-color);
+}
+
+/* The title and text read in the UI language's direction (styles/text-direction.css), so
+   `start` would be the language's start: an English title would sit on the left in RTL. The
+   leading edge is the layout's (RTL). */
+.cometchat-pin-save-confirm-dialog:dir(ltr) {
+  --cometchat-confirm-dialog-title-text-align: left;
+  --cometchat-confirm-dialog-description-text-align: left;
+}
+
+.cometchat-pin-save-confirm-dialog:dir(rtl) {
+  --cometchat-confirm-dialog-title-text-align: right;
+  --cometchat-confirm-dialog-description-text-align: right;
 }

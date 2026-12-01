@@ -12,7 +12,10 @@
 
     <!-- First Audio (Always Visible) -->
     @if (attachments.length > 0) {
+      <!-- The player stays left-to-right in every layout direction (RTL plan NG4.1, QA row 31):
+           play/pause, waveform, download and time read LTR; the bubble around it still mirrors. -->
       <div
+        dir="ltr"
         class="cometchat-audio-bubble__audio-item"
         [class.cometchat-audio-bubble__audio-item--loading]="getAudioState(0).isLoading"
         [class.cometchat-audio-bubble__audio-item--error]="getAudioState(0).hasError"
@@ -147,6 +150,8 @@
 
     <!-- Expand Indicator (Multiple Audios, Collapsed) -->
     <!-- @see Requirements 10.9 -->
+    <!-- "+N" reads plus-first in every layout direction, like the image, video and reaction
+         counters, so the button is left to right. -->
     @if (attachments.length > 1 && !isExpanded) {
       <button
         #expandIndicator
@@ -156,8 +161,9 @@
         (keydown)="onExpandCollapseKeydown($event)"
         [attr.aria-label]="getExpandAriaLabel()"
         [attr.aria-expanded]="false"
-        aria-controls="audio-list">
-        +{{ getRemainingAudiosCount() }}
+        aria-controls="audio-list"
+        dir="ltr">
+        +{{ formatCount(getRemainingAudiosCount()) }}
       </button>
     }
 
@@ -169,7 +175,9 @@
         role="list"
         [attr.aria-label]="'audio_bubble_additional_audios' | translate">
         @for (attachment of attachments.slice(1); track attachment.url; let i = $index) {
+          <!-- Players stay left-to-right in every layout direction (RTL plan NG4.1). -->
           <div
+            dir="ltr"
             class="cometchat-audio-bubble__audio-item"
             [class.cometchat-audio-bubble__audio-item--loading]="getAudioState(i + 1).isLoading"
             [class.cometchat-audio-bubble__audio-item--error]="getAudioState(i + 1).hasError"

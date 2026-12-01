@@ -23,7 +23,7 @@
           (click)="onPillClick(reaction)"
           (keydown)="onReactionKeyDown($event, reaction)">
           <span class="cometchat-reactions__reaction-emoji" aria-hidden="true">{{ reaction.getReaction() }}</span>
-          <span class="cometchat-reactions__reaction-count" aria-hidden="true">{{ reaction.getCount() }}</span>
+          <span class="cometchat-reactions__reaction-count" aria-hidden="true">{{ formatCount(reaction.getCount()) }}</span>
         </button>
       </cometchat-popover>
 
@@ -66,7 +66,7 @@
         (click)="updateMoreListPlacement()"
         (keydown)="onMoreReactionsKeyDown($event)">
         @if (moreCount() > 0) {
-          <span class="cometchat-reactions__more-reaction-count" aria-hidden="true">+{{ moreCount() }}</span>
+          <span class="cometchat-reactions__more-reaction-count" aria-hidden="true" dir="ltr">+{{ formatCount(moreCount()) }}</span>
         }
       </button>
     </cometchat-popover>

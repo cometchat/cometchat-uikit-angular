@@ -5,29 +5,30 @@
     aria-live="polite"
   >
     <div class="cometchat-typing-indicator__content">
-      <!-- Display text based on context -->
+      <!-- Display text based on context. Labels read in the UI language's direction, and each
+           name is in its own <bdi>, so a name in another script can't reorder them (RTL). -->
       @if (!isGroupChat) {
         <!-- 1-on-1 chat: "typing..." -->
-        <span class="cometchat-typing-indicator__text">
+        <span class="cometchat-typing-indicator__text" [attr.dir]="labelDir">
           {{ 'message_header_typing' | translate }}
         </span>
       } @else if (typingUsersCount === 1) {
         <!-- Group chat with 1 user: "{name} is typing..." -->
-        <span class="cometchat-typing-indicator__text">
-          <span class="cometchat-typing-indicator__name">{{ firstTypingUserName }}</span>
+        <span class="cometchat-typing-indicator__text" [attr.dir]="labelDir">
+          <bdi class="cometchat-typing-indicator__name">{{ firstTypingUserName }}</bdi>
           {{ 'message_header_is_typing' | translate }}
         </span>
       } @else if (typingUsersCount === 2) {
         <!-- Group chat with 2 users: "{name1} and {name2} are typing..." -->
-        <span class="cometchat-typing-indicator__text">
-          <span class="cometchat-typing-indicator__name">{{ firstTypingUserName }}</span>
+        <span class="cometchat-typing-indicator__text" [attr.dir]="labelDir">
+          <bdi class="cometchat-typing-indicator__name">{{ firstTypingUserName }}</bdi>
           {{ 'message_header_and' | translate }}
-          <span class="cometchat-typing-indicator__name">{{ secondTypingUserName }}</span>
+          <bdi class="cometchat-typing-indicator__name">{{ secondTypingUserName }}</bdi>
           {{ 'message_header_are_typing' | translate }}
         </span>
       } @else {
         <!-- Group chat with 3+ users: "Multiple people are typing..." -->
-        <span class="cometchat-typing-indicator__text">
+        <span class="cometchat-typing-indicator__text" [attr.dir]="labelDir">
           {{ 'message_header_others_typing' | translate }}
         </span>
       }

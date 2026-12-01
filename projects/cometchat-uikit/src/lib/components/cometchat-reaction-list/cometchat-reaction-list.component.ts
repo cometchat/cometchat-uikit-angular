@@ -18,6 +18,9 @@ import { CometChatAvatarComponent } from '../base-elements/cometchat-avatar';
 import { TranslatePipe } from '../../resources/CometChatLocalize';
 import { CometChatUIKitConstants } from '../../constants';
 import { CometChatLogger } from '../../utils/CometChatLogger';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { logicalArrowKey } from '../../utils/layout-direction';
+import { formatCount } from '../../utils/bidi-text';
 import { isOfflineOn } from '../../utils/offline/offline-gate';
 import { mergeSnapshotPage, readPageTwoPhase } from '../../utils/offline/two-phase';
 import { OfflineListSession, watchOfflineSession } from '../../utils/offline/list-session';
@@ -45,6 +48,7 @@ function connectToLoadCounts(
  */
 @Component({
   selector: 'cometchat-reaction-list',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatAvatarComponent, TranslatePipe],
   templateUrl: './cometchat-reaction-list.component.html',
@@ -123,6 +127,9 @@ export class CometChatReactionListComponent implements OnInit, OnChanges {
     this.isLoading.set(false);
     this.reactionsRequest = null;
   }
+
+  /** Tab counts in the UI locale's digits ("٩" in Arabic). */
+  protected readonly formatCount = formatCount;
 
   ngOnInit(): void { this.initializeLoggedInUser(); }
 
@@ -328,7 +335,8 @@ export class CometChatReactionListComponent implements OnInit, OnChanges {
     const tabs = this.emojiTabs();
     const totalTabs = tabs.length + 1; // +1 for "All" tab
 
-    switch (event.key) {
+    // The tabs run right-to-left in RTL, where ArrowLeft moves to the next tab.
+    switch (logicalArrowKey(event.key, event.currentTarget as Element | null)) {
       case 'ArrowLeft':
         event.preventDefault();
         this.focusPreviousTab(index, totalTabs);

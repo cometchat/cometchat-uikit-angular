@@ -29,9 +29,11 @@ import { COMETCHAT_GLOBAL_CONFIG, GlobalConfig } from '../../services/global-con
 import { GroupMemberUtils } from '../../utils/GroupMemberUtils';
 import { emitMemberSelectionChange, selectMemberRange, focusNextMemberItem, focusPreviousMemberItem, scrollMemberItemIntoView } from './cometchat-group-members.utils';
 import { CometChatUIKitConstants } from '../../constants';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 @Component({
   selector: 'cometchat-group-members',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatPaginatedListComponent, CometChatGroupMemberItemComponent, CometChatChangeScopeComponent, CometChatCheckboxComponent, CometChatRadioButtonComponent, CometChatSearchBarComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   providers: [GroupMembersService],

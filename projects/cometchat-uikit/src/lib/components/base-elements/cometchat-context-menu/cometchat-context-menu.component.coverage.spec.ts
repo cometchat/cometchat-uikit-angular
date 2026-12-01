@@ -877,7 +877,10 @@ describe('CometChatContextMenuComponent — positioning, portalling and teardown
       // Pulled back until its right edge clears the window: 300 - 8 - 180 = 112.
       expect(component.groupFlyoutShift).toBe(12);
       expect(component.groupFlyoutFlipped).toBe(false);
-      expect(priv(component).groupFlyoutRef!.nativeElement.style.left).toBe('12px');
+      // Logical, so the same inline style places it in RTL too.
+      expect(
+        priv(component).groupFlyoutRef!.nativeElement.style.getPropertyValue('inset-inline-start')
+      ).toBe('12px');
     });
 
     it('re-measures from the default side when a flipped flyout is reopened', () => {
@@ -1122,7 +1125,9 @@ describe('CometChatContextMenuComponent — positioning, portalling and teardown
 
       priv(component).getPopoverPositionStyle();
 
-      expect(component.positionStyle).toEqual({ left: '190px', top: '300px' });
+      // Sideways (left of the button), and moved up from the button's top (300) so the 600px menu
+      // ends 10px inside jsdom's 768px window rather than at 900.
+      expect(component.positionStyle).toEqual({ left: '190px', top: '158px' });
     });
 
     it('resolves the container lazily when it was not resolved on view init', () => {

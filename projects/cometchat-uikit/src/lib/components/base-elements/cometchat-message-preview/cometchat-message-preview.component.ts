@@ -29,6 +29,10 @@ import { CometChatUIKit } from '../../../cometchat-uikit';
 import { getMediaPreview, isMediaPreviewType } from '../../../utils/message-preview-utils';
 import { convertInlineMarkdownToHtml } from '../../../utils/inline-markdown';
 import { stripRichTextFormatting } from '../../../utils/util';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { rememberedTextDirection } from '../../../utils/layout-direction';
+import type { CometChatTextDirection } from '../../../utils/layout-direction';
+import { isMirroredMessageIcon } from '../../../utils/mirrored-icons';
 
 export type { MessagePreviewMode };
 
@@ -64,6 +68,7 @@ export type { MessagePreviewMode };
  */
 @Component({
   selector: 'cometchat-message-preview',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
@@ -247,6 +252,22 @@ export class CometChatMessagePreviewComponent implements OnInit, OnChanges, Afte
   get shouldShowDefaultSubtitle(): boolean {
     return !this.previewSubtitle && !!this.message;
   }
+
+  /**
+   * The quoted message's own direction, from its first letter (RTL). With no letters
+   * ("123 + 456 = 579") it reads left to right, as the quoted message does.
+   */
+  get previewDir(): CometChatTextDirection {
+    return this.previewDirOf(
+      this._cachedPreviewHasHtml ? this._cachedFormattedPreview : this.messageContentPreview
+    );
+  }
+
+  /**
+   * {@link previewDir} for preview text the template already has, so the preview isn't built a
+   * second time for its direction; the direction is scanned again only when the text changes.
+   */
+  protected readonly previewDirOf = rememberedTextDirection();
 
   /**
    * Returns the message content preview text.
@@ -481,6 +502,14 @@ export class CometChatMessagePreviewComponent implements OnInit, OnChanges, Afte
       default:
         return 'cometchat-message-preview__subtitle-icon-none';
     }
+  }
+
+  /**
+   * Whether the media icon is directional (the videocam, sticker, call arrows) and so
+   * mirrors in RTL (NG2.1).
+   */
+  get isMediaIconMirrored(): boolean {
+    return isMirroredMessageIcon(this.mediaIconClass.replace('cometchat-message-preview__subtitle-icon-', ''));
   }
 
   /**

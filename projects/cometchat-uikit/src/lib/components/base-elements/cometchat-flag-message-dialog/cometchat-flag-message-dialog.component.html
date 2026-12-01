@@ -50,7 +50,8 @@
       <!-- Remark Field -->
       @if (!hideRemarkField) {
         <div class="cometchat-flag-message-dialog__remark">
-          <div class="cometchat-flag-message-dialog__remark-header">
+          <!-- In the UI language's direction: "Reason (Optional)" keeps its order (RTL). -->
+          <div class="cometchat-flag-message-dialog__remark-header" [attr.dir]="labelDir">
             <label
               class="cometchat-flag-message-dialog__remark-label"
               for="flag-message-remark"
@@ -71,15 +72,17 @@
             rows="3"
             aria-describedby="remark-character-count"
           ></textarea>
+          <!-- In the UI language's direction and digits: "499 / 500" keeps its order (RTL). -->
           <div
             id="remark-character-count"
             class="cometchat-flag-message-dialog__remark-counter"
+            [attr.dir]="labelDir"
             [class.cometchat-flag-message-dialog__remark-counter--limit]="isCharacterLimitReached"
           >
             @if (isCharacterLimitReached) {
               {{ characterLimitMessage }}
             } @else {
-              {{ remainingCharacters }} / {{ MAX_REMARK_LENGTH }}
+              {{ formatCount(remainingCharacters) }} / {{ formatCount(MAX_REMARK_LENGTH) }}
             }
           </div>
         </div>

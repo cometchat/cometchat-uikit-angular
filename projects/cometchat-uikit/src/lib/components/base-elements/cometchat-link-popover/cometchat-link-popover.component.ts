@@ -10,6 +10,8 @@ import {
   OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '../../../resources/CometChatLocalize/translate.pipe';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { logicalArrowKey } from '../../../utils/layout-direction';
 
 /**
  * Link data interface
@@ -30,6 +32,7 @@ export interface LinkPopoverData {
  */
 @Component({
   selector: 'cometchat-link-popover',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe],
@@ -124,7 +127,9 @@ export class CometChatLinkPopoverComponent implements OnInit, AfterViewInit, OnD
   }
 
   private handleKeydown(event: KeyboardEvent): void {
-    switch (event.key) {
+    // A document listener: the direction is the popover's. ArrowLeft is "next" in RTL.
+    const layoutEl = this.popoverElement?.nativeElement ?? (this.hostEl.nativeElement as Element);
+    switch (logicalArrowKey(event.key, layoutEl)) {
       case 'Escape':
         event.preventDefault();
         this.closeClick.emit();

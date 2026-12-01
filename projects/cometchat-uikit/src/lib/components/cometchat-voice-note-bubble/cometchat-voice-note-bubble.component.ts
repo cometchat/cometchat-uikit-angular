@@ -3,6 +3,7 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { MessageBubbleAlignment } from '../../Enums/Enums';
 import { CometChatAudioBubbleComponent } from '../cometchat-audio-bubble/cometchat-audio-bubble.component';
 import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatter';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 
 /**
  * CometChatVoiceNoteBubble — receive-side bubble for a voice note (Phase 2).
@@ -14,6 +15,7 @@ import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatte
  */
 @Component({
   selector: 'cometchat-voice-note-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CometChatAudioBubbleComponent],

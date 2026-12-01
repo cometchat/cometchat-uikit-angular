@@ -20,6 +20,8 @@ import { CometChatUIKitConstants } from '../../../constants';
 import { LiveAnnouncerService } from '../../../services/live-announcer.service';
 import { CometChatLogger } from '../../../utils/CometChatLogger';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { logicalArrowKey } from '../../../utils/layout-direction';
 
 /**
  * Maximum number of conversation starters to display.
@@ -70,6 +72,7 @@ const MAX_STARTERS = 4;
  */
 @Component({
   selector: 'cometchat-conversation-starter',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   templateUrl: './cometchat-conversation-starter.component.html',
@@ -183,7 +186,8 @@ export class CometChatConversationStarterComponent implements OnInit, OnDestroy,
   onStarterKeydown(event: KeyboardEvent, starter: string, index: number): void {
     const startersCount = this.starters().length;
 
-    switch (event.key) {
+    // ArrowLeft moves to the next starter in RTL, where they run right-to-left.
+    switch (logicalArrowKey(event.key, event.currentTarget as Element | null)) {
       case 'Enter':
       case ' ':
         event.preventDefault();

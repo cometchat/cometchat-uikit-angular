@@ -24,7 +24,7 @@ import {TranslatePipe} from '../../resources/CometChatLocalize/translate.pipe';
 import {CometChatLocalize} from '../../resources/CometChatLocalize/cometchat-localize';
 import {CometChatLogger} from '../../utils/CometChatLogger';
 
-import {CalendarObject} from '../../resources/CometChatLocalize/localization.interfaces';
+import {CalendarObject, RelativeTimeConfig} from '../../resources/CometChatLocalize/localization.interfaces';
 
 import {CometChatOption} from '../../modals';
 import {CometChatCallButtonsComponent} from '../cometchat-call-buttons/cometchat-call-buttons.component';
@@ -33,9 +33,15 @@ import {CometChatErrorBoundaryComponent} from '../base-elements/cometchat-error-
 
 import {getHeaderAvatarImage, getHeaderAvatarName, getHeaderDisplayName, getGroupMemberCountText, isUserOnline, getLastActiveTimestamp, getLastActiveDateFormat,} from './cometchat-message-header.utils';
 import {getHeaderAriaLabel, getItemAriaLabel, announceStatusChange,} from './cometchat-message-header.accessibility';
+import { getTypingText } from './cometchat-message-header.typing-utils';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import type { CometChatTextDirection } from '../../utils/layout-direction';
+import { formatCount, labelDirection } from '../../utils/bidi-text';
+import { localizeCount, ownPluralForms } from '../../resources/CometChatLocalize/localize-count';
 
 @Component({
   selector: 'cometchat-message-header',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [CommonModule, CometChatAvatarComponent, CometChatDateComponent, CometChatContextMenuComponent, TranslatePipe, CometChatCallButtonsComponent, CometChatErrorBoundaryComponent],
   providers: [MessageHeaderService],
@@ -353,18 +359,8 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
   getTypingText(): string {
     const typingIndicator = this.typingIndicatorSignal();
     if (!typingIndicator) { return ''; }
-    const user = this.currentUser();
-    const group = this.currentGroup();
-    if (user) { return CometChatLocalize.getLocalizedString('message_header_typing'); }
-    if (group) {
-      const typingUsers = this.typingUsersSignal();
-      if (typingUsers.length === 0) { const s = typingIndicator.getSender(); if (s) return `${s.getName() || ''} ${CometChatLocalize.getLocalizedString('message_header_is_typing')}`; return CometChatLocalize.getLocalizedString('message_header_typing'); }
-      if (typingUsers.length === 1) return `${typingUsers[0].getName() || ''} ${CometChatLocalize.getLocalizedString('message_header_is_typing')}`;
-      if (typingUsers.length === 2) return `${typingUsers[0].getName() || ''} ${CometChatLocalize.getLocalizedString('message_header_and')} ${typingUsers[1].getName() || ''} ${CometChatLocalize.getLocalizedString('message_header_are_typing')}`;
-            const firstName = typingUsers[0].getName() || '';
-      const othersCount = typingUsers.length - 1;
-      return `${firstName} ${CometChatLocalize.getLocalizedString('message_header_and')} ${othersCount} ${CometChatLocalize.getLocalizedString('message_header_others_typing')}`;
-      }
+    if (this.currentUser()) { return getTypingText([], false); }
+    if (this.currentGroup()) { return getTypingText(this.typingUsersSignal(), true, typingIndicator.getSender()); }
     return CometChatLocalize.getLocalizedString('message_header_typing');
   }
   getTypingUsersCount(): number { return this.typingUsersSignal().length; }
@@ -373,10 +369,31 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
     if (!group) return '';
     return this.groupMemberCountSignal().toString();
   }
+  /** A count in the locale's digits ("٣" in Arabic). */
+  protected readonly formatCount = formatCount;
+
+  /** The UI language's direction, for the member count and "Last seen" labels (RTL). */
+  get labelDir(): CometChatTextDirection {
+    return labelDirection();
+  }
+
   getMemberCount(): number {
     const group = this.currentGroup();
     if (!group) return 0;
     return this.groupMemberCountSignal();
+  }
+
+  /**
+   * The member count under a group's name, in the UI language's digits and plural form: "عضوان"
+   * (two members), "١١ عضوًا" in Arabic. Languages without plural forms read as before: the
+   * number, then "Member" for one and "Members" otherwise.
+   */
+  getMemberCountLabel(): string {
+    const count = this.getMemberCount();
+    return localizeCount('member_count', count, formatCount(count), () =>
+      `${formatCount(count)} ${CometChatLocalize.getLocalizedString(count === 1 ? 'message_header_member' : 'message_header_members')}`,
+      ['message_header_member', 'message_header_members']
+    );
   }
   isUserOnline(): boolean { return this.userStatusSignal() === 'online'; }
   getLastActiveTimestamp(): number | null {
@@ -398,6 +415,9 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
         minutes: t('message_header_minutes_ago'),
         hour: t('message_header_hour_ago'),
         hours: t('message_header_hours_ago'),
+        // "منذ دقيقتين", "منذ ٧ دقائق": the language's plural forms, where it has them. Picked by
+        // the date formatter for the count at the time, so the periodic refresh stays right.
+        ...relativePluralForms(),
       },
     };
   }
@@ -422,4 +442,11 @@ export class CometChatMessageHeaderComponent implements OnInit, OnDestroy, OnCha
     const user = this.currentUser();
     announceStatusChange(user?.getName?.() || '', status, this.pendingTimers);
   }
+}
+
+/** The UI language's plural forms of "X minutes/hours ago", for the relative last-seen time. */
+function relativePluralForms(): Pick<RelativeTimeConfig, 'minutesPlural' | 'hoursPlural'> {
+  const minutesPlural = ownPluralForms('last_seen_minutes_ago', '%d', ['message_header_minute_ago', 'message_header_minutes_ago']);
+  const hoursPlural = ownPluralForms('last_seen_hours_ago', '%d', ['message_header_hour_ago', 'message_header_hours_ago']);
+  return { ...(minutesPlural && { minutesPlural }), ...(hoursPlural && { hoursPlural }) };
 }

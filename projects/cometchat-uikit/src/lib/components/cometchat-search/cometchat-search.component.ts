@@ -42,6 +42,7 @@ import { FormatterConfigService } from '../../services/formatter-config.service'
 import { CometChatUIKit } from '../../cometchat-uikit';
 import { SearchConversationsService } from '../../services/search-conversations.service';
 import { SearchMessagesService } from '../../services/search-messages.service';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 import { SearchFailureHold } from '../../services/search-failure-hold';
 import { safeEffect } from '../../utils/safe-effect';
 
@@ -74,6 +75,7 @@ const DEFAULT_FILTERS: CometChatSearchFilter[] = [
  */
 @Component({
   selector: 'cometchat-search',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CommonModule,

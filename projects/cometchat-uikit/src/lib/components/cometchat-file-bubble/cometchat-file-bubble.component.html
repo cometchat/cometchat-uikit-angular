@@ -22,11 +22,13 @@
         aria-hidden="true" />
 
       <div class="cometchat-file-bubble__metadata" aria-hidden="true">
-        <span class="cometchat-file-bubble__filename">
+        <!-- The file name and "PDF · 2.34 MB" keep their own order in RTL; a long English name
+             is cut at its end. -->
+        <span class="cometchat-file-bubble__filename" dir="auto">
           {{ attachment.name }}
         </span>
         <span class="cometchat-file-bubble__filesize">
-          {{ getFileMeta(attachment) }}
+          <bdi>{{ getFileMeta(attachment) }}</bdi>
         </span>
       </div>
 

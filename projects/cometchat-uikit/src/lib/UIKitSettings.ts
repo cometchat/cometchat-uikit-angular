@@ -1,4 +1,6 @@
 import { CometChat } from '@cometchat/chat-sdk-javascript';
+import { normalizeLayoutDirection } from './utils/layout-direction';
+import type { CometChatLayoutDirection } from './utils/layout-direction';
 
 /**
  * Offline support settings, passed through unchanged to the Chat SDK's
@@ -69,6 +71,14 @@ export class UIKitSettings {
   callAppSettings?: any;
 
   /**
+   * Layout direction for every kit component: `'auto'` follows the app's own
+   * direction (for example `<html dir="rtl">`), `'ltr'` or `'rtl'` sets it.
+   * A component's own `layoutDirection` input overrides it.
+   * @default 'auto'
+   */
+  layoutDirection: CometChatLayoutDirection;
+
+  /**
    * Offline support settings handed to the Chat SDK at init. Absent by
    * default, which leaves offline support off.
    */
@@ -91,11 +101,13 @@ export class UIKitSettings {
       this.storageMode = builder.storageMode ?? CometChat.StorageMode.LOCAL;
       this.callingEnabled = builder.callingEnabled ?? false;
       this.callAppSettings = builder.callAppSettings;
+      this.layoutDirection = normalizeLayoutDirection(builder.layoutDirection);
       this.offlineConfig = builder.offlineConfig;
     } else {
       this.autoEstablishSocketConnection = true;
       this.storageMode = CometChat.StorageMode.LOCAL;
       this.callingEnabled = false;
+      this.layoutDirection = 'auto';
     }
   }
 
@@ -136,6 +148,11 @@ export class UIKitSettings {
   getCallAppSettings(): any | undefined {
     return this.callAppSettings;
   }
+  /** The kit's layout direction: `'auto'` (default), `'ltr'` or `'rtl'`. */
+  getLayoutDirection(): CometChatLayoutDirection {
+    return this.layoutDirection;
+  }
+
   getOfflineConfig(): CometChatOfflineConfig | undefined {
     return this.offlineConfig;
   }
@@ -164,6 +181,7 @@ export class UIKitSettingsBuilder {
   storageMode?: CometChat.StorageMode;
   callingEnabled?: boolean;
   callAppSettings?: any;
+  layoutDirection?: CometChatLayoutDirection;
   offlineConfig?: CometChatOfflineConfig;
 
   build(): UIKitSettings {
@@ -260,6 +278,27 @@ export class UIKitSettingsBuilder {
    */
   setCallAppSettings(callAppSettings: any): UIKitSettingsBuilder {
     this.callAppSettings = callAppSettings;
+    return this;
+  }
+
+  /**
+   * Sets the layout direction for every kit component.
+   *
+   * - `'auto'` (default): follow the app's own direction, for example `<html dir="rtl">`.
+   * - `'ltr'` / `'rtl'`: lay out every kit component in that direction, whatever the app's.
+   *
+   * A component's own `layoutDirection` input overrides it. The kit never sets the app's
+   * direction; audio and video players stay left-to-right under every setting.
+   *
+   * @example
+   * const settings = new UIKitSettingsBuilder()
+   *   .setAppId('APP_ID')
+   *   .setRegion('REGION')
+   *   .setLayoutDirection('rtl')
+   *   .build();
+   */
+  setLayoutDirection(direction: CometChatLayoutDirection): UIKitSettingsBuilder {
+    this.layoutDirection = direction;
     return this;
   }
 

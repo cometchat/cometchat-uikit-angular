@@ -51,7 +51,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--cometchat-typing-indicator-dots-gap, var(--cometchat-spacing, 2px));
-  margin-left: var(--cometchat-typing-indicator-dots-margin-left, var(--cometchat-margin-1, 4px));
+  margin-inline-start: var(--cometchat-typing-indicator-dots-margin-left, var(--cometchat-margin-1, 4px));
 }
 
 .cometchat-typing-indicator__dot {

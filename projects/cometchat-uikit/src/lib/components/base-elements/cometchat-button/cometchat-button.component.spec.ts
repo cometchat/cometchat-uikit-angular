@@ -692,3 +692,35 @@ describe('CometChatButtonComponent', () => {
     });
   });
 });
+
+// -----------------------------------------------------------------------------
+// RTL (NG2.1): the kit's own directional icons mirror; the rest stay as drawn
+// -----------------------------------------------------------------------------
+describe('CometChatButtonComponent — mirrored icons in RTL', () => {
+  let fixture: ComponentFixture<CometChatButtonComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [CometChatButtonComponent] }).compileComponents();
+    fixture = TestBed.createComponent(CometChatButtonComponent);
+  });
+
+  const iconFor = (iconURL: string): HTMLElement => {
+    fixture.componentRef.setInput('iconURL', iconURL);
+    fixture.detectChanges();
+    return fixture.nativeElement.querySelector('.cometchat-button__icon') as HTMLElement;
+  };
+
+  it.each(['assets/send_fill.svg', 'assets/sticker.svg', 'assets/sticker_fill.svg', 'assets/video_call_button.svg'])(
+    'mirrors %s',
+    (url) => {
+      expect(iconFor(url).classList).toContain('cometchat-icon--mirror');
+    },
+  );
+
+  it.each(['assets/call.svg', 'assets/mic.svg', 'assets/mood.svg', 'assets/add_circle.svg', 'https://example.com/send_fill.svg'])(
+    'leaves %s as drawn',
+    (url) => {
+      expect(iconFor(url).classList).not.toContain('cometchat-icon--mirror');
+    },
+  );
+});

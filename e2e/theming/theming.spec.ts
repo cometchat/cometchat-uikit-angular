@@ -204,9 +204,8 @@ test.describe('Localization', () => {
       });
 
       test(`with a ${locale} browser, the page declares its language`, async ({ page }) => {
-        // ENG-40991: <html lang> stays "en" whatever the UI language, so screen readers read the
-        // translated UI with English pronunciation (WCAG 3.1.1). Expected to fail until fixed.
-        test.fail();
+        // The sample app sets <html lang> from the language the kit shows, so screen readers read
+        // the translated UI with that language's pronunciation (WCAG 3.1.1).
         await loginToApp(page);
         await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`), { timeout: 5_000 });
       });

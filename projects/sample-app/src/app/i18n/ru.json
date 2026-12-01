@@ -39,6 +39,12 @@
   "selector_create_conversation": "Создать беседу",
   "selector_saved_messages": "Сохранённые сообщения",
   "selector_logout": "Выйти",
+  "kit_direction": "Направление интерфейса",
+  "kit_direction_auto": "Авто",
+  "kit_direction_ltr": "Слева направо",
+  "kit_direction_rtl": "Справа налево",
+  "language": "Язык",
+  "language_system": "Язык системы",
   "details_delete_group": "Удалить Группу",
   "details_banned_members": "Заблокированные Участники",
   "details_transfer_ownership": "Передать Владение",
@@ -113,5 +119,7 @@
   "copy_failed": "Не удалось скопировать.",
   "no_conversation_to_send_to": "Нет чата для отправки.",
   "call_initiated": "Вызов начат.",
-  "card_action_no_handler": "Нет обработчика для «{id}»."
+  "card_action_no_handler": "Нет обработчика для «{id}».",
+  "group_member_count_one": "Член",
+  "group_member_count_other": "Члены"
 }

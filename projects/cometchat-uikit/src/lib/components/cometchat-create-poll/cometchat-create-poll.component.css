@@ -40,8 +40,8 @@
   content: '';
   position: var(--cometchat-create-poll-loading-overlay-position, absolute);
   top: var(--cometchat-create-poll-loading-overlay-top, 0);
-  left: var(--cometchat-create-poll-loading-overlay-left, 0);
-  right: var(--cometchat-create-poll-loading-overlay-right, 0);
+  inset-inline-start: var(--cometchat-create-poll-loading-overlay-left, 0);
+  inset-inline-end: var(--cometchat-create-poll-loading-overlay-right, 0);
   bottom: var(--cometchat-create-poll-loading-overlay-bottom, 0);
   background: var(--cometchat-create-poll-loading-overlay-background, var(--cometchat-background-color-01, #fff));
   opacity: var(--cometchat-create-poll-loading-overlay-opacity, 0.6);
@@ -397,4 +397,12 @@
   .cometchat-create-poll__input {
     transition: none;
   }
+}
+
+/* Text the user types takes its own direction, so English typed in a right-to-left layout
+   reads "hello world." with the caret after the last letter; an empty field keeps the
+   layout's direction, and its placeholder reads in its own on the layout's start side
+   (styles/text-direction.css, RTL). */
+.cometchat-create-poll__input {
+  unicode-bidi: plaintext;
 }

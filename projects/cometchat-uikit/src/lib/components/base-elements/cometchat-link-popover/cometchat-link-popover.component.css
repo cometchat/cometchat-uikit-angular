@@ -62,7 +62,7 @@
 .cometchat-link-popover__close {
   position: absolute;
   top: var(--cometchat-link-popover-close-top, 8px);
-  right: var(--cometchat-link-popover-close-right, 8px);
+  inset-inline-end: var(--cometchat-link-popover-close-right, 8px);
   background: none;
   border: none;
   font-size: 20px;
@@ -86,7 +86,7 @@
   font: var(--cometchat-link-popover-title-font, var(--cometchat-font-body-bold, 700 14px Roboto));
   color: var(--cometchat-link-popover-title-color, var(--cometchat-text-color-primary, #141414));
   margin-bottom: var(--cometchat-link-popover-title-margin-bottom, var(--cometchat-margin-2, 8px));
-  padding-right: var(--cometchat-link-popover-title-padding-right, var(--cometchat-padding-4, 16px));
+  padding-inline-end: var(--cometchat-link-popover-title-padding-right, var(--cometchat-padding-4, 16px));
   word-break: break-word;
   overflow-wrap: break-word;
 }

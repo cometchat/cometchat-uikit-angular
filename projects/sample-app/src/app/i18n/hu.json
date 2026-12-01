@@ -39,6 +39,12 @@
   "selector_create_conversation": "Beszélgetés létrehozása",
   "selector_saved_messages": "Mentett üzenetek",
   "selector_logout": "Kijelentkezés",
+  "kit_direction": "Elrendezés iránya",
+  "kit_direction_auto": "Automatikus",
+  "kit_direction_ltr": "Balról jobbra",
+  "kit_direction_rtl": "Jobbról balra",
+  "language": "Nyelv",
+  "language_system": "Rendszer nyelve",
   "details_delete_group": "Csoport Törlése",
   "details_banned_members": "Kitiltott Tagok",
   "details_transfer_ownership": "Tulajdonjog Átruházása",
@@ -113,5 +119,7 @@
   "copy_failed": "Nem sikerült a másolás.",
   "no_conversation_to_send_to": "Nincs kiválasztva beszélgetés a küldéshez.",
   "call_initiated": "A hívás elindult.",
-  "card_action_no_handler": "Nincs kezelő a következőhöz: „{id}”."
+  "card_action_no_handler": "Nincs kezelő a következőhöz: „{id}”.",
+  "group_member_count_one": "Tag",
+  "group_member_count_other": "Tagok"
 }

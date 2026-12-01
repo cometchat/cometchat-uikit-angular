@@ -42,6 +42,8 @@ import {
   formatCallDateTime,
   formatCallDuration,
 } from './cometchat-call-bubble.types';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { isMirroredIcon } from '../../utils/mirrored-icons';
 
 export type { CallBubbleStatus, CallButtonClickEvent };
 
@@ -51,6 +53,7 @@ export type { CallBubbleStatus, CallButtonClickEvent };
  */
 @Component({
   selector: 'cometchat-call-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   templateUrl: './cometchat-call-bubble.component.html',
   styleUrls: ['./cometchat-call-bubble.component.css'],
@@ -58,6 +61,9 @@ export type { CallBubbleStatus, CallButtonClickEvent };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CometChatCallBubbleComponent implements OnInit, OnChanges {
+  /** The kit's own directional icons mirror in RTL (NG2.1). */
+  protected readonly isMirroredIcon = isMirroredIcon;
+
   /** The CometChat.Call message object. @see Requirements 1.1 */
   @Input() message!: CometChat.Call;
 

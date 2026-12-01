@@ -19,6 +19,7 @@ import { getMediaCaption } from '../../utils/message-metadata-utils';
 import { triggerMediaDownload } from '../../utils/media-download';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
 import { CometChatTextFormatter } from '../../formatters/cometchat-text-formatter';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
 import { CachedMediaUrls } from '../../utils/offline/media';
 import { OfflineHubService } from '../../services/offline-hub.service';
 
@@ -38,6 +39,7 @@ interface AudioRowState {
  */
 @Component({
   selector: 'cometchat-audios-bubble',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe, CometChatTextBubbleComponent],

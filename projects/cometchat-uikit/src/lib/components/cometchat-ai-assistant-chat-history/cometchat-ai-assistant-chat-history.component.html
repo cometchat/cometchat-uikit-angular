@@ -94,7 +94,8 @@
             aria-hidden="true"
           >
             <span class="cometchat-ai-assistant-chat-history__date-separator-text">
-              {{ formatDate(item.message.getSentAt()) }}
+              <!-- <bdi>: "13 Nov, 2026" keeps its order inside a right-to-left layout. -->
+              <bdi>{{ formatDate(item.message.getSentAt()) }}</bdi>
             </span>
           </li>
         }
@@ -106,7 +107,8 @@
           (click)="onMessageClick(item.message)"
           (keydown)="onKeyDown($event, $index)"
         >
-          <span class="cometchat-ai-assistant-chat-history__item-text">
+          <!-- The chat's first message keeps its own direction; cut at its end (RTL). -->
+          <span class="cometchat-ai-assistant-chat-history__item-text" dir="auto">
             {{ item.message.getText() }}
           </span>
           <button

@@ -34,8 +34,9 @@ const PLURAL_KEYS = ['message_list_messages_not_sent', 'message_list_unsent_mess
 const COUNTS = [0, 1, 2, 3, 4, 5, 11, 12, 21, 22, 25, 101, 111];
 
 describe('offline strings in every locale', () => {
-  it('ships 19 locales', () => {
-    expect(locales.length).toBe(19);
+  // 19 locales plus Arabic, added for right-to-left support.
+  it('ships 20 locales', () => {
+    expect(locales.length).toBe(20);
   });
 
   for (const locale of locales) {

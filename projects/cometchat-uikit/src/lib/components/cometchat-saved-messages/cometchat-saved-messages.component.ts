@@ -45,6 +45,10 @@ import { readPageTwoPhase } from '../../utils/offline/two-phase';
 import { OfflineListSession, watchOfflineSession } from '../../utils/offline/list-session';
 import { OfflineHubService } from '../../services/offline-hub.service';
 import { States } from '../../Enums/Enums';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { firstStrongDirection } from '../../utils/layout-direction';
+import type { CometChatTextDirection } from '../../utils/layout-direction';
+import { isolateForBidi, labelDirection } from '../../utils/bidi-text';
 
 /** One saved message plus the source conversation we resolve ourselves. */
 interface SavedRow {
@@ -74,6 +78,7 @@ interface SourceIdentity {
  */
 @Component({
   selector: 'cometchat-saved-messages',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   imports: [
     CometChatPinSaveConfirmDialogComponent,
@@ -690,8 +695,24 @@ export class CometChatSavedMessagesComponent implements OnInit, AfterViewInit, O
       return CometChatLocalize.getLocalizedString('conversation_subtitle_you_message') + ':';
     }
 
+    // Isolated when right-to-left text is involved, so the name can't reorder the text around it
+    // and the colon stays after it (RTL).
     const sender = message.getSender?.()?.getName();
-    return sender ? sender + ':' : '';
+    return sender ? isolateForBidi(sender, this.preview(row)) + ':' : '';
+  }
+
+  /** The UI language's direction, for the "Name:" prefix (RTL). */
+  get labelDir(): CometChatTextDirection {
+    return labelDirection();
+  }
+
+  /**
+   * The preview's own direction (its first letter), so an English message in a right-to-left list
+   * keeps its order and is cut at its end (RTL). With no letters ("123 + 456 = 579") it reads left
+   * to right, as the message does.
+   */
+  previewDir(text: string): CometChatTextDirection {
+    return firstStrongDirection(text) ?? 'ltr';
   }
 
   /**

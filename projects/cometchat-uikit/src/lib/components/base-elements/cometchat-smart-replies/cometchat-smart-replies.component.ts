@@ -21,6 +21,8 @@ import { CometChatUIKitConstants } from '../../../constants';
 import { CometChatLogger } from '../../../utils/CometChatLogger';
 import { LiveAnnouncerService } from '../../../services/live-announcer.service';
 import { CometChatLocalize } from '../../../resources/CometChatLocalize/cometchat-localize';
+import { CometChatBaseLayoutDirectionDirective } from '../../../utils/layout-direction.directive';
+import { logicalArrowKey } from '../../../utils/layout-direction';
 
 /** Maximum number of smart replies to display. @see Requirement 2.5 */
 const MAX_REPLIES = 3;
@@ -31,6 +33,7 @@ const MAX_REPLIES = 3;
  */
 @Component({
   selector: 'cometchat-smart-replies',
+  hostDirectives: [CometChatBaseLayoutDirectionDirective],
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   templateUrl: './cometchat-smart-replies.component.html',
@@ -73,7 +76,8 @@ export class CometChatSmartRepliesComponent implements OnDestroy, OnChanges, Aft
   onReplyKeydown(event: KeyboardEvent, reply: string, index: number): void {
     const repliesCount = this.replies().length;
 
-    switch (event.key) {
+    // ArrowLeft moves to the next reply in RTL, where they run right-to-left.
+    switch (logicalArrowKey(event.key, event.currentTarget as Element | null)) {
       case 'Enter':
       case ' ':
         event.preventDefault();

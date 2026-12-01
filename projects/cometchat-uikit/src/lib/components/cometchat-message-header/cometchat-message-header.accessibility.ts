@@ -6,6 +6,8 @@
 
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-localize';
+import { localizeCount } from '../../resources/CometChatLocalize/localize-count';
+import { formatCount } from '../../utils/bidi-text';
 
 /**
  * Gets the ARIA label for the header container.
@@ -26,10 +28,7 @@ export function getHeaderAriaLabel(
   }
 
   if (group) {
-    const membersText = memberCount === 1
-      ? CometChatLocalize.getLocalizedString('message_header_member')
-      : CometChatLocalize.getLocalizedString('message_header_members');
-    return `${name}, ${memberCount} ${membersText}`;
+    return `${name}, ${memberCountText(memberCount)}`;
   }
 
   return CometChatLocalize.getLocalizedString('message_header_back');
@@ -54,10 +53,7 @@ export function getItemAriaLabel(
   }
 
   if (group) {
-    const membersText = memberCount === 1
-      ? CometChatLocalize.getLocalizedString('message_header_member')
-      : CometChatLocalize.getLocalizedString('message_header_members');
-    return `${name}, ${memberCount} ${membersText}. ${CometChatLocalize.getLocalizedString('message_header_click_for_details')}`;
+    return `${name}, ${memberCountText(memberCount)}. ${CometChatLocalize.getLocalizedString('message_header_click_for_details')}`;
   }
 
   return '';
@@ -93,4 +89,17 @@ export function announceStatusChange(
   pendingTimers.push(setTimeout(() => {
     if (document.body.contains(el)) document.body.removeChild(el);
   }, 1000));
+}
+
+/**
+ * "4 Members" for a screen reader, in the language's plural form where it has one ("عضوان"), as
+ * the visible count reads. Languages without plural forms keep the label they had.
+ */
+function memberCountText(memberCount: number): string {
+  return localizeCount('member_count', memberCount, formatCount(memberCount), () => {
+    const membersText = memberCount === 1
+      ? CometChatLocalize.getLocalizedString('message_header_member')
+      : CometChatLocalize.getLocalizedString('message_header_members');
+    return `${memberCount} ${membersText}`;
+  }, ['message_header_member', 'message_header_members']);
 }

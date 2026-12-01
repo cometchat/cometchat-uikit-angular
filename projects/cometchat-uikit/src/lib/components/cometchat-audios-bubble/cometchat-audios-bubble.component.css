@@ -328,6 +328,12 @@
   --cometchat-text-bubble-padding: 4px 4px 6px 8px;
 }
 
+/* The caption is bubble chrome, not player: its wider start padding mirrors in RTL. The text
+   bubble reads this shorthand physically (top right bottom left). */
+.cometchat-audios-bubble__caption:dir(rtl) {
+  --cometchat-text-bubble-padding: 4px 8px 6px 4px;
+}
+
 .cometchat-audios-bubble__play:focus-visible,
 .cometchat-audios-bubble__slider:focus-visible {
   outline: var(--cometchat-focus-ring-width, 2px) solid

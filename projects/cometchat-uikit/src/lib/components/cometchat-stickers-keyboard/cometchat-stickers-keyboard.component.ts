@@ -16,6 +16,8 @@ import { getLocalizedString } from '../../resources/CometChatLocalize/cometchat-
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { LiveAnnouncerService } from '../../services/live-announcer.service';
 import { CometChatLogger } from '../../utils/CometChatLogger';
+import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+import { isRtlElement, logicalArrowKey } from '../../utils/layout-direction';
 
 export type { StickerClickEvent, StickerItem, StickerSet, ComponentState } from './cometchat-stickers-keyboard.types';
 import type { StickerClickEvent, StickerItem, StickerSet, ComponentState } from './cometchat-stickers-keyboard.types';
@@ -39,6 +41,7 @@ import { parseStickersResponse, navigateStickerGridIndex, STICKERS_FOCUSABLE_SEL
  */
 @Component({
   selector: 'cometchat-stickers-keyboard',
+  hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe],
@@ -277,7 +280,8 @@ export class CometChatStickersKeyboardComponent implements OnInit, OnDestroy {
       this.handleStickerClick(sticker);
     } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
       event.preventDefault();
-      this.navigateStickerGrid(event.key, index);
+      // The grid runs right-to-left in RTL, where ArrowLeft moves to the next sticker.
+      this.navigateStickerGrid(logicalArrowKey(event.key, event.currentTarget as Element | null), index);
     }
   }
 
@@ -314,10 +318,14 @@ export class CometChatStickersKeyboardComponent implements OnInit, OnDestroy {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       this.onCategoryClick(categoryName);
-    } else if (event.key === 'ArrowLeft') {
+      return;
+    }
+    // The tabs run right-to-left in RTL, where ArrowLeft moves to the next tab.
+    const key = logicalArrowKey(event.key, event.currentTarget as Element | null);
+    if (key === 'ArrowLeft') {
       event.preventDefault();
       this.focusTab(index > 0 ? index - 1 : this.categoryNames().length - 1);
-    } else if (event.key === 'ArrowRight') {
+    } else if (key === 'ArrowRight') {
       event.preventDefault();
       this.focusTab(index < this.categoryNames().length - 1 ? index + 1 : 0);
     }
@@ -337,7 +345,10 @@ export class CometChatStickersKeyboardComponent implements OnInit, OnDestroy {
       const scrollAmount = (event.deltaMode === 1 || event.deltaY > 100)
         ? event.deltaY * 0.2
         : event.deltaY * 0.5;
-      container.scrollTo({ top: 0, left: container.scrollLeft + scrollAmount, behavior: 'auto' });
+      // Scrolling down moves along the tabs towards the last one: leftwards in RTL, where
+      // scrollLeft runs from 0 down to negative values.
+      const forward = isRtlElement(container) ? -scrollAmount : scrollAmount;
+      container.scrollTo({ top: 0, left: container.scrollLeft + forward, behavior: 'auto' });
     }
   }
 
