@@ -94,12 +94,15 @@ export async function scrollToLatestMessage(page: Page): Promise<void> {
     // After opening, the list first renders around the "New" divider and then loads the
     // latest page, moving the scroll position for a second or two. Wait until it is at
     // the bottom and has stopped moving, or a later scroll overrides what the test does.
+    // "At the bottom" allows a few pixels: the list loads newer messages once its bottom
+    // anchor (1px, above 4px of padding) shows, and when that load finds none it puts the
+    // scroll back where the load began, up to 5px short of the end.
     await page.waitForFunction(
       () => {
         const el = document.querySelector('cometchat-message-list .cometchat-message-list__container');
         if (!el) return false;
         const w = window as unknown as { __e2eListSig?: string; __e2eListStable?: number };
-        const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 4;
+        const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 10;
         const sig = `${el.scrollTop}|${el.scrollHeight}`;
         w.__e2eListStable = atBottom && w.__e2eListSig === sig ? (w.__e2eListStable ?? 0) + 1 : 0;
         w.__e2eListSig = sig;

@@ -996,6 +996,25 @@ describe('CometChatConversationItemComponent — behavioural coverage', () => {
       expect(new Set(rendered).size).toBe(cases.length);
     });
 
+    it('tells the person called that a call cancelled, unanswered or busy was missed, as the call bubble does', () => {
+      const { c } = build();
+      c.loggedInUser = makeUser('me');
+      for (const status of ['unanswered', 'cancelled', 'busy']) {
+        withMessage(c, callMsg({ getStatus: () => status, getCallInitiator: () => makeUser('them') }));
+        expect(c.subtitleText).toBe(L('conversation_subtitle_missed_call'));
+      }
+      // A call they declined is named as such, as on their bubble.
+      withMessage(c, callMsg({ getStatus: () => 'rejected', getCallInitiator: () => makeUser('them') }));
+      expect(c.subtitleText).toBe(L('conversation_subtitle_rejected_call'));
+      // The caller sees which it was.
+      withMessage(c, callMsg({ getStatus: () => 'cancelled', getCallInitiator: () => makeUser('me') }));
+      expect(c.subtitleText).toBe(L('conversation_subtitle_cancelled_call'));
+      withMessage(c, callMsg({ getStatus: () => 'unanswered', getCallInitiator: () => makeUser('me') }));
+      expect(c.subtitleText).toBe(L('conversation_subtitle_unasnwered_call'));
+      withMessage(c, callMsg({ getStatus: () => 'ended', getCallInitiator: () => makeUser('them') }));
+      expect(c.subtitleText).toBe(L('conversation_subtitle_ended_call'));
+    });
+
     it('falls back to the medium for an unknown status, and for a call with no accessors', () => {
       const { c } = build();
       withMessage(c, callMsg({ getStatus: () => 'teleported', getType: () => 'video' }));

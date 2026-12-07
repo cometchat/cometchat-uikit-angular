@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Panoya kopyalandı.",
   "copy_failed": "Kopyalanamadı.",
   "no_conversation_to_send_to": "Gönderilecek sohbet yok.",
-  "call_initiated": "Arama başlatıldı.",
   "card_action_no_handler": "\"{id}\" için işleyici yok.",
   "group_member_count_one": "Üye",
   "group_member_count_other": "Üyeler"

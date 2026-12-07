@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Uitgaande Oproep",
     "calls_cancelled_call": "Oproep Geannuleerd",
     "calls_rejected_call": "Oproep Geweigerd",
+    "calls_ringing": "Gaat over...",
     "calls_missed_call": "Gemiste Oproep",
     "calls_ended_call": "Oproep Beëindigd",
     "calls_answered_call": "Oproep Beantwoord",

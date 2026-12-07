@@ -9,6 +9,9 @@ import { ChatSdkEventInitializer } from './utils/ChatSdkEventInitializer';
 import { InitResult, LogoutResult } from './modals/CometChatUIKitInterfaces';
 import { CometChatLogger, LogLevel } from './utils/CometChatLogger';
 import { CometChatUIKitCalls, getCometChatCalls } from './CometChatCalls';
+import { withCallsStorageMode } from './utils/calls-app-settings';
+import { endRingingCallsForLogout, LOGOUT_CALL_WAIT_MS } from './services/ringing-lifecycle';
+import { resetTrackedSessions } from './services/ringing-sessions';
 import { OfflineHub } from './utils/offline/offline-hub';
 import { hasOfflineSdk } from './utils/offline/offline-gate';
 import {
@@ -115,7 +118,7 @@ export class CometChatUIKit {
     if (CometChat.setSource) { CometChat.setSource('uikit-v5', 'web', 'angular'); }
     CometChatLocalize.setCurrentLanguage(CometChatLocalize.getBrowserLanguage());
     return new Promise((resolve, reject) => {
-      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.4.0' };
+      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.5.0' };
       CometChat.init(uiKitSettings?.appId, appSettings)
         .then(() => {
           OfflineHub.getInstance().start();
@@ -215,7 +218,7 @@ export class CometChatUIKit {
     // This is the SDK's file-based init path which sets
     // integrationSource = "ai-agent" for telemetry.
     return new Promise((resolve, reject) => {
-      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.4.0' };
+      window.CometChatUiKit = { name: '@cometchat/chat-uikit-angular', version: '5.5.0' };
 
       // `chatSDK.offline` (from the file or `offlineConfig`) reaches the SDK here.
       CometChat.initFromSettings(settings)
@@ -288,43 +291,33 @@ export class CometChatUIKit {
         const settings = CometChatUIKit._cometChatSettings;
         // On the AI agent / skills path (`initFromSettings`) route the Calls SDK
         // through its own file-based init so it reports
-        // `integrationSource = "ai-agent"`, mirroring the Chat SDK. Requires
-        // @cometchat/calls-sdk-javascript >= 5.0.3 — older versions fall back to
-        // plain init(), since the Calls SDK is an optional peer dependency.
+        // `integrationSource = "ai-agent"`, mirroring the Chat SDK. It arrived in
+        // @cometchat/calls-sdk-javascript 5.0.3, so every version the peer range
+        // allows has it; an app that installed an older one anyway falls back to
+        // plain init().
         const initCallsSDK: Promise<unknown> =
           settings && typeof callsSDK.initFromSettings === 'function'
             ? callsSDK.initFromSettings(settings)
             : callsSDK.init(
+              withCallsStorageMode(
                 CometChatUIKit._uiKitSettings?.getCallAppSettings() ??
                   new callsSDK.CallAppSettingsBuilder()
                     .setAppId(CometChatUIKit._uiKitSettings?.appId ?? '')
                     .setRegion(CometChatUIKit._uiKitSettings?.region ?? '')
-                    .build()
-              );
-        initCallsSDK.then(
-          (result: any) => {
-            // The Calls SDK reports validation failures in the resolved value
-            // instead of rejecting, so surface those too.
-            if (result?.success === false) { CometChatLogger.error('CometChatUIKit', 'CometChatUIKitCalls initialization failed:', result.error); }
-          },
-          (error: CometChat.CometChatException) => { CometChatLogger.error('CometChatUIKit', 'CometChatUIKitCalls initialization failed:', error); }
-        );
-        const user = CometChatUIKit.getLoggedInUser();
-        if (user) {
-          // Required: without this the Calls SDK initialises but never establishes a
-          // session, so every call fails.
-          //
-          // Known interaction, not yet fixed: `loginWithAuthToken` ends in the Calls
-          // SDK's `saveUser()`, which writes the `${appId}:common_store/user` key the
-          // Chat SDK owns and `CometChat.onStorageEvent` watches. A background tab
-          // sees that write and the Chat SDK's own login write as two separate storage
-          // events, and opens a WebSocket for each — the first torn down mid-handshake
-          // by the second. The write is unconditional, so it happens even with no
-          // cached user. Fixing it belongs in the Calls SDK or in how the two SDKs
-          // share that key; disabling this call is not a fix, it just removes calling.
-          await CometChatUIKitCalls.loginWithAuthToken(user.getAuthToken()).catch(
-            (error: CometChat.CometChatException) => { CometChatLogger.error('CometChatUIKit', 'CometChatUIKitCalls login failed:', error); }
-          );
+                    .build(),
+                CometChatUIKit._uiKitSettings?.getStorageMode()
+              )
+            );
+        // Waited for, so that calling is ready once the Calls SDK is. The kit doesn't log in to the
+        // Calls SDK: from 5.1 with the stored-user fix it reads the Chat SDK's logged-in user on
+        // demand, from the storage given above, as the React kit relies on too.
+        try {
+          const result = (await initCallsSDK) as { success?: boolean; error?: unknown } | undefined;
+          // The Calls SDK reports validation failures in the resolved value
+          // instead of rejecting, so surface those too.
+          if (result?.success === false) { CometChatLogger.error('CometChatUIKit', 'CometChatUIKitCalls initialization failed:', result.error); }
+        } catch (error) {
+          CometChatLogger.error('CometChatUIKit', 'CometChatUIKitCalls initialization failed:', error);
         }
       }
     } catch (e) { CometChatLogger.error('CometChatUIKit', 'initCalling error:', e); }
@@ -382,17 +375,61 @@ export class CometChatUIKit {
       if (!CometChatUIKit.checkAuthSettings()) {
         return reject({ code: 'ERROR_UIKIT_NOT_INITIALISED', message: 'UIKItSettings not available' });
       }
-      CometChat.logout()
-        .then((message: object) => {
+      // A call that rings or runs ends first, while the Calls SDK still has the user to end it as
+      // (waiting at most 3 s). Without calling there is no call to end.
+      const endCalls: Promise<void> | null = CometChatUIKit.isCallingEnabled()
+        ? endRingingCallsForLogout()
+        : null;
+      (endCalls ? endCalls.then(() => CometChat.logout()) : CometChat.logout())
+        .then(async (message: object) => {
+          // Chat SDK first, then the Calls SDK. By then the Chat SDK's stored user is gone, so the
+          // Calls SDK has nothing of the Chat SDK's to remove and other tabs see one logout.
+          await CometChatUIKit.logoutCalling();
+          // The next user's first call must not wait on a session of this user's.
+          resetTrackedSessions();
           ChatSdkEventInitializer.detachListeners();
           CometChatUIKitLoginListener.removeLoggedInUser();
           CometChatUIKit._loggedInUser.next(null);
           return resolve({ message: (message as { message?: string })?.message || 'Logout successful' });
         })
-        .catch((error: CometChat.CometChatException) => reject(error));
+        .catch(async (error: CometChat.CometChatException) => {
+          // Offline, the Chat SDK ends the session on the device and then rejects: the Calls SDK
+          // logs out with it, so the next user's calls aren't placed as this one.
+          const user = await CometChat.getLoggedinUser().catch(() => null);
+          if (!user) {
+            await CometChatUIKit.logoutCalling();
+            resetTrackedSessions();
+          }
+          reject(error);
+        });
     });
   }
   logout(): Promise<LogoutResult> { return CometChatUIKit.logout(); }
+
+  /**
+   * Signs the Calls SDK out after the Chat SDK has logged out, ignoring its errors: it throws when
+   * it holds no user, and the Chat SDK is logged out either way. With the stored-user fix (Calls
+   * SDK 5.1) it only retires a login of its own, in the storage that login was saved in, so this
+   * is safe in both storage modes.
+   */
+  private static async logoutCalling(): Promise<void> {
+    if (!CometChatUIKit.isCallingEnabled()) return;
+    try {
+      const callsSDK = CometChatUIKitCalls ?? (await getCometChatCalls());
+      // Bounded, so a Calls SDK that never answers can't keep the user from logging out.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<void>(resolve => {
+        timer = setTimeout(resolve, LOGOUT_CALL_WAIT_MS);
+      });
+      try {
+        await Promise.race([Promise.resolve(callsSDK?.logout?.()), timeout]);
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch {
+      // No Calls user to log out.
+    }
+  }
 
   static checkAuthSettings(): boolean {
     return CometChatUIKit.uiKitSettings != null && CometChatUIKit.uiKitSettings!.appId != null;

@@ -118,7 +118,6 @@
   "copied_to_clipboard": "클립보드에 복사되었습니다.",
   "copy_failed": "복사하지 못했습니다.",
   "no_conversation_to_send_to": "보낼 대화가 없습니다.",
-  "call_initiated": "통화를 시작했습니다.",
   "card_action_no_handler": "\"{id}\"에 대한 처리기가 없습니다.",
   "group_member_count_one": "멤버",
   "group_member_count_other": "멤버"

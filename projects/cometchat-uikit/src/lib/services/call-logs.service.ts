@@ -1,19 +1,30 @@
-import { Injectable, signal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
-import { MessageStatus, States } from '../Enums/Enums';
-import { CometChatCallEvents } from '../events/CometChatCallEvents';
-import { CometChatMessageEvents } from '../events/CometChatMessageEvents';
-import { CometChatUIEvents } from '../events/CometChatUIEvents';
-import { CometChatUIKitConstants } from '../constants';
+import { States } from '../Enums/Enums';
 import { CometChatLogger } from '../utils/CometChatLogger';
 import { CometChatUIKitCalls } from '../CometChatCalls';
-import { CometChatSoundManager } from '../resources/CometChatSoundManager/CometChatSoundManager';
+import { CallButtonsService } from './call-buttons.service';
+import { CALL_LOGS_OWNER, type CallScreenOptions } from './call-store.service';
+
+let instanceCounter = 0;
+
+/** The app's call buttons service, or one of its own outside an injection context. */
+function injectCallButtons(): CallButtonsService {
+  try {
+    return inject(CallButtonsService);
+  } catch {
+    return new CallButtonsService();
+  }
+}
 
 /**
- * CallLogsService manages call log fetching, pagination, call initiation,
- * call listeners, and event subscriptions for the CometChatCallLogs component.
- * Not providedIn: 'root' — each component gets its own instance.
+ * CallLogsService manages call log fetching, pagination and call initiation for the
+ * CometChatCallLogs component. Not providedIn: 'root' — each component gets its own instance.
+ *
+ * A call placed from the call logs rings through the Calls SDK 5.1 ringing flow, as the call
+ * buttons' do, and lives in the call store. The call host draws its screens when the app has one;
+ * otherwise the call logs that placed it do. The call signals here are views of that call, while
+ * it is one these call logs placed.
  */
 @Injectable()
 export class CallLogsService {
@@ -26,24 +37,27 @@ export class CallLogsService {
   private _hasMore = signal<boolean>(true);
   readonly hasMore = this._hasMore.asReadonly();
 
-  private _showOutgoingCallScreen = signal<boolean>(false);
-  readonly showOutgoingCallScreen = this._showOutgoingCallScreen.asReadonly();
+  private readonly callButtons = injectCallButtons();
+  private readonly store = this.callButtons.store;
+  /** Names these call logs as the placer of a call in the call store. */
+  private readonly placerId = `${CALL_LOGS_OWNER}-${++instanceCounter}`;
+  /** Whether the call in the store is one these call logs placed. */
+  private readonly ownsCall = computed(() => this.store.state().owner === this.placerId);
 
-  private _showOngoingCall = signal<boolean>(false);
-  readonly showOngoingCall = this._showOngoingCall.asReadonly();
+  readonly showOutgoingCallScreen = computed(() => this.ownsCall() && this.store.showOutgoingCallScreen());
 
-  private _activeCallObject = signal<CometChat.Call | null>(null);
-  readonly activeCallObject = this._activeCallObject.asReadonly();
+  readonly showOngoingCall = computed(() => this.ownsCall() && this.store.showOngoingCall());
 
-  private _sessionId = signal<string | null>(null);
-  readonly sessionId = this._sessionId.asReadonly();
+  readonly activeCallObject = computed<CometChat.Call | null>(() => (this.ownsCall() ? this.store.activeCall() : null));
+
+  readonly sessionId = computed<string | null>(() => (this.ownsCall() ? this.store.callSessionId() || null : null));
 
   private callLogRequest: any = null;
   private callLogRequestBuilder: any = null;
   private loggedInUser: CometChat.User | null = null;
   private onError: ((error: CometChat.CometChatException) => void) | null = null;
-  private readonly listenerId = 'callLogs_' + Date.now();
-  private subscriptions: Subscription[] = [];
+  /** The session settings of a call placed from here, or undefined for the global config's. */
+  private callSettings: unknown = undefined;
   private isFetching = false;
 
   /** Sets a custom CallLogRequestBuilder. @see Requirement 2.5 */
@@ -57,6 +71,14 @@ export class CallLogsService {
 
   /** Sets the error callback. @see Requirements 7.1, 7.2 */
   setOnError(callback: ((error: CometChat.CometChatException) => void) | null): void { this.onError = callback; }
+
+  /**
+   * Sets the session settings a call placed from the call logs uses (the component's
+   * `callSettingsBuilder`); undefined falls back to the global config's.
+   *
+   * @internal
+   */
+  setCallSettings(settings: unknown): void { this.callSettings = settings; }
 
   /** Sets the current state. */
   setState(state: States): void { this._state.set(state); }
@@ -130,75 +152,58 @@ export class CallLogsService {
     }
   }
 
-  /** Initiates a new call to the specified user. @see Requirements 3.1, 3.3 */
-  async initiateCall(type: string, uid: string): Promise<void> {
+  /**
+   * Calls the specified user: the call rings through the Calls SDK 5.1 ringing flow, as one placed
+   * from the call buttons does. `receiver` gives the outgoing call screen the user's name and
+   * avatar; without it only the UID is known. A failure goes to the error callback.
+   *
+   * @see Requirements 3.1, 3.3
+   */
+  async initiateCall(type: string, uid: string, receiver?: CometChat.User): Promise<void> {
     try {
-      const receiverType = CometChatUIKitConstants.MessageReceiverType.user;
       const callType = type === CometChat.CALL_TYPE.VIDEO ? CometChat.CALL_TYPE.VIDEO : CometChat.CALL_TYPE.AUDIO;
-      const callObj = new CometChat.Call(uid, callType, receiverType);
-      const outgoingCall = await CometChat.initiateCall(callObj);
-      this._activeCallObject.set(outgoingCall);
-      this._showOutgoingCallScreen.set(true);
-      CometChatMessageEvents.ccMessageSent.next({ message: outgoingCall, status: MessageStatus.inprogress });
+      await this.callButtons.placeUserCall(receiver ?? new CometChat.User(uid), callType, {
+        owner: this.placerId,
+        screenOptions: this.screenOptions(),
+      });
     } catch (err: unknown) {
       this.handleError(err);
     }
   }
 
-  /** Cancels the current outgoing call. @see Requirement 3.4 */
+  /** Cancels the outgoing call these call logs placed. @see Requirement 3.4 */
   async cancelOutgoingCall(): Promise<void> {
-    const call = this._activeCallObject();
-    if (!call) return;
+    if (!this.showOutgoingCallScreen()) return;
+    await this.callButtons.cancelPlacedCall(error => this.handleError(error));
+  }
 
-    try {
-      const rejectedCall = await CometChat.rejectCall(call.getSessionId(), CometChatUIKitConstants.calls.cancelled);
-      CometChatSoundManager.pause();
-      this._activeCallObject.set(null);
-      this._showOutgoingCallScreen.set(false);
-      CometChatCallEvents.ccCallRejected.next(rejectedCall);
-      CometChatMessageEvents.ccMessageSent.next({ message: call, status: MessageStatus.success });
-    } catch (err: unknown) {
-      CometChatSoundManager.pause();
-      this._showOutgoingCallScreen.set(false);
-      this.handleError(err);
+  /**
+   * Makes sure the call buttons' listeners are on, as the call host does: the call logs' calls are
+   * the call store's, like the call buttons'. @see Requirements 4.1-4.3
+   */
+  initialize(): void {
+    this.callButtons.initialize();
+  }
+
+  /**
+   * The call logs are going away. Without a call host to draw it, the call they placed can't go on
+   * without them: a ringing call is cancelled, and one that runs is left. @see Requirement 4.4
+   */
+  cleanup(): void {
+    if (!this.ownsCall() || this.store.hasHost()) return;
+    if (this.store.showOutgoingCallScreen()) {
+      void this.callButtons.cancelPlacedCall();
+    } else {
+      this.store.reset();
     }
   }
 
-  /** Initializes call listeners and event subscriptions. @see Requirements 4.1-4.3 */
-  initialize(): void {
-    CometChat.addCallListener(
-      this.listenerId,
-      new CometChat.CallListener({
-        onOutgoingCallAccepted: (call: CometChat.Call) => {
-          CometChatSoundManager.pause();
-          this._showOutgoingCallScreen.set(false);
-          this._sessionId.set(call.getSessionId());
-          this._activeCallObject.set(call);
-          this._showOngoingCall.set(true);
-          CometChatUIEvents.ccShowOngoingCall.next({ child: call });
-        },
-        onOutgoingCallRejected: (_call: CometChat.Call) => {
-          CometChatSoundManager.pause();
-          this._showOutgoingCallScreen.set(false);
-          this._activeCallObject.set(null);
-        },
-      })
-    );
-
-    this.subscriptions.push(
-      CometChatCallEvents.ccCallEnded.subscribe((_call: CometChat.Call) => {
-        this._showOngoingCall.set(false);
-        this._sessionId.set(null);
-        this._activeCallObject.set(null);
-      })
-    );
-  }
-
-  /** Removes the call listener and unsubscribes from all event subscriptions. @see Requirement 4.4 */
-  cleanup(): void {
-    CometChat.removeCallListener(this.listenerId);
-    for (const sub of this.subscriptions) sub.unsubscribe();
-    this.subscriptions = [];
+  /** What the call screens of a call placed from here need. */
+  private screenOptions(): CallScreenOptions {
+    return {
+      callSettings: this.callSettings,
+      onError: (error: CometChat.CometChatException) => this.handleError(error),
+    };
   }
 
   private handleError(err: unknown): void {

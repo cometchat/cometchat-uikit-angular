@@ -26,7 +26,11 @@ test.use({
 
 const outgoing = (page: Page) => page.locator('cometchat-outgoing-call');
 const incoming = (page: Page) => page.locator('.cometchat-incoming-call');
-const ongoing = (page: Page) => page.locator('cometchat-ongoing-call');
+/**
+ * The ongoing call screen: a 1:1 call rings on the Calls SDK 5.1 ringing flow, whose screen joins
+ * the session prepared while it rang; a group call joins its session directly.
+ */
+const ongoing = (page: Page) => page.locator('cometchat-ongoing-call, cometchat-prepared-call').first();
 
 /** Log `uid` in, in a separate browser context, and wait for home. */
 async function loginInNewContext(browser: Browser, uid: string): Promise<{ context: BrowserContext; page: Page }> {
@@ -280,18 +284,16 @@ test.describe('Accessibility', () => {
   });
 });
 
-// Last in the file: while the bug exists, the extra session it opens refuses every later call
-// for the primary user as "busy", so it must run after the other call tests and close it.
+// Last in the file: if a call ever rang on the caller's other session again, that session would
+// refuse every later call for the primary user as "busy", so this runs after the other call tests.
 test.describe('Signed in on two devices', () => {
   test("a call you make doesn't ring on your other device, and you can call again afterwards", async ({
     page,
     browser,
   }) => {
-    // Known UI Kit defect (incoming-call.service.ts, ENG-40814): a call started by the logged-in user rings
-    // as an incoming call on that user's other sessions, the popup is never cleared when the
-    // call is answered or ends, and while it is stuck that session rejects every new call for
-    // the user as "busy". Expected to fail until fixed.
-    test.fail();
+    // On today's Chat SDK flow a call started by the logged-in user rang as an incoming call on
+    // that user's other sessions, and the stuck popup made that session answer every new call
+    // "busy". The ringing flow ignores the user's own calls, so neither happens.
     const otherDevice = await loginInNewContext(browser, PRIMARY_USER);
     const callee = await loginInNewContext(browser, SECONDARY_USER);
     try {

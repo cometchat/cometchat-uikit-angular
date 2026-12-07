@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, signal } from '@angular/core';
+import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatSoundManager } from '../resources/CometChatSoundManager/CometChatSoundManager';
@@ -9,6 +9,22 @@ import { CometChatUIKitConstants } from '../constants';
 import { CometChatUIKitUtility } from '../CometChatUIKitUtility';
 import { MessageStatus } from '../Enums/Enums';
 import { CometChatLogger } from '../utils/CometChatLogger';
+import { injectCallStore, storeField, type CallScreenOptions } from './call-store.service';
+import {
+  RingingCallService,
+  canRingIncomingCalls,
+  currentRingingContext,
+  injectRingingCallService,
+  isRingingFlowCall,
+  leaveSession,
+} from './ringing-call.service';
+import { incomingRingingHere } from './ringing-callee.service';
+import { CometChatUIKit } from '../cometchat-uikit';
+import { hasMessageId } from '../utils/to-call';
+import { COMETCHAT_GLOBAL_CONFIG, type GlobalConfig } from './global-config.service';
+
+/** The call store's owner when a call is placed without a call buttons component naming itself. */
+const DEFAULT_PLACER = 'call-buttons';
 
 /**
  * CallButtonsService manages call state, call initiation, call listener registration,
@@ -17,19 +33,31 @@ import { CometChatLogger } from '../utils/CometChatLogger';
  */
 @Injectable({ providedIn: 'root' })
 export class CallButtonsService implements OnDestroy {
-  private _activeCall = signal<CometChat.Call | null>(null);
+  // The call itself lives in the call store, shared by every call button and drawn by the call host
+  // (or by the button that placed it). These signals are views of it, so they can still be written
+  // here as before.
+  /** @internal The call store of the ringing flow, read by the call host and the call buttons. */
+  readonly store = injectCallStore();
+
+  private _activeCall = storeField(this.store, 'activeCall');
   readonly activeCall = this._activeCall.asReadonly();
 
-  private _sessionId = signal<string>('');
+  private _sessionId = storeField(this.store, 'callSessionId');
   readonly sessionId = this._sessionId.asReadonly();
 
+  // An incoming call ringing, or an app-side reason to keep the buttons off.
   private _buttonsDisabled = signal<boolean>(false);
-  readonly buttonsDisabled = this._buttonsDisabled.asReadonly();
+  // True while an incoming call rings, and for every call in the store: a 1:1 call being placed,
+  // ringing or running, and a group meeting. (A plain comment: the member keeps its place in the
+  // API report.)
+  readonly buttonsDisabled = computed(
+    () => this._buttonsDisabled() || this.store.inProgress() || incomingRingingHere()
+  );
 
-  private _showOutgoingCallScreen = signal<boolean>(false);
+  private _showOutgoingCallScreen = storeField(this.store, 'showOutgoingCallScreen');
   readonly showOutgoingCallScreen = this._showOutgoingCallScreen.asReadonly();
 
-  private _showOngoingCall = signal<boolean>(false);
+  private _showOngoingCall = storeField(this.store, 'showOngoingCall');
   readonly showOngoingCall = this._showOngoingCall.asReadonly();
 
   private _loggedInUser = signal<CometChat.User | null>(null);
@@ -41,11 +69,19 @@ export class CallButtonsService implements OnDestroy {
   private _activeGroup = signal<CometChat.Group | null>(null);
   readonly activeGroup = this._activeGroup.asReadonly();
 
-  private _isGroupAudioCall = signal<boolean>(false);
+  private _isGroupAudioCall = storeField(this.store, 'isGroupAudioCall');
   readonly isGroupAudioCall = this._isGroupAudioCall.asReadonly();
 
-  private _isDirectCalling = signal<boolean>(false);
+  private _isDirectCalling = storeField(this.store, 'isDirectCalling');
   readonly isDirectCalling = this._isDirectCalling.asReadonly();
+
+  /** The ringing flow's caller side; null only for a service built by hand outside the app. */
+  private ringingService: RingingCallService | null = injectRingingCallService();
+  private readonly globalConfig: Partial<GlobalConfig> | null = this.injectGlobalConfig();
+
+  /** What the placing button gives the call screens, read when a call is placed. */
+  private screenOptions: CallScreenOptions = {};
+  private placer = DEFAULT_PLACER;
 
   private readonly listenerId = 'callbuttons_' + Date.now();
   private subscriptions: Subscription[] = [];
@@ -63,6 +99,35 @@ export class CallButtonsService implements OnDestroy {
 
     this.registerCallListener();
     this.subscribeToCallEvents();
+  }
+
+  private injectGlobalConfig(): Partial<GlobalConfig> | null {
+    try {
+      return inject(COMETCHAT_GLOBAL_CONFIG, { optional: true });
+    } catch {
+      return null;
+    }
+  }
+
+  private get ringing(): RingingCallService {
+    return (this.ringingService ??= new RingingCallService());
+  }
+
+  /**
+   * Records which call buttons component is about to place a call and what its call screens need
+   * (settings, error callback, sounds). The call store keeps them, so the call host can draw the
+   * screens when the component is gone.
+   *
+   * @internal
+   */
+  setScreenOptions(options: CallScreenOptions, placer: string = DEFAULT_PLACER): void {
+    this.screenOptions = options;
+    this.placer = placer;
+  }
+
+  /** Marks the call in the store as placed by the current placer, with its screen options. */
+  private claim(): void {
+    this.store.patch({ owner: this.placer, screenOptions: this.screenOptions });
   }
 
   /** Sets the active user target. Clears active group. @see Requirement 6.3 */
@@ -92,6 +157,7 @@ export class CallButtonsService implements OnDestroy {
       this._isGroupAudioCall.set(true);
       this._sessionId.set(group.getGuid());
       await this.sendCustomMeetingMessage(CometChatUIKitConstants.MessageTypes.audio);
+      this.claim();
       this._showOngoingCall.set(true);
       CometChatUIEvents.ccShowOngoingCall.next({ child: group });
     }
@@ -112,6 +178,7 @@ export class CallButtonsService implements OnDestroy {
       this._isGroupAudioCall.set(false);
       this._sessionId.set(group.getGuid());
       await this.sendCustomMeetingMessage(CometChatUIKitConstants.MessageTypes.video);
+      this.claim();
       this._showOngoingCall.set(true);
       CometChatUIEvents.ccShowOngoingCall.next({ child: group });
     }
@@ -119,30 +186,60 @@ export class CallButtonsService implements OnDestroy {
 
   /** Cancels the current outgoing user call. @see Requirement 5.2 */
   async cancelOutgoingCall(): Promise<void> {
+    await this.cancelPlacedCall();
+  }
+
+  /**
+   * Cancels the current outgoing user call like `cancelOutgoingCall`, and reports an error from the
+   * Calls SDK to `onError`. The call host and the call logs cancel through this, with the error
+   * callback of the component that placed the call.
+   *
+   * @internal
+   */
+  async cancelPlacedCall(onError?: ((error: CometChat.CometChatException) => void) | null): Promise<void> {
     const call = this._activeCall();
     if (!call) return;
 
     CometChatSoundManager.pause();
 
-    try {
-      const sessionId = call.getSessionId();
-      const rejectedCall = await CometChat.rejectCall(sessionId, CometChatUIKitConstants.calls.cancelled);
-      CometChatCallEvents.ccCallRejected.next(rejectedCall);
-    } catch (error) {
-      CometChatLogger.error('CallButtonsService', 'Error cancelling outgoing call:', error);
+    // The Calls SDK ends it as cancelled; the screen closes at once and a late answer is ignored.
+    await this.ringing.endRingingCall('cancelled', onError);
+    this._buttonsDisabled.set(false);
+    CometChatCallEvents.ccCallRejected.next(call);
+  }
+
+  /**
+   * The call buttons that drew this call's screens are gone, and no call host draws them: end the
+   * call they showed, so the other person isn't left ringing, or talking to nobody, while this user
+   * sees nothing. A ringing call is cancelled, an answered one is left, and a group meeting (whose
+   * screen left its session as it went) is cleared.
+   *
+   * @internal
+   */
+  async endCallWithoutScreens(): Promise<void> {
+    const state = this.store.getState();
+    if (state.flow !== 'ringing') {
+      this.resetCallState();
+      return;
     }
+    if (state.showOutgoingCallScreen) {
+      await this.cancelPlacedCall();
+      return;
+    }
+    if (state.showOngoingCall || state.activeCall) {
+      this.resetCallState();
+      await leaveSession(state.session, state.callSessionId || state.activeCall?.getSessionId());
+      if (state.activeCall) CometChatCallEvents.ccCallEnded.next(state.activeCall);
+      return;
+    }
+    // Still placing: the store drops it here, and the call is cancelled when its request lands.
     this.resetCallState();
   }
 
   /** Resets all call state to defaults. @see Requirement 4.5 */
   resetCallState(): void {
     this._buttonsDisabled.set(false);
-    this._activeCall.set(null);
-    this._sessionId.set('');
-    this._showOutgoingCallScreen.set(false);
-    this._showOngoingCall.set(false);
-    this._isDirectCalling.set(false);
-    this._isGroupAudioCall.set(false);
+    this.store.reset();
   }
 
   /** Joins an ongoing group meeting from a call bubble message. */
@@ -152,6 +249,7 @@ export class CallButtonsService implements OnDestroy {
     // Meeting joins are always direct calling (no CometChat.endCall needed)
     this._isDirectCalling.set(true);
     this._isGroupAudioCall.set(isAudioOnly ?? false);
+    this.claim();
     this._showOngoingCall.set(true);
     CometChatUIEvents.ccShowOngoingCall.next({
       child: null,
@@ -161,31 +259,50 @@ export class CallButtonsService implements OnDestroy {
   // ==================== Private Methods ====================
 
   /**
-   * Initiates a user-to-user call.
-   * Creates a CometChat.Call object, calls CometChat.initiateCall(),
-   * stores the returned call, shows the outgoing call screen, and emits ccOutgoingCall.
+   * Initiates a user-to-user call, which rings through the Calls SDK 5.1 ringing flow.
    *
    * @param type - The call type ('audio' or 'video')
-   * @see Requirement 2.1 - Create call object with audio type
-   * @see Requirement 2.2 - Create call object with video type
+   * @see Requirement 2.1 - Audio call
+   * @see Requirement 2.2 - Video call
    */
   private async initiateUserCall(type: string): Promise<void> {
     const user = this._activeUser();
     if (!user) {
       return;
     }
+    await this.placeUserCall(user, type);
+  }
 
-    const callObj = new CometChat.Call(
-      user.getUid(),
-      type,
-      CometChatUIKitConstants.MessageReceiverType.user
-    );
-
-    const outgoingCall = await CometChat.initiateCall(callObj);
-
-    this._activeCall.set(outgoingCall);
-    this._showOutgoingCallScreen.set(true);
-    CometChatCallEvents.ccOutgoingCall.next(outgoingCall);
+  /**
+   * Rings `receiver` through the Calls SDK 5.1 ringing flow. The call lands in the call store,
+   * which the ringing call service then watches, and `ccOutgoingCall` is published. A failure is
+   * thrown to the caller of this method; a Calls SDK without the ringing methods fails with
+   * `CALLS_SDK_UNAVAILABLE`.
+   *
+   * The call is placed as the current placer, with its screen options, unless `placedBy` names
+   * another: the call logs place their calls through this as themselves.
+   *
+   * @internal
+   */
+  async placeUserCall(
+    receiver: CometChat.User,
+    type: string,
+    placedBy?: { owner: string; screenOptions: CallScreenOptions }
+  ): Promise<void> {
+    const owner = placedBy?.owner ?? this.placer;
+    const screenOptions = placedBy?.screenOptions ?? this.screenOptions;
+    const result = await this.ringing.placeRingingCall({
+      receiver,
+      type: type === CometChatUIKitConstants.MessageTypes.audio ? 'audio' : 'video',
+      owner,
+      screenOptions,
+      callSettings: screenOptions.callSettings ?? this.globalConfig?.callSettingsBuilder,
+      context: currentRingingContext(),
+    });
+    if (result.status === 'failed') throw result.error;
+    if (result.status === 'placed' && hasMessageId(result.call)) {
+      CometChatCallEvents.ccOutgoingCall.next(result.call);
+    }
   }
 
   /**
@@ -266,7 +383,13 @@ export class CallButtonsService implements OnDestroy {
          *
          * @see Requirement 4.2 - Disable buttons on incoming call
          */
-        onIncomingCallReceived: (_call: CometChat.Call) => {
+        onIncomingCallReceived: (call: CometChat.Call) => {
+          // The Chat SDK reports the caller's own 1:1 call to them as incoming too. On the ringing
+          // flow no cancel follows to undo it, so the buttons would stay disabled after the call.
+          if (this.isOwnCall(call)) return;
+          // A ringing-flow call disables the buttons while it rings here (`incomingRingingHere`):
+          // the Chat SDK reports no cancel or ring-out for it, so nothing here would re-enable them.
+          if (canRingIncomingCalls() && isRingingFlowCall(call)) return;
           this._buttonsDisabled.set(true);
         },
 
@@ -281,46 +404,31 @@ export class CallButtonsService implements OnDestroy {
         },
 
         /**
-         * Handle outgoing call accepted by the recipient.
-         * If the sender UID matches the logged-in user or the session ID
-         * doesn't match the current call, reset state (ignore the event).
-         * Otherwise, transition to the ongoing call screen.
+         * Handle outgoing call accepted by the recipient: the ongoing call screen shows. Only
+         * heard with Connect legacy ringing on. The ringing flow also learns of the answer from its
+         * prepared session, so this only moves this call, and only once: the callee's own tabs
+         * hear their acceptance too, and another call's acceptance is not this one's.
          *
          * @see Requirement 5.3 - Transition to ongoing call on acceptance
          * @see Requirement 5.5 - Ignore if sender is self or session mismatch
          */
         onOutgoingCallAccepted: (call: CometChat.Call) => {
-          const loggedInUser = this._loggedInUser();
-          const currentCall = this._activeCall();
-
-          if (
-            call.getSender()?.getUid() === loggedInUser?.getUid() ||
-            call.getSessionId() !== currentCall?.getSessionId()
-          ) {
-            this.resetCallState();
-            return;
-          }
-
-          // Stop the outgoing call ringtone immediately when call is accepted
+          if (call.getSender()?.getUid() === this._loggedInUser()?.getUid()) return;
+          if (call.getSessionId() !== this._activeCall()?.getSessionId()) return;
           CometChatSoundManager.pause();
-
-          this._sessionId.set(call.getSessionId());
-          this._showOutgoingCallScreen.set(false);
-          this._buttonsDisabled.set(true);
-          this._showOngoingCall.set(true);
-
-          CometChatUIEvents.ccShowOngoingCall.next({
-            child: call,
-          });
+          this.store.outgoingCallAccepted(call.getSessionId());
         },
 
         /**
-         * Handle outgoing call rejected by the recipient.
-         * Reset all call state.
+         * Handle outgoing call rejected by the recipient: the call is reset. Only heard with
+         * Connect legacy ringing on, and then a busy reply to someone else's call reaches every
+         * tab too, so it must be this call's.
          *
          * @see Requirement 5.4 - Reset state on outgoing call rejected
          */
-        onOutgoingCallRejected: (_call: CometChat.Call) => {
+        onOutgoingCallRejected: (call: CometChat.Call) => {
+          if (!call || call.getSessionId() !== this._activeCall()?.getSessionId()) return;
+          CometChatSoundManager.pause();
           this.resetCallState();
         },
       })
@@ -338,13 +446,22 @@ export class CallButtonsService implements OnDestroy {
    */
   private subscribeToCallEvents(): void {
     this.subscriptions.push(
-      CometChatCallEvents.ccCallRejected.subscribe((_call: CometChat.Call) => {
+      CometChatCallEvents.ccCallRejected.subscribe((call: CometChat.Call) => {
+        // A cancel's event lands after its request, by when the user may have placed another call.
+        // That call is not the one the event is about, so it is left alone.
+        if (this.store.flow() === 'ringing' && this.store.inProgress()) {
+          const active = this.store.activeCall();
+          if (!active || active.getSessionId() !== call?.getSessionId?.()) return;
+        }
         this.resetCallState();
       })
     );
 
     this.subscriptions.push(
       CometChatCallEvents.ccOutgoingCall.subscribe((_call: CometChat.Call) => {
+        // A ringing-flow call disables the buttons through the call store, which also re-enables
+        // them when it ends; nothing publishes an event for every way a ring can end.
+        if (this.store.flow() === 'ringing') return;
         this._buttonsDisabled.set(true);
       })
     );
@@ -367,6 +484,12 @@ export class CallButtonsService implements OnDestroy {
         }
       })
     );
+  }
+
+  /** Whether the Chat SDK's `call` was placed by the logged-in user. */
+  private isOwnCall(call: CometChat.Call): boolean {
+    const myUid = this._loggedInUser()?.getUid() ?? CometChatUIKit.getLoggedInUser()?.getUid();
+    return !!myUid && call.getSender?.()?.getUid?.() === myUid;
   }
 
   // ==================== Lifecycle ====================

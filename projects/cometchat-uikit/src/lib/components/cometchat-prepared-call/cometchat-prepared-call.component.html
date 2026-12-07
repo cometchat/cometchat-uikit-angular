@@ -1,0 +1,12 @@
+<!-- The call screen is the Calls SDK's own UI: always left to right, never mirrored by the
+     kit's direction or the page's. -->
+<div
+  class="cometchat-ongoing-call"
+  #callScreenFrame
+  dir="ltr"
+  role="application"
+  tabindex="0"
+  aria-live="polite"
+  [attr.aria-label]="'accessibility_ongoing_call' | translate"
+  (keydown)="onKeyDown($event)">
+</div>

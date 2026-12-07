@@ -3,25 +3,40 @@
  *
  * Categories: Initialization, Signal Defaults, Configuration Methods,
  *             fetchCallLogs (Success/Error), fetchNextCallLogs (Pagination),
- *             Call Initiation (Real SDK), cancelOutgoingCall (Real SDK),
- *             initialize/cleanup (Listeners & Subscriptions),
- *             Error Handling, Null/Edge Cases
+ *             Call Initiation (ringing flow), cancelOutgoingCall (ringing flow),
+ *             initialize/cleanup, Error Handling, Null/Edge Cases
  *
  * Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.8, 14.4, 14.5, 15.7
  *
- * Uses real CometChat SDK — NO vi.mock() for chat SDK packages.
- * The calls SDK mock below is required because @cometchat/calls-sdk-javascript
- * has a JitsiMeetJS runtime dependency that doesn't exist in jsdom.
- *
- * NOTE: CallLogsService uses CometChatCalls.CallLogRequestBuilder from the calls SDK
- * for its default builder path. Since we must mock the calls SDK, the default builder
- * path is tested via the mock. Custom builder and all CometChat chat-SDK interactions
- * (initiateCall, rejectCall, addCallListener, etc.) use the real SDK.
+ * Uses real CometChat SDK models. The Calls SDK is a fake with the 5.1 ringing methods, which every
+ * 1:1 call rings through, and the call log request builder: the real one has a JitsiMeetJS runtime
+ * dependency that doesn't exist in jsdom.
  *
  * @module services/call-logs
  */
 
-// ==================== Calls SDK Mock (JitsiMeetJS workaround) ====================
+// ==================== Imports ====================
+
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
+import { ensureSdkReady, sdkCleanup, fetchTestUser, fetchTestGroup } from '../test-setup';
+import { CallLogsService } from './call-logs.service';
+import { CallStoreService } from './call-store.service';
+import { CometChat } from '@cometchat/chat-sdk-javascript';
+import { States } from '../Enums/Enums';
+import { CometChatCallEvents } from '../events/CometChatCallEvents';
+import { CometChatMessageEvents } from '../events/CometChatMessageEvents';
+import { _setCallsSDKForTesting } from '../CometChatCalls';
+import {
+  installFakeCallsSdk,
+  installRingingApp,
+  removeFakeCallsSdk,
+  removeRingingApp,
+  stubCallStatus,
+} from '../testing/ringing-fakes';
+
+// ==================== Calls SDK fake (JitsiMeetJS workaround) ====================
 
 /**
  * Tracks all built CallLogRequest instances so tests can control fetchNext behavior.
@@ -29,53 +44,29 @@
  */
 const builtRequests: { fetchNext: ReturnType<typeof vi.fn> }[] = [];
 
-vi.mock('../CometChatCalls', () => {
-  return {
-    CometChatUIKitCalls: {
-      CallLogRequestBuilder: class MockCallLogRequestBuilder {
-        private _limit = 30;
-        private _category = '';
-        private _authToken = '';
-        setLimit(limit: number) {
-          this._limit = limit;
-          return this;
-        }
-        setCallCategory(cat: string) {
-          this._category = cat;
-          return this;
-        }
-        setAuthToken(token: string) {
-          this._authToken = token;
-          return this;
-        }
-        build() {
-          const request = { fetchNext: vi.fn().mockResolvedValue([]) };
-          builtRequests.push(request);
-          return request;
-        }
-      },
-      init: vi.fn().mockResolvedValue(true),
-      login: vi.fn().mockResolvedValue({ uid: 'mock-user' }),
-      generateToken: vi.fn().mockResolvedValue({ token: 'mock-token' }),
-      joinSession: vi.fn().mockResolvedValue({ error: null }),
-      leaveSession: vi.fn(),
-      addEventListener: vi.fn().mockReturnValue(() => {}),
-      removeEventListener: vi.fn(),
-    },
-  };
-});
-
-// ==================== Imports (after mocks) ====================
-
-import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
-import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
-import { ensureSdkReady, sdkCleanup, fetchTestUser, fetchTestGroup } from '../test-setup';
-import { CallLogsService } from './call-logs.service';
-import { CometChat } from '@cometchat/chat-sdk-javascript';
-import { States, MessageStatus } from '../Enums/Enums';
-import { CometChatCallEvents } from '../events/CometChatCallEvents';
-import { CometChatMessageEvents } from '../events/CometChatMessageEvents';
+/** The Calls SDK's call log request builder, for the default builder path. */
+class MockCallLogRequestBuilder {
+  private _limit = 30;
+  private _category = '';
+  private _authToken = '';
+  setLimit(limit: number) {
+    this._limit = limit;
+    return this;
+  }
+  setCallCategory(cat: string) {
+    this._category = cat;
+    return this;
+  }
+  setAuthToken(token: string) {
+    this._authToken = token;
+    return this;
+  }
+  build() {
+    const request = { fetchNext: vi.fn().mockResolvedValue([]) };
+    builtRequests.push(request);
+    return request;
+  }
+}
 
 // ==================== Helpers ====================
 
@@ -117,6 +108,8 @@ async function runFetchCallLogs(service: CallLogsService): Promise<void> {
 
 describe('CallLogsService', () => {
   let service: CallLogsService;
+  let store: CallStoreService;
+  let fake: ReturnType<typeof installFakeCallsSdk>;
   let testUser: CometChat.User;
   let testUser2: CometChat.User;
   let testGroup: CometChat.Group;
@@ -150,17 +143,27 @@ describe('CallLogsService', () => {
     // Clear built requests tracker
     builtRequests.length = 0;
 
+    installRingingApp();
+    fake = installFakeCallsSdk();
+    Object.assign(fake.sdk, { CallLogRequestBuilder: MockCallLogRequestBuilder });
+    stubCallStatus('initiated');
+
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [CallLogsService],
     });
     service = TestBed.inject(CallLogsService);
+    store = TestBed.inject(CallStoreService);
   });
 
   afterEach(() => {
     service.cleanup();
+    store.reset();
     vi.restoreAllMocks();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+    removeFakeCallsSdk();
+    removeRingingApp();
 
     // Restore original subjects
     CometChatCallEvents.ccCallEnded = originalCcCallEnded;
@@ -499,231 +502,275 @@ describe('CallLogsService', () => {
     });
   });
 
-  // ==================== Call Initiation with Real SDK ====================
+  // ==================== Call Initiation (ringing flow) ====================
 
-  describe('Call Initiation with Real SDK', () => {
-    it('should initiate a real audio call to a user via CometChat.initiateCall', async () => {
-      vi.useRealTimers();
+  /** The owner id these call logs place their calls as. */
+  const placer = (): string => (service as unknown as { placerId: string }).placerId;
+
+  describe('Call Initiation through the Calls SDK ringing flow', () => {
+    it('should ring a user with an audio call through the Calls SDK, not CometChat.initiateCall', async () => {
+      vi.mocked(CometChat.initiateCall).mockClear();
       service.setLoggedInUser(testUser);
 
       await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
 
-      expect(service.activeCallObject()).toBeTruthy();
+      expect(fake.sdk.initiateCall).toHaveBeenCalledWith(
+        testUser2.getUid(),
+        expect.objectContaining({ type: 'audio', receiverType: 'user' })
+      );
+      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(service.activeCallObject()?.getSessionId()).toBe('sess-1');
       expect(service.showOutgoingCallScreen()).toBe(true);
+      expect(store.getState().owner).toBe(placer());
+      expect(store.flow()).toBe('ringing');
+    });
 
-      // Clean up: cancel the outgoing call
-      try {
-        await service.cancelOutgoingCall();
-      } catch {
-        /* ignore */
-      }
-      vi.useFakeTimers();
-    }, 15000);
+    it('should ring a user with a video call', async () => {
+      await service.initiateCall(CometChat.CALL_TYPE.VIDEO, testUser2.getUid());
 
-    it('should initiate a real video call to a user via CometChat.initiateCall', async () => {
-      vi.useRealTimers();
-      service.setLoggedInUser(testUser);
+      expect(fake.sdk.initiateCall).toHaveBeenCalledWith(
+        testUser2.getUid(),
+        expect.objectContaining({ type: 'video' })
+      );
+      expect(service.showOutgoingCallScreen()).toBe(true);
+    });
+
+    it('should give the outgoing call screen the user it is given', async () => {
+      const bob = new CometChat.User('bob');
+      bob.setName('Bob');
+
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, 'bob', bob);
+
+      expect(service.activeCallObject()?.getReceiver()).toBe(bob);
+    });
+
+    it('should freeze the settings it was given into the prepared session', async () => {
+      service.setCallSettings({ layout: 'SPOTLIGHT' });
 
       await service.initiateCall(CometChat.CALL_TYPE.VIDEO, testUser2.getUid());
 
-      expect(service.activeCallObject()).toBeTruthy();
-      expect(service.showOutgoingCallScreen()).toBe(true);
+      const [, options] = fake.sdk.initiateCall.mock.calls[0] as unknown as [string, { sessionSettings: Record<string, unknown> }];
+      expect(options.sessionSettings).toMatchObject({ layout: 'SPOTLIGHT', sessionType: 'VIDEO', isPeerCall: true });
+    });
 
-      // Clean up
-      try {
-        await service.cancelOutgoingCall();
-      } catch {
-        /* ignore */
-      }
-      vi.useFakeTimers();
-    }, 15000);
-
-    it('should emit ccMessageSent with inprogress status on successful call initiation', async () => {
-      vi.useRealTimers();
-      service.setLoggedInUser(testUser);
-
-      const events: { message: any; status: MessageStatus }[] = [];
-      const sub = CometChatMessageEvents.ccMessageSent.subscribe(e => events.push(e));
+    it('should publish ccOutgoingCall for the placed call, as the call buttons do, and no message event', async () => {
+      const outgoing: CometChat.Call[] = [];
+      const sent: unknown[] = [];
+      const subs = [
+        CometChatCallEvents.ccOutgoingCall.subscribe(c => outgoing.push(c)),
+        CometChatMessageEvents.ccMessageSent.subscribe(e => sent.push(e)),
+      ];
 
       await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
 
-      expect(events.length).toBe(1);
-      expect(events[0].status).toBe(MessageStatus.inprogress);
-      expect(events[0].message).toBeTruthy();
+      expect(outgoing).toEqual([service.activeCallObject()]);
+      expect(sent).toEqual([]);
+      subs.forEach(sub => sub.unsubscribe());
+    });
 
-      sub.unsubscribe();
-      try {
-        await service.cancelOutgoingCall();
-      } catch {
-        /* ignore */
-      }
-      vi.useFakeTimers();
-    }, 15000);
+    it('should forward a call the Calls SDK could not place to onError, and stay idle', async () => {
+      const onErrorSpy = vi.fn();
+      service.setOnError(onErrorSpy);
+      fake.sdk.initiateCall.mockResolvedValueOnce({
+        data: null,
+        error: { name: 'USER_NOT_FOUND', message: 'No such user' },
+      } as never);
 
-    it('should handle error during call initiation and forward to onError', async () => {
-      vi.useRealTimers();
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, 'nobody');
+
+      expect(onErrorSpy).toHaveBeenCalledOnce();
+      expect(onErrorSpy.mock.calls[0][0]).toMatchObject({ code: 'USER_NOT_FOUND' });
+      expect(service.activeCallObject()).toBeNull();
+      expect(service.showOutgoingCallScreen()).toBe(false);
+      expect(store.inProgress()).toBe(false);
+    });
+
+    it('should report CALLS_SDK_UNAVAILABLE on a Calls SDK without the ringing methods, with no Chat SDK fallback', async () => {
+      vi.mocked(CometChat.initiateCall).mockClear();
+      _setCallsSDKForTesting({ CallLogRequestBuilder: MockCallLogRequestBuilder });
       const onErrorSpy = vi.fn();
       service.setOnError(onErrorSpy);
 
-      // Make initiateCall reject to simulate SDK error
-      vi.spyOn(CometChat, 'initiateCall').mockRejectedValueOnce(
-        new CometChat.CometChatException({ code: 'ERR_INVALID', message: 'Invalid UID' })
-      );
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
 
-      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, '');
-
-      expect(onErrorSpy).toHaveBeenCalledOnce();
-      expect(service.activeCallObject()).toBeNull();
-      expect(service.showOutgoingCallScreen()).toBe(false);
-      vi.useFakeTimers();
-    }, 15000);
-  });
-
-  // ==================== cancelOutgoingCall with Real SDK ====================
-
-  describe('cancelOutgoingCall with Real SDK', () => {
-    it('should do nothing when no active call exists', async () => {
-      vi.useRealTimers();
-      await service.cancelOutgoingCall();
-      // No error, no state change
-      expect(service.activeCallObject()).toBeNull();
-      expect(service.showOutgoingCallScreen()).toBe(false);
-      vi.useFakeTimers();
+      expect(onErrorSpy.mock.calls[0][0]).toMatchObject({ code: 'CALLS_SDK_UNAVAILABLE' });
+      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(store.inProgress()).toBe(false);
     });
 
-    it('should cancel an active outgoing call and reset state', async () => {
-      vi.useRealTimers();
-      service.setLoggedInUser(testUser);
-
-      // Initiate a real call first
-      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
-      expect(service.activeCallObject()).toBeTruthy();
-      expect(service.showOutgoingCallScreen()).toBe(true);
-
-      // Cancel it
-      await service.cancelOutgoingCall();
-
-      expect(service.activeCallObject()).toBeNull();
-      expect(service.showOutgoingCallScreen()).toBe(false);
-      vi.useFakeTimers();
-    }, 15000);
-
-    it('should emit ccMessageSent with success status when cancelling', async () => {
-      vi.useRealTimers();
-      service.setLoggedInUser(testUser);
+    it('should place nothing while another call is in progress', async () => {
+      store.outgoingCallPlaced({ call: new CometChat.Call('x', 'audio', 'user'), owner: 'call-buttons-1', screenOptions: {} });
 
       await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
 
-      const events: { message: any; status: MessageStatus }[] = [];
-      const sub = CometChatMessageEvents.ccMessageSent.subscribe(e => events.push(e));
-
-      await service.cancelOutgoingCall();
-
-      expect(events.length).toBe(1);
-      expect(events[0].status).toBe(MessageStatus.success);
-
-      sub.unsubscribe();
-      vi.useFakeTimers();
-    }, 15000);
+      expect(fake.sdk.initiateCall).not.toHaveBeenCalled();
+      expect(store.getState().owner).toBe('call-buttons-1');
+    });
   });
 
-  // ==================== initialize / cleanup ====================
+  // ==================== The call in the store ====================
 
-  describe('initialize and cleanup', () => {
-    it('should register a call listener on initialize', () => {
-      const addListenerSpy = vi.spyOn(CometChat, 'addCallListener');
-      service.initialize();
-      expect(addListenerSpy).toHaveBeenCalledOnce();
-      addListenerSpy.mockRestore();
+  describe('the call in the store', () => {
+    it('should not show a call another component placed', () => {
+      store.outgoingCallPlaced({ call: new CometChat.Call('x', 'audio', 'user'), owner: 'call-buttons-1', screenOptions: {} });
+
+      expect(service.showOutgoingCallScreen()).toBe(false);
+      expect(service.activeCallObject()).toBeNull();
     });
 
-    it('should remove the call listener on cleanup', () => {
-      vi.mocked(CometChat.removeCallListener).mockClear();
-      service.initialize();
-      service.cleanup();
-      expect(CometChat.removeCallListener).toHaveBeenCalledOnce();
+    it('should show the ongoing call once the call it placed is answered', async () => {
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
+
+      fake.sessions[0].emit('onParticipantJoined');
+
+      expect(service.showOutgoingCallScreen()).toBe(false);
+      expect(service.showOngoingCall()).toBe(true);
+      expect(service.sessionId()).toBe('sess-1');
     });
 
-    it('should subscribe to ccCallEnded on initialize', () => {
-      const subscribeSpy = vi.spyOn(CometChatCallEvents.ccCallEnded, 'subscribe');
-      service.initialize();
-      expect(subscribeSpy).toHaveBeenCalledOnce();
-      subscribeSpy.mockRestore();
+    it('should close the outgoing call when the ring ends', async () => {
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
+
+      fake.sessions[0].emit('onConnectionClosed');
+
+      expect(service.showOutgoingCallScreen()).toBe(false);
+      expect(service.activeCallObject()).toBeNull();
     });
 
-    it('should reset ongoing call state when ccCallEnded is emitted', () => {
+    it('should reset the call it placed when ccCallEnded is emitted', async () => {
       service.initialize();
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
+      fake.sessions[0].emit('onParticipantJoined');
 
-      // Manually set some ongoing call state
-      (service as any)._showOngoingCall.set(true);
-      (service as any)._sessionId.set('some-session');
-      (service as any)._activeCallObject.set({} as CometChat.Call);
-
-      // Emit ccCallEnded
       CometChatCallEvents.ccCallEnded.next({} as CometChat.Call);
 
       expect(service.showOngoingCall()).toBe(false);
       expect(service.sessionId()).toBeNull();
       expect(service.activeCallObject()).toBeNull();
     });
+  });
 
-    it('should unsubscribe from event subscriptions on cleanup', () => {
-      service.initialize();
-      const subs = (service as any).subscriptions as { unsubscribe: () => void }[];
-      const unsubSpies = subs.map((sub: any) => vi.spyOn(sub, 'unsubscribe'));
+  // ==================== cancelOutgoingCall (ringing flow) ====================
 
-      service.cleanup();
-
-      for (const spy of unsubSpies) {
-        expect(spy).toHaveBeenCalledOnce();
-      }
+  describe('cancelOutgoingCall through the Calls SDK', () => {
+    it('should do nothing when no active call exists', async () => {
+      await service.cancelOutgoingCall();
+      expect(fake.sdk.endCall).not.toHaveBeenCalled();
+      expect(service.activeCallObject()).toBeNull();
+      expect(service.showOutgoingCallScreen()).toBe(false);
     });
 
-    it('should clear the subscriptions array after cleanup', () => {
+    it('should not cancel a call another component placed', async () => {
+      store.outgoingCallPlaced({
+        call: new CometChat.Call('x', 'audio', 'user'),
+        owner: 'call-buttons-1',
+        screenOptions: {},
+        flow: 'ringing',
+      });
+
+      await service.cancelOutgoingCall();
+
+      expect(fake.sdk.endCall).not.toHaveBeenCalled();
+      expect(store.inProgress()).toBe(true);
+    });
+
+    it('should cancel the ringing call through the Calls SDK and reset state', async () => {
+      vi.mocked(CometChat.rejectCall).mockClear();
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
+      expect(service.showOutgoingCallScreen()).toBe(true);
+
+      await service.cancelOutgoingCall();
+
+      expect(fake.sdk.endCall).toHaveBeenCalledWith('sess-1', 'cancelled');
+      expect(CometChat.rejectCall).not.toHaveBeenCalled();
+      expect(service.activeCallObject()).toBeNull();
+      expect(service.showOutgoingCallScreen()).toBe(false);
+    });
+
+    it('should publish ccCallRejected for the cancelled call', async () => {
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
+      const placed = service.activeCallObject();
+      const rejected: CometChat.Call[] = [];
+      const sub = CometChatCallEvents.ccCallRejected.subscribe(c => rejected.push(c));
+
+      await service.cancelOutgoingCall();
+
+      expect(rejected).toEqual([placed]);
+      sub.unsubscribe();
+    });
+
+    it('should forward a cancel the Calls SDK refused to onError, and still close', async () => {
+      const onErrorSpy = vi.fn();
+      service.setOnError(onErrorSpy);
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
+      fake.sdk.endCall.mockResolvedValueOnce({ data: null, error: { name: 'NETWORK', message: 'offline' } } as never);
+
+      await service.cancelOutgoingCall();
+
+      expect(onErrorSpy).toHaveBeenCalledOnce();
+      expect(service.showOutgoingCallScreen()).toBe(false);
+    });
+  });
+
+  // ==================== initialize / cleanup ====================
+
+  describe('initialize and cleanup', () => {
+    it('should make sure the call buttons\' call listener is on, on initialize', () => {
+      vi.mocked(CometChat.addCallListener).mockClear();
+      service.initialize();
+      expect(CometChat.addCallListener).toHaveBeenCalledOnce();
+      expect(vi.mocked(CometChat.addCallListener).mock.calls[0][0]).toMatch(/^callbuttons_/);
+    });
+
+    it('should leave the shared call listener on at cleanup', () => {
+      vi.mocked(CometChat.removeCallListener).mockClear();
       service.initialize();
       service.cleanup();
-      expect((service as any).subscriptions).toEqual([]);
+      expect(CometChat.removeCallListener).not.toHaveBeenCalled();
     });
 
     it('should handle cleanup when initialize was not called', () => {
       expect(() => service.cleanup()).not.toThrow();
     });
 
-    it('should handle onOutgoingCallAccepted by transitioning to ongoing call', () => {
-      // Clear mock call history and capture the listener
-      vi.mocked(CometChat.addCallListener).mockClear();
-      service.initialize();
+    it('should cancel the ringing call it placed when it goes away without a call host', async () => {
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
 
-      // Simulate outgoing call screen being shown
-      (service as any)._showOutgoingCallScreen.set(true);
+      service.cleanup();
+      await vi.advanceTimersByTimeAsync(0);
 
-      // Extract the listener from the addCallListener mock call
-      const listenerCall = vi.mocked(CometChat.addCallListener).mock.calls[0];
-      const listener = listenerCall[1] as any;
-
-      const mockCall = { getSessionId: () => 'accepted-session-id' } as any;
-      listener.onOutgoingCallAccepted(mockCall);
-
-      expect(service.showOutgoingCallScreen()).toBe(false);
-      expect(service.sessionId()).toBe('accepted-session-id');
-      expect(service.showOngoingCall()).toBe(true);
+      expect(fake.sdk.endCall).toHaveBeenCalledWith('sess-1', 'cancelled');
+      expect(store.inProgress()).toBe(false);
     });
 
-    it('should handle onOutgoingCallRejected by hiding outgoing screen and clearing call', () => {
-      // Clear mock call history and capture the listener
-      vi.mocked(CometChat.addCallListener).mockClear();
-      service.initialize();
+    it('should drop the answered call it placed when it goes away without a call host', async () => {
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
+      fake.sessions[0].emit('onParticipantJoined');
 
-      (service as any)._showOutgoingCallScreen.set(true);
-      (service as any)._activeCallObject.set({} as CometChat.Call);
+      service.cleanup();
+      await vi.advanceTimersByTimeAsync(0);
 
-      const listenerCall = vi.mocked(CometChat.addCallListener).mock.calls[0];
-      const listener = listenerCall[1] as any;
+      expect(store.inProgress()).toBe(false);
+      expect(fake.sessions[0].session.leave).toHaveBeenCalled();
+    });
 
-      listener.onOutgoingCallRejected({} as CometChat.Call);
+    it('should leave the call to the call host when there is one', async () => {
+      const unregister = store.registerHost();
+      await service.initiateCall(CometChat.CALL_TYPE.AUDIO, testUser2.getUid());
 
-      expect(service.showOutgoingCallScreen()).toBe(false);
-      expect(service.activeCallObject()).toBeNull();
+      service.cleanup();
+
+      expect(fake.sdk.endCall).not.toHaveBeenCalled();
+      expect(store.showOutgoingCallScreen()).toBe(true);
+      unregister();
+    });
+
+    it('should leave a call another component placed alone', () => {
+      store.outgoingCallPlaced({ call: new CometChat.Call('x', 'audio', 'user'), owner: 'call-buttons-1', screenOptions: {} });
+
+      service.cleanup();
+
+      expect(store.inProgress()).toBe(true);
     });
   });
 
@@ -753,11 +800,9 @@ describe('CallLogsService', () => {
     });
 
     it('should handle cancelOutgoingCall when no active call exists', async () => {
-      vi.useRealTimers();
       await service.cancelOutgoingCall();
       expect(service.activeCallObject()).toBeNull();
       expect(service.showOutgoingCallScreen()).toBe(false);
-      vi.useFakeTimers();
     });
   });
 

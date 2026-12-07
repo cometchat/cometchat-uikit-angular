@@ -22,15 +22,20 @@ import { CometChatOutgoingCallComponent } from '../cometchat-outgoing-call/comet
 import { CometChatOngoingCallComponent } from '../cometchat-ongoing-call/cometchat-ongoing-call.component';
 import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe';
 import { CallButtonsService } from '../../services/call-buttons.service';
+import { CALL_LOGS_OWNER, CallStoreService } from '../../services/call-store.service';
+import { CometChatPreparedCallComponent } from '../cometchat-prepared-call/cometchat-prepared-call.component';
 import { CallAnnouncerService } from '../../services/call-announcer.service';
 import { COMETCHAT_GLOBAL_CONFIG, GlobalConfig } from '../../services/global-config.service';
 import { handleCallError } from '../../utils/call-error-handler';
 import { CallWorkflow } from '../../Enums/Enums';
+import { CometChatLogger } from '../../utils/CometChatLogger';
 import { CometChatUIKitConstants } from '../../constants';
 import { CometChatUIKitCalls } from '../../CometChatCalls';
 import { CometChatUIKit } from '../../cometchat-uikit';
 import { CometChatErrorBoundaryComponent } from '../base-elements/cometchat-error-boundary/cometchat-error-boundary.component';
 import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.directive';
+
+let instanceCounter = 0;
 
 /**
  * CometChatCallButtonsComponent provides voice and video call initiation
@@ -53,13 +58,19 @@ import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.
   selector: 'cometchat-call-buttons',
   hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
-  imports: [CommonModule, CometChatButtonComponent, CometChatOutgoingCallComponent, CometChatOngoingCallComponent, CometChatErrorBoundaryComponent, TranslatePipe],
+  imports: [CommonModule, CometChatButtonComponent, CometChatOutgoingCallComponent, CometChatOngoingCallComponent, CometChatPreparedCallComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cometchat-call-buttons.component.html',
   styleUrls: ['./cometchat-call-buttons.component.css'],
 })
 export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestroy {
   private callButtonsService = inject(CallButtonsService);
+  private callStore = inject(CallStoreService);
+  /** Names this component as the placer of a call in the call store. */
+  private _placerId?: string;
+  private get placerId(): string {
+    return (this._placerId ??= `call-buttons-${++instanceCounter}`);
+  }
   private callAnnouncer = inject(CallAnnouncerService);
   private globalConfig: Partial<GlobalConfig> | null = inject(COMETCHAT_GLOBAL_CONFIG, { optional: true });
 
@@ -141,11 +152,34 @@ export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestr
 
   get hasTarget(): boolean { return !!this.user || !!this.group; }
   readonly isDisabled = computed(() => this.callButtonsService.buttonsDisabled());
-  readonly showOutgoingCall = computed(() => this.callButtonsService.showOutgoingCallScreen() && !!this.callButtonsService.activeCall());
+  /**
+   * The call screens are drawn here unless an app-level `cometchat-call-host` draws them (so they
+   * outlive this component), and never for a call that was answered from the incoming call card,
+   * or placed from the call logs, which draw their own.
+   */
+  private readonly drawsScreens = computed(
+    () =>
+      !this.callStore.hasHost() &&
+      this.callStore.direction() === 'outgoing' &&
+      !this.callStore.state().owner.startsWith(CALL_LOGS_OWNER)
+  );
+  readonly showOutgoingCall = computed(
+    () => this.drawsScreens() && this.callButtonsService.showOutgoingCallScreen() && !!this.callButtonsService.activeCall()
+  );
   readonly activeCallObject = computed(() => this.callButtonsService.activeCall());
-  readonly showOngoingCall = computed(() => this.callButtonsService.showOngoingCall() && !!this.callButtonsService.sessionId());
+  /** The callee's device rings for this ringing-flow call: the outgoing screen says "Ringing...". */
+  protected readonly calleeRinging = computed(
+    () => this.callStore.flow() === 'ringing' && this.callStore.calleeRinging()
+  );
+  readonly showOngoingCall = computed(
+    () => this.drawsScreens() && this.callButtonsService.showOngoingCall() && !!this.callButtonsService.sessionId()
+  );
   readonly ongoingCallSessionId = computed(() => this.callButtonsService.sessionId());
   readonly ongoingCallWorkflow = computed(() => this.callButtonsService.isDirectCalling() ? CallWorkflow.directCalling : CallWorkflow.defaultCalling);
+  /** @internal The prepared session of a ringing-flow call that was answered, drawn by the prepared call screen. */
+  readonly preparedSession = computed(() =>
+    this.callStore.flow() === 'ringing' ? this.callStore.session() : null
+  );
 
   /**
    * Resolved callSettingsBuilder using 3-tier priority:
@@ -181,6 +215,7 @@ export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestr
    */
   ngOnInit(): void {
     this.callButtonsService.initialize();
+    if (!this.hideOverlays) this.unregisterDrawing = this.callStore.registerDrawingButtons();
 
     if (this.user) {
       this.callButtonsService.setActiveUser(this.user);
@@ -211,6 +246,36 @@ export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestr
   ngOnDestroy(): void {
     // Service is a singleton - don't call its ngOnDestroy here
     // as other components may still be using it
+    const last = this.unregisterDrawing?.() ?? false;
+    this.unregisterDrawing = null;
+    // Without a call host the screens of the call go with the last call buttons that draw them,
+    // so the call goes too. With a host, they outlive this component and the call carries on.
+    if (last && this.drawsScreens()) {
+      this.callButtonsService.endCallWithoutScreens().catch((error: unknown) => {
+        CometChatLogger.error('CometChatCallButtons', 'Ending the call of destroyed call buttons failed:', error);
+      });
+    }
+  }
+
+  /** Unregisters these call buttons as drawing the call screens. */
+  private unregisterDrawing: (() => boolean) | null = null;
+
+  /** What this component's call screens need, kept in the call store when a call is placed. */
+  private publishScreenOptions(): void {
+    this.callButtonsService.setScreenOptions(
+      {
+        callSettings: this.effectiveCallSettingsBuilder,
+        onError: (error: CometChat.CometChatException) => this.handleError(error),
+        // Only what this component was given; the host falls back to the global config.
+        disableSoundForCalls: this.outgoingCallDisableSoundForCallsExplicitlySet()
+          ? this._outgoingCallDisableSoundForCalls()
+          : undefined,
+        customSoundForCalls: this.outgoingCallCustomSoundForCallsExplicitlySet()
+          ? this._outgoingCallCustomSoundForCalls()
+          : undefined,
+      },
+      this.placerId
+    );
   }
 
   handleRetryClick(): void {
@@ -235,6 +300,7 @@ export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestr
       } else {
         // Announce call initiation for screen readers
         this.callAnnouncer.announceCallInitiation('audio');
+        this.publishScreenOptions();
         await this.callButtonsService.initiateAudioCall();
       }
     } catch (err: unknown) {
@@ -258,6 +324,7 @@ export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestr
       } else {
         // Announce call initiation for screen readers
         this.callAnnouncer.announceCallInitiation('video');
+        this.publishScreenOptions();
         await this.callButtonsService.initiateVideoCall();
       }
     } catch (err: unknown) {

@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Išvykstamas skambutis",
     "calls_cancelled_call": "Skambutis atšauktas",
     "calls_rejected_call": "Skambutis atmestas",
+    "calls_ringing": "Skamba...",
     "calls_missed_call": "Praleistas skambutis",
     "calls_ended_call": "Skambutis baigtas",
     "calls_answered_call": "Skambutis priimtas",

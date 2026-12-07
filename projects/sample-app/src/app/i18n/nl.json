@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Gekopieerd naar het klembord.",
   "copy_failed": "Kopiëren niet gelukt.",
   "no_conversation_to_send_to": "Geen gesprek om naar te verzenden.",
-  "call_initiated": "Oproep gestart.",
   "card_action_no_handler": "Geen handler voor \"{id}\".",
   "group_member_count_one": "Lid",
   "group_member_count_other": "Leden"

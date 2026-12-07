@@ -1,0 +1,14 @@
+/* The host draws fixed overlays; it takes no space in the app. */
+:host {
+  display: contents;
+}
+
+.cometchat-backdrop.cometchat-call-host__outgoing-backdrop {
+  position: var(--cometchat-call-buttons-backdrop-position, fixed);
+  inset: var(--cometchat-call-buttons-backdrop-inset, 0);
+  z-index: var(--cometchat-call-buttons-backdrop-z-index, 100);
+  display: var(--cometchat-call-buttons-backdrop-display, flex);
+  align-items: var(--cometchat-call-buttons-backdrop-align-items, center);
+  justify-content: var(--cometchat-call-buttons-backdrop-justify-content, center);
+  background: var(--cometchat-call-buttons-backdrop-background, rgba(0, 0, 0, 0.5));
+}

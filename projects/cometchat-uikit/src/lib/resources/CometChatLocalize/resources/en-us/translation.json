@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Outgoing Call",
     "calls_cancelled_call": "Call Canceled",
     "calls_rejected_call": "Call Rejected",
+    "calls_ringing": "Ringing...",
     "calls_missed_call": "Missed Call",
     "calls_ended_call": "Call Ended",
     "calls_answered_call": "Call Answered",

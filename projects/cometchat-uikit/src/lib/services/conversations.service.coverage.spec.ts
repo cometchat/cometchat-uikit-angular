@@ -1287,6 +1287,18 @@ describe('ConversationsService (coverage)', () => {
       expect(conv.getLastMessage().getReadAt()).toBe(1700000000);
     });
 
+    it('stamps a read status on a copy of the last message, not the shared object', () => {
+      const shared = createMockTextMessage({ id: 77, receiverId: 'u-a' });
+      const conv = userConversation('u-a', { unread: 4, lastMessage: shared });
+      seed(conv);
+
+      service.updateConversationReadStatus('u-a', createMockTextMessage({ id: 77, receiverId: 'u-a', readAt: 1700000000 }));
+
+      expect(conv.getLastMessage()).not.toBe(shared);
+      expect(conv.getLastMessage().getReadAt()).toBe(1700000000);
+      expect(shared.getReadAt()).toBeFalsy();
+    });
+
     it('ignores a read status update for a conversation that is not in the list', () => {
       const conv = userConversation('u-a', { unread: 4 });
       seed(conv);
@@ -1361,6 +1373,25 @@ describe('ConversationsService (coverage)', () => {
       // A read receipt implies delivery, so both stamps land on the stored message.
       expect(conv.getLastMessage().getReadAt()).toBe(1700000500);
       expect(conv.getLastMessage().getDeliveredAt()).toBe(1700000500);
+    });
+
+    it('stamps a receipt on a copy, leaving the message object an open chat shares untouched', () => {
+      const shared = createMockTextMessage({ id: 50, receiverId: 'u-a' });
+      const conv = userConversation('u-a', { lastMessage: shared });
+      seed(conv);
+
+      captured.messageCallbacks!['onMessagesDelivered'](
+        makeReceipt({ messageId: '50', senderUid: 'u-a', deliveredAt: 1700000100 })
+      );
+      captured.messageCallbacks!['onMessagesRead'](
+        makeReceipt({ messageId: '50', senderUid: 'u-a', readAt: 1700000500 })
+      );
+
+      // The message list, holding `shared`, then still sees both receipts as new and redraws.
+      expect(conv.getLastMessage()).not.toBe(shared);
+      expect(conv.getLastMessage().getReadAt()).toBe(1700000500);
+      expect(shared.getDeliveredAt()).toBeFalsy();
+      expect(shared.getReadAt()).toBeFalsy();
     });
 
     it('stamps a one-to-one delivery receipt without marking the message read', () => {

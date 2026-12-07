@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Copiado para a área de transferência.",
   "copy_failed": "Não foi possível copiar.",
   "no_conversation_to_send_to": "Nenhuma conversa para enviar.",
-  "call_initiated": "Chamada iniciada.",
   "card_action_no_handler": "Nenhum manipulador para \"{id}\".",
   "group_member_count_one": "Membro",
   "group_member_count_other": "Membros"

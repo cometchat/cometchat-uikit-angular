@@ -35,7 +35,7 @@ cd consumer
 echo "::group::npm install the packed UI Kit and its peers"
 # No --legacy-peer-deps: an Angular major outside the published peer range must fail here.
 npm install --no-audit --no-fund "$PACKAGE" \
-  @cometchat/chat-sdk-javascript@^4.2.0 @cometchat/calls-sdk-javascript@^5.0.3 \
+  @cometchat/chat-sdk-javascript@^4.2.1 @cometchat/calls-sdk-javascript@^5.1.0 \
   @cometchat/cards-angular@^1.0.0 dompurify@^3.0.0
 echo "::endgroup::"
 

@@ -404,6 +404,22 @@ export function fetchNextOffline(ctx: OfflineListContext): Promise<boolean> {
   return twoPhasePage(ctx, { request: ctx.nextMessagesRequest, direction: 'next' });
 }
 
+/**
+ * The kit's own read of the messages after the newest one the server has. A ringing call that
+ * ended writes its outcome where no tab hears it, and with offline on the reconnect path fetches
+ * nothing, so the list reads it here. The rows go into their sorted place, above any not sent yet,
+ * and a failed read stays quiet (no footer, no error): the caller tries again.
+ */
+export function fetchAfterNewestOffline(ctx: OfflineListContext): Promise<boolean> {
+  const newest = newestServerId(ctx.allMessagesSignal());
+  if (!newest) return Promise.resolve(false);
+  return twoPhasePage(ctx, {
+    request: ctx.buildNextMessagesRequest(newest),
+    direction: 'next',
+    automatic: true,
+  });
+}
+
 /** The latest jump per list: an earlier jump still looking up its target never lands (ENG-57322). */
 const latestJump = new WeakMap<object, number>();
 /** Lists whose next jump is the open's own (start from the first unread); see {@link markOpeningJump}. */

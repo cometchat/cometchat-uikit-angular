@@ -9,6 +9,7 @@
     "calls_outgoing_call": "発信中の通話",
     "calls_cancelled_call": "通話がキャンセルされました",
     "calls_rejected_call": "通話が拒否されました",
+    "calls_ringing": "呼び出し中…",
     "calls_missed_call": "不在着信",
     "calls_ended_call": "通話が終了しました",
     "calls_answered_call": "通話が応答されました",

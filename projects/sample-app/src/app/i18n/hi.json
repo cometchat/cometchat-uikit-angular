@@ -118,7 +118,6 @@
   "copied_to_clipboard": "क्लिपबोर्ड पर कॉपी किया गया।",
   "copy_failed": "कॉपी नहीं किया जा सका।",
   "no_conversation_to_send_to": "भेजने के लिए कोई वार्तालाप नहीं है।",
-  "call_initiated": "कॉल शुरू की गई।",
   "card_action_no_handler": "\"{id}\" के लिए कोई हैंडलर नहीं है।",
   "group_member_count_one": "सदस्य",
   "group_member_count_other": "सदस्य"

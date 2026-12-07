@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Copiato negli appunti.",
   "copy_failed": "Impossibile copiare.",
   "no_conversation_to_send_to": "Nessuna conversazione a cui inviare.",
-  "call_initiated": "Chiamata avviata.",
   "card_action_no_handler": "Nessun gestore per \"{id}\".",
   "group_member_count_one": "Membro",
   "group_member_count_other": "Membri"

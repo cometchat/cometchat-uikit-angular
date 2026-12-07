@@ -78,6 +78,7 @@ export * from './base-elements/cometchat-change-scope';
 export * from './cometchat-incoming-call';
 export * from './cometchat-outgoing-call';
 export * from './cometchat-call-buttons';
+export * from './cometchat-call-host';
 
 export * from './cometchat-ongoing-call';
 export * from './cometchat-call-logs';

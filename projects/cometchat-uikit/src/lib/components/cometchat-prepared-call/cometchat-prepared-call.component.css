@@ -1,0 +1,25 @@
+/* The ongoing call screen of a ringing-flow call. It looks like cometchat-ongoing-call. */
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: 9999;
+}
+
+.cometchat-ongoing-call {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  z-index: var(--cometchat-ongoing-call-z-index, 1000);
+  border: var(--cometchat-ongoing-call-border, none);
+  border-radius: var(--cometchat-ongoing-call-border-radius, 0);
+  background: var(--cometchat-ongoing-call-background, var(--cometchat-background-color-04, #000000));
+  box-sizing: var(--cometchat-ongoing-call-box-sizing, border-box);
+  overflow: var(--cometchat-ongoing-call-overflow, hidden);
+}

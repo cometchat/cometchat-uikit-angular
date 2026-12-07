@@ -79,6 +79,7 @@ import { CometChatLocalize } from '../../resources/CometChatLocalize/cometchat-l
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatUIKit } from '../../cometchat-uikit';
 import { CallLogsService } from '../../services/call-logs.service';
+import { COMETCHAT_GLOBAL_CONFIG } from '../../services/global-config.service';
 
 // Mock CometChatUIKit.isCallingEnabled to return true for tests
 vi.spyOn(CometChatUIKit, 'isCallingEnabled').mockReturnValue(true);
@@ -342,6 +343,23 @@ describe('CometChatCallLogsComponent', () => {
       expect(spy).toHaveBeenCalledWith(call);
     });
 
+    it('should call the log\'s other party with their name and avatar when callButtonClicked is not observed', async () => {
+      await initAndDetect(fixture);
+      const service = fixture.debugElement.injector.get(CallLogsService);
+      const initiate = vi.spyOn(service, 'initiateCall').mockResolvedValue(undefined);
+      const call = createMockCallLog({ sessionId: 'info-2', type: 'video', initiatorUid: 'superhero1', receiverUid: 'bob' });
+
+      component.handleInfoClick(call);
+
+      expect(initiate).toHaveBeenCalledTimes(1);
+      const [type, uid, receiver] = initiate.mock.calls[0];
+      expect(type).toBe('video');
+      expect(uid).toBe('bob');
+      expect(receiver?.getUid()).toBe('bob');
+      expect(receiver?.getName()).toBe('User_bob');
+      expect(receiver?.getAvatar()).toBe('https://example.com/bob.png');
+    });
+
     it('should not throw when handleItemClick is called with no subscribers', async () => {
       await initAndDetect(fixture);
       const call = createMockCallLog({ sessionId: 'no-sub' });
@@ -575,21 +593,12 @@ describe('CometChatCallLogsComponent', () => {
 
     it('should clean up service on destroy', async () => {
       await initAndDetect(fixture);
-      const service = fixture.debugElement.injector.get(CallLogsService) as any;
-      const subsBefore: { closed: boolean }[] = [...service.subscriptions];
-      expect(subsBefore.length).toBeGreaterThan(0);
-      expect(subsBefore.every(sub => !sub.closed)).toBe(true);
-
+      const service = fixture.debugElement.injector.get(CallLogsService);
       const cleanupSpy = vi.spyOn(service, 'cleanup');
-      const removeListenerSpy = vi.spyOn(CometChat, 'removeCallListener');
 
       expect(() => fixture.destroy()).not.toThrow();
 
       expect(cleanupSpy).toHaveBeenCalledTimes(1);
-      expect(removeListenerSpy).toHaveBeenCalledWith(service.listenerId);
-      expect(service.subscriptions).toEqual([]);
-      expect(subsBefore.every(sub => sub.closed)).toBe(true);
-      removeListenerSpy.mockRestore();
     });
   });
 
@@ -872,6 +881,32 @@ describe('CometChatCallLogsComponent', () => {
     it('handleLoadMore should not throw', async () => {
       await initAndDetect(fixture);
       expect(() => component.handleLoadMore()).not.toThrow();
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Ongoing call settings
+  // -------------------------------------------------------------------------
+  describe('Ongoing call settings', () => {
+    const globalSettings = { layout: 'SIDEBAR' };
+
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [CometChatCallLogsComponent],
+        providers: [{ provide: COMETCHAT_GLOBAL_CONFIG, useValue: { callSettingsBuilder: globalSettings } }],
+      }).compileComponents();
+      fixture = TestBed.createComponent(CometChatCallLogsComponent);
+      component = fixture.componentInstance;
+    });
+
+    it('hands the call screen the global config\'s plain settings object', () => {
+      expect(component.getCallBuilder()).toEqual({ layout: 'SIDEBAR' });
+    });
+
+    it('hands the call screen its own callSettingsBuilder instead of the global config\'s', () => {
+      fixture.componentRef.setInput('callSettingsBuilder', { layout: 'SPOTLIGHT' });
+      expect(component.getCallBuilder()).toEqual({ layout: 'SPOTLIGHT' });
     });
   });
 });

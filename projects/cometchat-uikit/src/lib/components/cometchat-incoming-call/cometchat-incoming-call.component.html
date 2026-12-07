@@ -97,4 +97,24 @@
     [isAudioOnly]="incomingCallIsAudioOnly">
   </cometchat-ongoing-call>
 }
+
+<!-- Ongoing Call Screen of a ringing-flow call, when the app has no call host to draw it -->
+@if (answeredRingingCall(); as answered) {
+  @if (answered.session; as session) {
+    <cometchat-prepared-call
+      [session]="session"
+      [call]="answered.activeCall"
+      [onError]="answered.screenOptions.onError ?? null"
+      [onCallEnded]="answered.screenOptions.onCallEnded ?? null">
+    </cometchat-prepared-call>
+  } @else {
+    <!-- The session could not be prepared while it rang, so the answer joins the call directly. -->
+    <cometchat-ongoing-call
+      [sessionID]="answered.callSessionId"
+      [callWorkflow]="defaultCallingWorkflow"
+      [isAudioOnly]="answered.activeCall?.getType?.() === 'audio'"
+      [onError]="answered.screenOptions.onError ?? null">
+    </cometchat-ongoing-call>
+  }
+}
 </cometchat-error-boundary>

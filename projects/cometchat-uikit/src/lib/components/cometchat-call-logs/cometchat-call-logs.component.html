@@ -20,23 +20,37 @@
   (focus)="handleListFocus()">
 
   <!-- ==================== Outgoing Call Overlay ==================== -->
-  @if (showOutgoingCallScreen()) {
+  <!-- The call placed from here, unless a cometchat-call-host draws it -->
+  @if (drawsScreens() && showOutgoingCallScreen() && activeCallObject()) {
     <div class="cometchat-call-logs__outgoing-call">
       <cometchat-outgoing-call
         [call]="activeCallObject()"
+        [subtitleView]="calleeRinging() ? ringingSubtitle : null"
         (callCanceled)="onOutgoingCallCanceled()">
       </cometchat-outgoing-call>
+      <ng-template #ringingSubtitle>
+        <div class="cometchat-outgoing-call__subtitle">{{ 'calls_ringing' | translate }}</div>
+      </ng-template>
     </div>
   }
 
   <!-- ==================== Ongoing Call Overlay ==================== -->
-  @if (showOngoingCall()) {
+  @if (drawsScreens() && showOngoingCall() && sessionId()) {
     <div class="cometchat-call-logs__ongoing-call">
-      <cometchat-ongoing-call
-        [sessionID]="sessionId()!"
-        [callWorkflow]="CallWorkflow.defaultCalling"
-        [callSettingsBuilder]="getCallBuilder()">
-      </cometchat-ongoing-call>
+      @if (preparedSession(); as session) {
+        <cometchat-prepared-call
+          [session]="session"
+          [call]="activeCallObject()"
+          [onError]="onError">
+        </cometchat-prepared-call>
+      } @else {
+        <cometchat-ongoing-call
+          [sessionID]="sessionId()!"
+          [callWorkflow]="CallWorkflow.defaultCalling"
+          [callSettingsBuilder]="getCallBuilder()"
+          [isAudioOnly]="isAudioOnlyCall()">
+        </cometchat-ongoing-call>
+      }
     </div>
   }
 

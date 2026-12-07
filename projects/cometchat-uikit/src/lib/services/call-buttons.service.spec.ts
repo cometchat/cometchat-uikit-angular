@@ -23,7 +23,7 @@ vi.mock('@cometchat/calls-sdk-javascript', () => ({
   },
 }));
 
-import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { ensureSdkReady, sdkCleanup, fetchTestUser, fetchTestGroup } from '../test-setup';
@@ -34,6 +34,13 @@ import { CometChatUIEvents } from '../events/CometChatUIEvents';
 import { CometChatMessageEvents } from '../events/CometChatMessageEvents';
 import { CometChatSoundManager } from '../resources/CometChatSoundManager/CometChatSoundManager';
 import { MessageStatus } from '../Enums/Enums';
+import {
+  installFakeCallsSdk,
+  installRingingApp,
+  removeFakeCallsSdk,
+  removeRingingApp,
+  stubCallStatus,
+} from '../testing/ringing-fakes';
 
 describe('CallButtonsService', () => {
   let service: CallButtonsService;
@@ -84,6 +91,23 @@ describe('CallButtonsService', () => {
     service.setActiveUser(null);
     service.setActiveGroup(null);
   });
+
+  /** 1:1 calls ring through the Calls SDK 5.1: its fakes, for the tests that place one. */
+  function useRingingSdk(): () => ReturnType<typeof installFakeCallsSdk> {
+    let fake: ReturnType<typeof installFakeCallsSdk>;
+    beforeEach(() => {
+      installRingingApp();
+      fake = installFakeCallsSdk();
+      stubCallStatus('initiated');
+    });
+    afterEach(() => {
+      service.resetCallState();
+      vi.unstubAllGlobals();
+      removeFakeCallsSdk();
+      removeRingingApp();
+    });
+    return () => fake;
+  }
 
   afterEach(() => {
     service.ngOnDestroy();
@@ -369,16 +393,22 @@ describe('CallButtonsService', () => {
 
   // ==================== Call Initiation with Real SDK ====================
 
-  describe('Call Initiation with Real SDK', () => {
-    it('should initiate a real audio call to a user via CometChat.initiateCall', async () => {
+  describe('Call Initiation through the Calls SDK', () => {
+    const fake = useRingingSdk();
+
+    it('should ring a user with an audio call through the Calls SDK, not CometChat.initiateCall', async () => {
+      vi.mocked(CometChat.initiateCall).mockClear();
       service.setActiveUser(testUser2);
       service.initialize();
       await new Promise(r => setTimeout(r, 500));
 
-      // initiateCall will actually call the SDK — the call will be initiated
-      // We verify the service state transitions correctly
       await service.initiateAudioCall();
 
+      expect(fake().sdk.initiateCall).toHaveBeenCalledWith(
+        testUser2.getUid(),
+        expect.objectContaining({ type: 'audio', receiverType: 'user' })
+      );
+      expect(CometChat.initiateCall).not.toHaveBeenCalled();
       expect(service.activeCall()).toBeTruthy();
       expect(service.showOutgoingCallScreen()).toBe(true);
     }, 15000);
@@ -406,13 +436,17 @@ describe('CallButtonsService', () => {
       }
     }, 15000);
 
-    it('should initiate a real video call to a user via CometChat.initiateCall', async () => {
+    it('should ring a user with a video call through the Calls SDK', async () => {
       service.setActiveUser(testUser2);
       service.initialize();
       await new Promise(r => setTimeout(r, 500));
 
       await service.initiateVideoCall();
 
+      expect(fake().sdk.initiateCall).toHaveBeenCalledWith(
+        testUser2.getUid(),
+        expect.objectContaining({ type: 'video', receiverType: 'user' })
+      );
       expect(service.activeCall()).toBeTruthy();
       expect(service.showOutgoingCallScreen()).toBe(true);
 
@@ -520,13 +554,16 @@ describe('CallButtonsService', () => {
 
   // ==================== cancelOutgoingCall with Real SDK ====================
 
-  describe('cancelOutgoingCall with Real SDK', () => {
+  describe('cancelOutgoingCall through the Calls SDK', () => {
+    const fake = useRingingSdk();
+
     it('should cancel an active outgoing call and reset state', async () => {
+      vi.mocked(CometChat.rejectCall).mockClear();
       service.setActiveUser(testUser2);
       service.initialize();
       await new Promise(r => setTimeout(r, 500));
 
-      // Initiate a real call first
+      // Place a call first
       await service.initiateAudioCall();
       expect(service.activeCall()).toBeTruthy();
       expect(service.showOutgoingCallScreen()).toBe(true);
@@ -534,6 +571,8 @@ describe('CallButtonsService', () => {
       // Now cancel it
       await service.cancelOutgoingCall();
 
+      expect(fake().sdk.endCall).toHaveBeenCalledWith('sess-1', 'cancelled');
+      expect(CometChat.rejectCall).not.toHaveBeenCalled();
       expect(service.activeCall()).toBeNull();
       expect(service.sessionId()).toBe('');
       expect(service.showOutgoingCallScreen()).toBe(false);
@@ -686,26 +725,35 @@ describe('CallButtonsService', () => {
 
   // ==================== Error Handling with Real SDK ====================
 
-  describe('Error Handling with Real SDK', () => {
-    it('should handle initiateCall rejection for invalid user UID', async () => {
-      // Create a call with an invalid receiver UID to trigger SDK error
-      const invalidUser = await fetchTestUser('superhero2');
-      service.setActiveUser(invalidUser);
-      service.initialize();
-      await new Promise(r => setTimeout(r, 500));
+  describe('Error Handling', () => {
+    describe('with the Calls SDK', () => {
+      const fake = useRingingSdk();
 
-      // This should succeed since superhero2 is a valid user
-      // But we test that the service handles the flow correctly
-      await service.initiateAudioCall();
-      expect(service.activeCall()).toBeTruthy();
+      it('should reject with the Calls SDK\'s error when the call cannot be placed, and stay idle', async () => {
+        service.setActiveUser(testUser2);
+        fake().sdk.initiateCall.mockResolvedValueOnce({
+          data: null,
+          error: { name: 'USER_NOT_FOUND', message: 'No such user' },
+        } as never);
 
-      // Clean up
-      try {
-        await service.cancelOutgoingCall();
-      } catch {
-        /* ignore */
-      }
-    }, 15000);
+        await expect(service.initiateAudioCall()).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
+
+        expect(service.activeCall()).toBeNull();
+        expect(service.showOutgoingCallScreen()).toBe(false);
+        expect(service.buttonsDisabled()).toBe(false);
+      });
+    });
+
+    it('should reject with CALLS_SDK_UNAVAILABLE on a Calls SDK without the ringing methods', async () => {
+      vi.mocked(CometChat.initiateCall).mockClear();
+      service.setActiveUser(testUser2);
+
+      await expect(service.initiateAudioCall()).rejects.toMatchObject({ code: 'CALLS_SDK_UNAVAILABLE' });
+
+      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(service.activeCall()).toBeNull();
+      expect(service.buttonsDisabled()).toBe(false);
+    });
 
     it('should handle cancelOutgoingCall when activeCall is null gracefully', async () => {
       (service as any)._activeCall.set(null);

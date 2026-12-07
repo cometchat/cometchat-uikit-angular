@@ -11,6 +11,69 @@ cutting the release.
 
 ## [Unreleased]
 
+## [5.5.0]
+
+### Added
+
+- Calls SDK ringing for 1:1 calls. 1:1 calls placed from `cometchat-call-buttons`, `cometchat-message-header`
+  and `cometchat-call-logs`, and those received in `cometchat-incoming-call`, now ring, connect and end through
+  the Calls SDK instead of the Chat SDK. Calls from apps still on legacy ringing are answered and declined as
+  before. Group calls still start with a meeting message.
+- `cometchat-call-host`. Put it once in the app's root, next to the router outlet. It draws the outgoing and
+  ongoing call screens, so a call carries on when the user leaves the chat it was placed from.
+- A "Ringing..." status on the outgoing call screen, shown once the other person's device starts ringing.
+- Ringing sync across browser tabs. When a call is answered or declined in one tab, it stops ringing in the
+  user's other tabs (within about 3 seconds in browsers without `BroadcastChannel`).
+- Busy handling. A 1:1 call that arrives while the user is already in or ringing for a call is answered busy,
+  and is not shown.
+- Ring timeouts. The caller rings for 45 seconds before the call ends as unanswered, and the callee rings for up
+  to 60 seconds.
+- A `CALL_NOT_PLACED` error, reported to `onError` when placing a call doesn't finish within 15 seconds.
+- An optional `receiver` argument for `CallLogsService.initiateCall`, so the outgoing call screen shows the
+  user's name and avatar.
+
+### Changed
+
+- **Breaking:** the minimum peer dependencies are now Calls SDK JavaScript `^5.1.1` (was `^5.0.3`) and Chat SDK
+  JavaScript `^4.2.1` (was `^4.2.0`). With an older Calls SDK, placing a 1:1 call fails with
+  `CALLS_SDK_UNAVAILABLE`, and there is no fallback to Chat SDK calling. **Upgrade both SDKs before upgrading
+  the UI Kit.**
+- **Breaking:** 1:1 calls ring through the Calls SDK. Apps still on legacy ringing (older UI Kit versions, or
+  mobile apps not on Calls SDK 5.1 with Push Notifications SDK 2.0) keep ringing after a caller on this version
+  cancels. Move custom calling code built on the Chat SDK calling flow to the Calls SDK ringing flow.
+- **Breaking:** for a call on the ringing flow, the incoming call card's `onAccept` receives a call whose session
+  is already prepared. Join it with `CometChatCalls.getActiveSession()?.join(container)` instead of calling
+  `CometChat.acceptCall`. A call from an app still on legacy ringing is still accepted with
+  `CometChat.acceptCall`.
+- **Breaking:** for a call on the ringing flow, a custom `onDecline` only stops ringing. The caller sees the call
+  as unanswered.
+- Call events: calls placed from `cometchat-call-logs` publish `ccOutgoingCall` instead of
+  `ccMessageSent`, and `ccCallRejected` when cancelled. `ccCallEnded` carries the call instead of `null`.
+- The UI Kit no longer logs in to the Calls SDK. Calls SDK 5.1 uses the Chat SDK's logged-in user, read from the
+  storage mode set in `UIKitSettings`.
+- `CometChatUIKit.logout()` cancels or leaves a 1:1 call on the ringing flow, or leaves a group call or meeting
+  (waiting at most 3 seconds), then logs out of the Calls SDK.
+- Call settings: your settings now apply on top of the UI Kit's defaults on every call screen, including group
+  calls and meetings. Set only what you want to change. If a component has no settings,
+  `GlobalConfig.callSettingsBuilder` is used, for an answered call too. When the kit knows whether a call is
+  voice or video, that wins over a `sessionType` in your settings. A 1:1 call's settings are fixed when the
+  call is placed or starts ringing.
+- While **Connect legacy ringing** is off in the dashboard (the default), the other side's call screen updates
+  within a few seconds, and the call's message in the chat can take up to about 25 seconds.
+- Accepting a call whose caller has just cancelled reports `CALL_NOT_RINGING` to the incoming call card's
+  `onError` and `error` output, instead of joining.
+- Without a `cometchat-call-host`, destroying the last call buttons that draw a call's screens cancels a ringing
+  call, instead of leaving the other person's device ringing, and leaves an answered one.
+
+### Fixed
+
+- `cometchat-call-logs` threw when its call settings were a plain `SessionSettings` object, as the docs show.
+- The conversation preview of the person called said "Call Canceled", "Call Unanswered" or "Call Busy" for a
+  call they missed. It now says "Missed Call", as their call bubble does.
+- In an open chat, a message the user had just sent could stay on "sent" after it was delivered or read, while
+  the conversation list was on screen too, until something else redrew the bubble. Present in 5.4.0.
+- With offline on, a call's messages appeared below messages not sent yet.
+
 ## [5.4.0]
 
 _Not yet released; the date is set when it is tagged._ Full notes:

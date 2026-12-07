@@ -375,9 +375,6 @@
     }
   },
   "projects/cometchat-uikit/src/lib/components/cometchat-call-buttons/cometchat-call-buttons.component.ts": {
-    "@angular-eslint/no-empty-lifecycle-method": {
-      "count": 1
-    },
     "@angular-eslint/no-output-native": {
       "count": 1
     }

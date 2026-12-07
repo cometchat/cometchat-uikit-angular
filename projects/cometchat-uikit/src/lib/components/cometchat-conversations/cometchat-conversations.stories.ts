@@ -14,7 +14,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { CommonModule } from '@angular/common';
 import { signal } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { within, expect, waitFor } from 'storybook/test';
 
@@ -48,6 +48,7 @@ type ConversationsServiceMock = Pick<
   | 'errorState$'
   | 'activeConversation$'
   | 'typingIndicators$'
+  | 'keptRowsError$'
   | 'hasMore'
   | 'fetchConversations'
   | 'fetchNextConversations'
@@ -85,6 +86,7 @@ function createMockConversationsService(
     errorState$: errorSubject.asObservable(),
     activeConversation$: activeConversationSubject.asObservable(),
     typingIndicators$: typingIndicatorsSubject.asObservable(),
+    keptRowsError$: EMPTY,
     // Every page is already in the list, so there is nothing more to load.
     hasMore: signal(false).asReadonly(),
     fetchConversations: () => {

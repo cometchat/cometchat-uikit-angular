@@ -213,6 +213,10 @@ export class CallButtonsService implements OnDestroy {
     // (undocumented)
     readonly buttonsDisabled: _angular_core.Signal<boolean>;
     cancelOutgoingCall(): Promise<void>;
+    // @internal
+    cancelPlacedCall(onError?: ((error: CometChat.CometChatException) => void) | null): Promise<void>;
+    // @internal
+    endCallWithoutScreens(): Promise<void>;
     initialize(): void;
     initiateAudioCall(): Promise<void>;
     initiateVideoCall(): Promise<void>;
@@ -224,15 +228,24 @@ export class CallButtonsService implements OnDestroy {
     // (undocumented)
     readonly loggedInUser: _angular_core.Signal<_cometchat_chat_sdk_javascript.User | null>;
     ngOnDestroy(): void;
+    // @internal
+    placeUserCall(receiver: CometChat.User, type: string, placedBy?: {
+        owner: string;
+        screenOptions: CallScreenOptions;
+    }): Promise<void>;
     resetCallState(): void;
     // (undocumented)
     readonly sessionId: _angular_core.Signal<string>;
     setActiveGroup(group: CometChat.Group | null): void;
     setActiveUser(user: CometChat.User | null): void;
+    // @internal
+    setScreenOptions(options: CallScreenOptions, placer?: string): void;
     // (undocumented)
     readonly showOngoingCall: _angular_core.Signal<boolean>;
     // (undocumented)
     readonly showOutgoingCallScreen: _angular_core.Signal<boolean>;
+    // @internal
+    readonly store: CallStoreService;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CallButtonsService, never>;
     // (undocumented)
@@ -252,10 +265,12 @@ export class CallLogsService {
     // (undocumented)
     readonly hasMore: _angular_core.Signal<boolean>;
     initialize(): void;
-    initiateCall(type: string, uid: string): Promise<void>;
+    initiateCall(type: string, uid: string, receiver?: CometChat.User): Promise<void>;
     // (undocumented)
     readonly sessionId: _angular_core.Signal<string | null>;
     setCallLogRequestBuilder(builder: any): void;
+    // @internal
+    setCallSettings(settings: unknown): void;
     setLoggedInUser(user: CometChat.User): void;
     setOnError(callback: ((error: CometChat.CometChatException) => void) | null): void;
     setState(state: States): void;
@@ -890,6 +905,7 @@ export class CometChatCallBubbleComponent implements OnInit, OnChanges {
 export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestroy {
     // (undocumented)
     readonly activeCallObject: _angular_core.Signal<_cometchat_chat_sdk_javascript.Call | null>;
+    protected readonly calleeRinging: _angular_core.Signal<boolean>;
     // (undocumented)
     callSettingsBuilder: typeof CometChatUIKitCalls.CallSettingsBuilder;
     get effectiveCallSettingsBuilder(): any;
@@ -950,6 +966,8 @@ export class CometChatCallButtonsComponent implements OnInit, OnChanges, OnDestr
     set outgoingCallDisableSoundForCalls(value: boolean);
     // (undocumented)
     get outgoingCallDisableSoundForCalls(): boolean;
+    // @internal
+    readonly preparedSession: _angular_core.Signal<RingingSession | null>;
     // (undocumented)
     readonly showOngoingCall: _angular_core.Signal<boolean>;
     // (undocumented)
@@ -998,6 +1016,33 @@ export class CometChatCallEvents {
     static publishOutgoingCall(call: CometChat.Call): void;
 }
 
+// @public
+export class CometChatCallHostComponent implements OnInit, OnDestroy {
+    // (undocumented)
+    protected readonly customSound: _angular_core.Signal<string>;
+    // (undocumented)
+    protected readonly disableSound: _angular_core.Signal<boolean>;
+    // (undocumented)
+    protected readonly isAudioOnly: _angular_core.Signal<boolean>;
+    // (undocumented)
+    ngOnDestroy(): void;
+    // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
+    protected onCancel(): void;
+    protected readonly preparedSession: _angular_core.Signal<RingingSession | null>;
+    // (undocumented)
+    protected readonly screenOptions: _angular_core.Signal<CallScreenOptions>;
+    // (undocumented)
+    protected readonly store: CallStoreService;
+    // (undocumented)
+    protected readonly workflow: _angular_core.Signal<CallWorkflow>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CometChatCallHostComponent, "cometchat-call-host", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<CometChatCallHostComponent, never>;
+}
+
 // @public (undocumented)
 export class CometChatCallLogsComponent implements OnInit, OnDestroy {
     // (undocumented)
@@ -1006,6 +1051,7 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
     readonly activeCallObject: _angular_core.Signal<_cometchat_chat_sdk_javascript.Call | null>;
     // (undocumented)
     callButtonClicked: EventEmitter<any>;
+    protected readonly calleeRinging: _angular_core.Signal<boolean>;
     // (undocumented)
     get callingEnabled(): boolean;
     // (undocumented)
@@ -1018,6 +1064,7 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
     callSettingsBuilder: typeof CometChatUIKitCalls.CallSettingsBuilder;
     // (undocumented)
     readonly CallWorkflow: typeof CallWorkflow;
+    protected readonly drawsScreens: _angular_core.Signal<boolean>;
     // (undocumented)
     get effectiveEmptyView(): TemplateRef<any> | undefined;
     // (undocumented)
@@ -1044,7 +1091,6 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
     errorView: TemplateRef<any> | null;
     // (undocumented)
     focusedIndex: _angular_core.WritableSignal<number>;
-    // (undocumented)
     getCallBuilder(): any;
     // (undocumented)
     getCallLogAriaLabel(call: any): string;
@@ -1074,6 +1120,7 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
     readonly hasMore: _angular_core.Signal<boolean>;
     // (undocumented)
     isActiveCall(call: any): boolean;
+    protected readonly isAudioOnlyCall: _angular_core.Signal<boolean>;
     // (undocumented)
     isCallMissed(call: any): boolean;
     // (undocumented)
@@ -1108,6 +1155,7 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
     onOutgoingCallCanceled(): void;
     // (undocumented)
     paginatedList?: CometChatPaginatedListComponent<any>;
+    protected readonly preparedSession: _angular_core.Signal<RingingSession | null>;
     // (undocumented)
     readonly sessionId: _angular_core.Signal<string | null>;
     // (undocumented)
@@ -3347,6 +3395,8 @@ export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterV
     acceptButton: ElementRef<HTMLElement>;
     // (undocumented)
     acceptButtonView: TemplateRef<any> | null;
+    // @internal
+    readonly answeredRingingCall: _angular_core.Signal<PlacedCall | null>;
     // (undocumented)
     call: CometChat.Call | null;
     // (undocumented)
@@ -9305,14 +9355,24 @@ export class IncomingCallService implements OnDestroy {
     declineCall(sessionId: string): Promise<void>;
     // (undocumented)
     readonly disableSoundForCalls: _angular_core.Signal<boolean>;
+    // @internal
+    handOverRingingCall(call: CometChat.Call): Promise<void>;
     // (undocumented)
     readonly incomingCall: _angular_core.Signal<_cometchat_chat_sdk_javascript.Call | null>;
+    // @internal
+    isRingingCall(call: CometChat.Call | null | undefined): boolean;
+    // @internal
+    isRingingFlow(): boolean;
     ngOnDestroy(): void;
     playIncomingSound(): void;
+    // @internal
+    releaseRingingCall(call: CometChat.Call): Promise<void>;
     setActiveCall(call: CometChat.Call | null): void;
     setCustomSoundForCalls(url: string): void;
     setDisableSoundForCalls(disable: boolean): void;
     setIncomingCall(call: CometChat.Call | null): void;
+    // @internal
+    setRingingScreenOptions(options: CallScreenOptions): void;
     stopIncomingSound(): void;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<IncomingCallService, never>;
@@ -10272,7 +10332,7 @@ export class OngoingCallService {
     readonly callWorkflow: _angular_core.Signal<CallWorkflow>;
     endCall(onError?: Function): Promise<void>;
     endSession(): void;
-    getCallSettings(_sessionID: string, _onError?: Function): any;
+    getCallSettings(sessionID: string, _onError?: Function): any;
     // (undocumented)
     readonly isAudioOnly: _angular_core.Signal<boolean>;
     // (undocumented)
@@ -10281,7 +10341,7 @@ export class OngoingCallService {
     readonly sessionID: _angular_core.Signal<string>;
     setCallSettingsBuilder(builder: Record<string, any> | null): void;
     setCallWorkflow(workflow: CallWorkflow): void;
-    setIsAudioOnly(isAudioOnly: boolean): void;
+    setIsAudioOnly(isAudioOnly: boolean | null): void;
     setSessionID(sessionID: string): void;
     startCall(callScreenFrame: HTMLElement, onError?: Function): Promise<void>;
     // (undocumented)

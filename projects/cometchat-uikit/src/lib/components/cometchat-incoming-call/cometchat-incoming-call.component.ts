@@ -28,6 +28,8 @@ import { CometChatOngoingCallComponent } from '../cometchat-ongoing-call/cometch
 import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe';
 import { CometChatErrorBoundaryComponent } from '../base-elements/cometchat-error-boundary/cometchat-error-boundary.component';
 import { IncomingCallService } from '../../services/incoming-call.service';
+import { CallStoreService } from '../../services/call-store.service';
+import { CometChatPreparedCallComponent } from '../cometchat-prepared-call/cometchat-prepared-call.component';
 import { CometChatCallEvents } from '../../events/CometChatCallEvents';
 import { CallWorkflow } from '../../Enums/Enums';
 import { CallAnnouncerService } from '../../services/call-announcer.service';
@@ -62,7 +64,7 @@ export type { IncomingCallTemplateContext };
   selector: 'cometchat-incoming-call',
   hostDirectives: [{ directive: CometChatLayoutDirectionDirective, inputs: ['layoutDirection'] }],
   standalone: true,
-  imports: [CommonModule, CometChatListItemComponent, CometChatAvatarComponent, CometChatButtonComponent, CometChatOngoingCallComponent, CometChatErrorBoundaryComponent, TranslatePipe],
+  imports: [CommonModule, CometChatListItemComponent, CometChatAvatarComponent, CometChatButtonComponent, CometChatOngoingCallComponent, CometChatPreparedCallComponent, CometChatErrorBoundaryComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cometchat-incoming-call.component.html',
   styleUrls: ['./cometchat-incoming-call.component.css'],
@@ -75,6 +77,7 @@ export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterV
   get isOngoingCallActive(): boolean { return this.showOngoingCallScreen() && !!this.ongoingCallSessionId(); }
 
   private incomingCallService = inject(IncomingCallService);
+  private callStore = inject(CallStoreService);
   private callAnnouncer = inject(CallAnnouncerService);
   private dialogFocusManager = inject(DialogFocusManager);
   private globalConfig: Partial<GlobalConfig> | null = inject(COMETCHAT_GLOBAL_CONFIG, { optional: true });
@@ -112,6 +115,19 @@ export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterV
   @Output() callAccepted = new EventEmitter<CometChat.Call>();
   @Output() callDeclined = new EventEmitter<CometChat.Call>();
   @Output() error = new EventEmitter<CometChat.CometChatException>();
+
+  /**
+   * A call answered under the ringing flow is held by the call store; the call host draws its
+   * screen, and this card does when the app has no host.
+   *
+   * @internal
+   */
+  readonly answeredRingingCall = computed(() => {
+    const state = this.callStore.state();
+    return !this.callStore.hasHost() && state.flow === 'ringing' && state.direction === 'incoming' && state.showOngoingCall
+      ? state
+      : null;
+  });
 
   showOngoingCallScreen = signal<boolean>(false);
   ongoingCallSessionId = signal<string>('');
@@ -254,11 +270,17 @@ export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterV
 
       if (this.onAccept) {
         this.onAccept(call);
+        // Under the ringing flow the session prepared while it rang is left for the app to join.
+        await this.incomingCallService.handOverRingingCall(call);
       } else {
+        this.incomingCallService.setRingingScreenOptions({ onError: err => this.handleError(err) });
         await this.incomingCallService.acceptCall(call.getSessionId());
-        // Show the ongoing call screen after successful accept
-        this.ongoingCallSessionId.set(call.getSessionId());
-        this.showOngoingCallScreen.set(true);
+        // Show the ongoing call screen after successful accept. A ringing-flow call is shown by
+        // the call host (or by the answeredRingingCall screen below) instead.
+        if (!this.incomingCallService.isRingingCall(call)) {
+          this.ongoingCallSessionId.set(call.getSessionId());
+          this.showOngoingCallScreen.set(true);
+        }
       }
 
       this.callAccepted.emit(call);
@@ -287,6 +309,8 @@ export class CometChatIncomingCallComponent implements OnInit, OnDestroy, AfterV
 
       if (this.onDecline) {
         this.onDecline(call);
+        // Under the ringing flow the kit still leaves the session it prepared.
+        await this.incomingCallService.releaseRingingCall(call);
       } else {
         await this.incomingCallService.declineCall(call.getSessionId());
       }

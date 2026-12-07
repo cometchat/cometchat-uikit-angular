@@ -118,7 +118,6 @@
   "copied_to_clipboard": "تم النسخ إلى الحافظة.",
   "copy_failed": "تعذر النسخ.",
   "no_conversation_to_send_to": "لا توجد محادثة للإرسال إليها.",
-  "call_initiated": "تم بدء المكالمة.",
   "card_action_no_handler": "لا يوجد معالج لـ \"{id}\".",
   "group_member_count_one": "عضو واحد",
   "group_member_count_other": "{{count}} عضو",

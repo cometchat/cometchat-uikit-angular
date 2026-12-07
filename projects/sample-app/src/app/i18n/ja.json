@@ -118,7 +118,6 @@
   "copied_to_clipboard": "クリップボードにコピーしました。",
   "copy_failed": "コピーできませんでした。",
   "no_conversation_to_send_to": "送信先の会話がありません。",
-  "call_initiated": "通話を開始しました。",
   "card_action_no_handler": "「{id}」のハンドラーがありません。",
   "group_member_count_one": "メンバー",
   "group_member_count_other": "メンバー"

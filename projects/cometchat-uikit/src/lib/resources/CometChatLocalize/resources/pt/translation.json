@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Chamada de saída",
     "calls_cancelled_call": "Chamada cancelada",
     "calls_rejected_call": "Chamada rejeitada",
+    "calls_ringing": "Tocando...",
     "calls_missed_call": "Chamada perdida",
     "calls_ended_call": "Chamada encerrada",
     "calls_answered_call": "Chamada atendida",

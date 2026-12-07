@@ -1,10 +1,15 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, Injector, inject, signal } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CallWorkflow } from '../Enums/Enums';
 import { CometChatCallEvents } from '../events/CometChatCallEvents';
 import { CometChatUIKit } from '../cometchat-uikit';
 import { CometChatLogger } from '../utils/CometChatLogger';
 import { CometChatUIKitCalls } from '../CometChatCalls';
+import { isAlreadyPrepared, makeWayForJoin } from './ringing-prepared-session';
+import { CallStoreService } from './call-store.service';
+import { COMETCHAT_GLOBAL_CONFIG } from './global-config.service';
+import { callSessionSettings } from './ringing-call.service';
+import { isGroupCall } from './ringing-callee.service';
 
 /**
  * OngoingCallService manages ongoing call session state and configuration.
@@ -27,6 +32,17 @@ export class OngoingCallService {
 
   private _isAudioOnly = signal<boolean>(false);
   readonly isAudioOnly = this._isAudioOnly.asReadonly();
+  /** Whether the call's type is known; until it is, the app's own `sessionType` is kept. */
+  private callTypeKnown = false;
+
+  /** Null outside an injection context (a unit test that builds the service by hand). */
+  private readonly injector: Injector | null = (() => {
+    try {
+      return inject(Injector);
+    } catch {
+      return null;
+    }
+  })();
 
   /** Sets the current call session ID. @see Requirement 1.6 */
   setSessionID(sessionID: string): void { this._sessionID.set(sessionID); }
@@ -37,35 +53,49 @@ export class OngoingCallService {
   /** Sets a custom session settings object. @see Requirement 1.6 */
   setCallSettingsBuilder(builder: Record<string, any> | null): void { this._callSettingsBuilder.set(builder); }
 
-  /** Sets whether the current call is audio-only. */
-  setIsAudioOnly(isAudioOnly: boolean): void { this._isAudioOnly.set(isAudioOnly); }
+  /**
+   * Sets whether the current call is audio-only, which sets the session type over the app's.
+   * `null` when the call's type is not known, so the app's own `sessionType` is kept.
+   */
+  setIsAudioOnly(isAudioOnly: boolean | null): void {
+    this._isAudioOnly.set(isAudioOnly === true);
+    this.callTypeKnown = isAudioOnly !== null;
+  }
 
-  /** Builds and returns a v5 SessionSettings plain object. @see Requirements 3.1, 3.2 */
-  getCallSettings(_sessionID: string, _onError?: Function): any {
-    const customSettings = this._callSettingsBuilder();
-    if (customSettings) return customSettings;
+  /**
+   * Builds and returns a v5 SessionSettings plain object: the custom settings, else the global
+   * config's, laid over the defaults, with the call's type. @see Requirements 3.1, 3.2
+   */
+  getCallSettings(sessionID: string, _onError?: Function): any {
+    const appSettings =
+      this._callSettingsBuilder() ??
+      this.injector?.get(COMETCHAT_GLOBAL_CONFIG, null)?.callSettingsBuilder;
+    const type = this.callTypeKnown ? (this._isAudioOnly() ? 'audio' : 'video') : null;
+    return callSessionSettings(type, appSettings, this.ringingPeerCall(sessionID));
+  }
 
-    return {
-      sessionType: this._isAudioOnly() ? 'VOICE' : 'VIDEO',
-      layout: 'TILE',
-      startAudioMuted: false,
-      startVideoPaused: false,
-      hideControlPanel: false,
-      hideLeaveSessionButton: false,
-      hideToggleAudioButton: false,
-      hideToggleVideoButton: false,
-      hideRecordingButton: true,
-      hideScreenSharingButton: false,
-      hideChangeLayoutButton: false,
-    };
+  /**
+   * A ringing-flow call the call store holds joins here directly when its session could not be
+   * prepared, with the `isPeerCall` its prepare would have used. Undefined for any other call.
+   */
+  private ringingPeerCall(sessionID: string): boolean | undefined {
+    const state = this.injector?.get(CallStoreService, null)?.getState();
+    const call = state?.flow === 'ringing' ? state.activeCall : null;
+    return call && call.getSessionId?.() === sessionID ? !isGroupCall(call) : undefined;
   }
 
   private _eventUnsubscribers: Array<() => void> = [];
   private _chatCallListenerId = '';
+  /** Stops the connection-closed backstop, which is armed once the join went through. */
+  private _stopConnectionBackstop: (() => void) | null = null;
+  /** Whether the backstop already ended this call, so `onSessionLeft` does not end it a second time. */
+  private _endedByBackstop = false;
 
   /** Registers v5 granular event listeners for the current call session. */
   private registerSessionEventListeners(sessionID: string, onError?: Function): void {
     const unsubSessionLeft = CometChatUIKitCalls.addEventListener('onSessionLeft', () => {
+      // The connection closing also ends the call: it is told once.
+      if (this._endedByBackstop) return;
       if (this._callWorkflow() === CallWorkflow.defaultCalling) {
         CometChat.clearActiveCall();
         CometChatCallEvents.ccCallEnded.next(null as any);
@@ -174,12 +204,14 @@ export class OngoingCallService {
   async startCall(callScreenFrame: HTMLElement, onError?: Function): Promise<void> {
     try {
       await CometChatUIKit.callingReady;
+      this._endedByBackstop = false;
       const sessionID = this._sessionID();
       this.registerSessionEventListeners(sessionID, onError);
       const sessionSettings = this.getCallSettings(sessionID, onError);
       const loggedInUser = CometChatUIKit.getLoggedInUser();
       const tokenResponse = await CometChatUIKitCalls.generateToken(sessionID, loggedInUser?.getAuthToken());
-      await CometChatUIKitCalls.joinSession(tokenResponse.token, sessionSettings, callScreenFrame);
+      const joined = await CometChatUIKitCalls.joinSession(tokenResponse.token, sessionSettings, callScreenFrame);
+      await this.finishRingingJoin(joined, sessionID, tokenResponse.token, sessionSettings, callScreenFrame);
       this._isCallActive.set(true);
     } catch (error) {
       this.removeSessionEventListeners();
@@ -190,8 +222,65 @@ export class OngoingCallService {
     }
   }
 
+  /**
+   * The end of a direct join: a session the ringing flow prepared while a call rang may be in the
+   * way, so join it if it is this call's (an app's own accept), or end that ring and join this
+   * call. A join that failed fails the call. Only once the join went through is the
+   * connection-closed backstop armed: the Calls SDK has one event bus, so a connection closing
+   * before then may be the prepared session that was just left to make way, and not this call.
+   */
+  private async finishRingingJoin(
+    joined: unknown,
+    sessionID: string,
+    token: string,
+    sessionSettings: unknown,
+    callScreenFrame: HTMLElement
+  ): Promise<void> {
+    let result = joined;
+    if (isAlreadyPrepared(result) && this.injector) {
+      const prepared = await makeWayForJoin(sessionID, this.injector);
+      result = prepared
+        ? await prepared.join(callScreenFrame)
+        : await CometChatUIKitCalls.joinSession(token, sessionSettings, callScreenFrame);
+    }
+    const error = (result as { error?: unknown } | null | undefined)?.error;
+    if (error) throw error;
+    this.armConnectionBackstop();
+  }
+
+  /**
+   * The backend can close the room (a hang-up for both) without this side hearing `onSessionLeft`:
+   * the connection closing ends the call too, once. So does a connection the Calls SDK gave up on:
+   * a 1:1 session the ringing flow prepared (an app's own accept joins one) then tries to end the
+   * room over that dead connection, which fails, and never reports leaving.
+   */
+  private armConnectionBackstop(): void {
+    this._stopConnectionBackstop?.();
+    const endOnce = (leave: boolean): void => {
+      if (!this._isCallActive() || this._endedByBackstop) return;
+      this._endedByBackstop = true;
+      this._isCallActive.set(false);
+      this._stopConnectionBackstop?.();
+      if (leave) CometChatUIKitCalls.leaveSession();
+      if (this._callWorkflow() === CallWorkflow.defaultCalling) CometChat.clearActiveCall();
+      CometChatCallEvents.ccCallEnded.next(null as any);
+      this.removeChatCallListener();
+    };
+    const unsubscribers = [
+      CometChatUIKitCalls.addEventListener('onConnectionClosed', () => endOnce(false)),
+      CometChatUIKitCalls.addEventListener('onConnectionFailed', (failure: unknown) => {
+        if ((failure as { recoverable?: unknown } | null | undefined)?.recoverable === false) endOnce(true);
+      }),
+    ].filter((unsubscribe): unsubscribe is () => void => typeof unsubscribe === 'function');
+    this._stopConnectionBackstop = unsubscribers.length
+      ? () => unsubscribers.forEach(unsubscribe => unsubscribe())
+      : null;
+  }
+
   /** Ends the current call session (local cleanup only). @see Requirement 1.3 */
   endSession(): void {
+    this._stopConnectionBackstop?.();
+    this._stopConnectionBackstop = null;
     CometChatUIKitCalls.leaveSession();
     this.removeSessionEventListeners();
     this.removeChatCallListener();

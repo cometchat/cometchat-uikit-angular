@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Copiado al portapapeles.",
   "copy_failed": "No se pudo copiar.",
   "no_conversation_to_send_to": "No hay ninguna conversación a la que enviar.",
-  "call_initiated": "Llamada iniciada.",
   "card_action_no_handler": "No hay ningún controlador para «{id}».",
   "group_member_count_one": "Miembro",
   "group_member_count_other": "Miembros"

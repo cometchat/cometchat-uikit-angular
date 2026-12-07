@@ -1,0 +1,37 @@
+@if (store.inProgress()) {
+  <!-- Outgoing call screen (1:1 calls, while they ring) -->
+  @if (store.showOutgoingCallScreen() && store.activeCall()) {
+    <div class="cometchat-backdrop cometchat-call-host__outgoing-backdrop">
+      <cometchat-outgoing-call
+        [call]="store.activeCall()"
+        [disableSoundForCalls]="disableSound()"
+        [customSoundForCalls]="customSound()"
+        [subtitleView]="store.flow() === 'ringing' && store.calleeRinging() ? ringingSubtitle : null"
+        (callCanceled)="onCancel()">
+      </cometchat-outgoing-call>
+      <ng-template #ringingSubtitle>
+        <div class="cometchat-outgoing-call__subtitle">{{ 'calls_ringing' | translate }}</div>
+      </ng-template>
+    </div>
+  }
+
+  <!-- Ongoing call screen -->
+  @if (store.showOngoingCall() && store.callSessionId()) {
+    @if (preparedSession(); as session) {
+      <cometchat-prepared-call
+        [session]="session"
+        [call]="store.activeCall()"
+        [onError]="screenOptions().onError ?? null"
+        [onCallEnded]="screenOptions().onCallEnded ?? null">
+      </cometchat-prepared-call>
+    } @else {
+      <cometchat-ongoing-call
+        [sessionID]="store.callSessionId()"
+        [callWorkflow]="workflow()"
+        [callSettingsBuilder]="screenOptions().callSettings ?? null"
+        [isAudioOnly]="isAudioOnly()"
+        [onError]="screenOptions().onError ?? null">
+      </cometchat-ongoing-call>
+    }
+  }
+}

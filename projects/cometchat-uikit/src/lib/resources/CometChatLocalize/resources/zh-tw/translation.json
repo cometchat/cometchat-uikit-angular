@@ -9,6 +9,7 @@
     "calls_outgoing_call": "撥出電話",
     "calls_cancelled_call": "通話已取消",
     "calls_rejected_call": "通話被拒絕",
+    "calls_ringing": "正在響鈴...",
     "calls_missed_call": "未接來電",
     "calls_ended_call": "通話結束",
     "calls_answered_call": "已接聽",

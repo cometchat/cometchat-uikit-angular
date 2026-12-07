@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Copié dans le presse-papiers.",
   "copy_failed": "Impossible de copier.",
   "no_conversation_to_send_to": "Aucune conversation à laquelle envoyer.",
-  "call_initiated": "Appel lancé.",
   "card_action_no_handler": "Aucun gestionnaire pour « {id} ».",
   "group_member_count_one": "Membre",
   "group_member_count_other": "Membres"

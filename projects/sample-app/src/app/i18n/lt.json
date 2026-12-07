@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Nukopijuota į iškarpinę.",
   "copy_failed": "Nepavyko nukopijuoti.",
   "no_conversation_to_send_to": "Nėra pokalbio, kuriam būtų galima siųsti.",
-  "call_initiated": "Skambutis pradėtas.",
   "card_action_no_handler": "Nėra „{id}“ tvarkyklės.",
   "group_member_count_one": "Narys",
   "group_member_count_other": "Nariai"

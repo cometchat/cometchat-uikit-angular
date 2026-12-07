@@ -8,6 +8,7 @@ import { MessageStatus } from '../Enums/Enums';
 import { CometChatUIKitConstants } from '../constants';
 import { CometChatUIKit } from '../cometchat-uikit';
 import { CometChatLogger } from '../utils/CometChatLogger';
+import { CometChatUIKitUtility } from '../CometChatUIKitUtility';
 import {
   setupMessageListener, removeMessageListener,
   setupUserListener, removeUserListener,
@@ -19,12 +20,13 @@ import {
   getConversationEntityId, findConversationIndex,
   isAMessage, shouldLastMessageAndUnreadCountBeUpdated,
   applyReceiptToConversations, getTypingIndicatorKey,
-  dedupeConversations, mergeSilentRefresh, orderPinnedFirst,
+  dedupeConversations, mergeSilentRefresh, orderPinnedFirst, placeByLastActivity,
 } from './conversations.utils';
 import {
   setupUIEventSubscriptions, setupCallEventSubscriptions, isOlderThanShown,
 } from './conversations.ui-events';
 import { ConnectionStateService } from './connection-state.service';
+import { fetchAfterCallEnd, isCallOutcome, onRingingCallEnded } from './ringing-call-end';
 import { OfflineHubService } from './offline-hub.service';
 import { OfflineHub } from '../utils/offline/offline-hub';
 import { isOfflineOn } from '../utils/offline/offline-gate';
@@ -182,6 +184,9 @@ export class ConversationsService {
   private ccMessageSentSubscription: Subscription | null = null;
   private ccMessageDeletedSubscription: Subscription | null = null;
   private callEventSubscriptions: Subscription[] = [];
+  /** Hears a ringing-flow call end, and stops the fetches still waiting for its messages. */
+  private ringingCallEndListener: (() => void) | null = null;
+  private ringingCallEndFetches: (() => void)[] = [];
   private uiEventSubscriptions: Subscription[] = [];
 
   constructor() {
@@ -189,6 +194,7 @@ export class ConversationsService {
     this.setupSentMessageListener();
     this.setupDeletedMessageListener();
     this.callEventSubscriptions = setupCallEventSubscriptions(c => this.refreshSingleConversation(c));
+    this.ringingCallEndListener = onRingingCallEnded(call => this.fetchConversationAfterCallEnd(call));
     this.uiEventSubscriptions = setupUIEventSubscriptions({
       refreshSingleConversation: m => this.refreshSingleConversation(m),
       refreshForGroupAction: m => this.refreshForGroupAction(m),
@@ -771,7 +777,8 @@ export class ConversationsService {
       const last = conv.getLastMessage();
       if (last && last.getId() === message.getId()) {
         const readAt = message.getReadAt();
-        if (readAt) { last.setReadAt(readAt); conv.setLastMessage(last); }
+        // A copy, as for receipts: the message list may hold this same object.
+        if (readAt) { const stamped = CometChatUIKitUtility.clone(last); stamped.setReadAt(readAt); conv.setLastMessage(stamped); }
       }
       this.allConversationsSignal.set(convs); this.conversationsSignal.set(convs);
     } catch (e) { CometChatLogger.error('ConversationsService', 'Error updating read status:', e); }
@@ -795,6 +802,8 @@ export class ConversationsService {
     this.ccMessageSentSubscription?.unsubscribe(); this.ccMessageSentSubscription = null;
     this.ccMessageDeletedSubscription?.unsubscribe(); this.ccMessageDeletedSubscription = null;
     this.callEventSubscriptions.forEach(s => s.unsubscribe()); this.callEventSubscriptions = [];
+    this.ringingCallEndListener?.(); this.ringingCallEndListener = null;
+    this.ringingCallEndFetches.forEach(stop => stop()); this.ringingCallEndFetches = [];
     this.uiEventSubscriptions.forEach(s => s.unsubscribe()); this.uiEventSubscriptions = [];
   }
 
@@ -890,6 +899,38 @@ export class ConversationsService {
           .catch((e: CometChat.CometChatException) => CometChatLogger.error('ConversationsService', 'Error getting conversation from message:', e));
       }
     } catch (e) { CometChatLogger.error('ConversationsService', 'Error in refreshSingleConversation:', e); }
+  }
+
+  /**
+   * A ringing-flow call ended: its later call messages reach no tab, so fetch the conversation until
+   * its last message says how the call went, and show that preview. It lands a while after the
+   * call, so it is placed by its time rather than at the top.
+   */
+  private fetchConversationAfterCallEnd(call: CometChat.Call): void {
+    // With call activities set not to update conversations, its last message is never the call.
+    if (!shouldLastMessageAndUnreadCountBeUpdated(call)) return;
+    const isGroup = call.getReceiverType?.() === CometChatUIKitConstants.MessageReceiverType.group;
+    const myUid = CometChatUIKit.getLoggedInUser()?.getUid();
+    const senderUid = call.getSender?.()?.getUid?.();
+    const receiver = call.getReceiver?.() as { getUid?: () => string; getGuid?: () => string } | undefined;
+    const conversationWith = isGroup
+      ? (receiver?.getGuid?.() ?? call.getReceiverId())
+      : senderUid === myUid
+        ? (receiver?.getUid?.() ?? call.getReceiverId())
+        : senderUid;
+    if (!conversationWith) return;
+    const sessionId = call.getSessionId();
+    this.ringingCallEndFetches.push(fetchAfterCallEnd(async () => {
+      const conversation = await CometChat.getConversation(
+        conversationWith,
+        isGroup ? CometChatUIKitConstants.MessageReceiverType.group : CometChatUIKitConstants.MessageReceiverType.user
+      );
+      if (!isCallOutcome(conversation.getLastMessage() as CometChat.BaseMessage, sessionId)) return false;
+      const conversations = placeByLastActivity(this.allConversationsSignal(), conversation);
+      this.allConversationsSignal.set(conversations);
+      this.conversationsSignal.set(conversations);
+      return true;
+    }));
   }
 
   private handleTypingStarted(t: CometChat.TypingIndicator): void {

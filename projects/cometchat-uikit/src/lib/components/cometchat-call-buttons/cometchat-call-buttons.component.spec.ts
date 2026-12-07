@@ -183,6 +183,7 @@ vi.mock('@cometchat/chat-sdk-javascript', () => {
 import { EventEmitter, signal, computed } from '@angular/core';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CallButtonsService } from '../../services/call-buttons.service';
+import type { PlaceRingingCallOptions, PlaceRingingCallResult } from '../../services/ringing-call.service';
 import { CometChatCallButtonsComponent } from './cometchat-call-buttons.component';
 import { CallWorkflow } from '../../Enums/Enums';
 import { CometChatUIKit } from '../../cometchat-uikit';
@@ -222,6 +223,7 @@ function createMockGroup(guid: string, name?: string): CometChat.Group {
 
 function createMockCall(uid: string, type: string): CometChat.Call {
   return {
+    getId: () => 901,
     getSessionId: () => `session_${uid}_${type}`,
     getReceiverType: () => 'user',
     getReceiverId: () => uid,
@@ -252,6 +254,46 @@ const nonNullTargetArb = fc.oneof(
 );
 
 const callTypeArb = fc.constantFrom('audio', 'video');
+
+/**
+ * The ringing call service, which its own specs cover: here it places the call on the store as the
+ * real one does (the call `placesCall` names, or one for the receiver), and a cancel resets it.
+ */
+class FakeRingingCallService {
+  private readonly next: CometChat.Call[] = [];
+  private readonly svc: CallButtonsService;
+
+  constructor(svc: CallButtonsService) {
+    this.svc = svc;
+  }
+
+  readonly placeRingingCall = vi.fn(async (options: PlaceRingingCallOptions): Promise<PlaceRingingCallResult> => {
+    const call = this.next.shift() ?? createMockCall(options.receiver.getUid(), options.type);
+    this.svc.store.outgoingCallPlaced({
+      call,
+      owner: options.owner,
+      screenOptions: options.screenOptions,
+      flow: 'ringing',
+    });
+    return { status: 'placed', call };
+  });
+
+  readonly endRingingCall = vi.fn(async (_status: string, _onError?: unknown) => {
+    this.svc.store.reset();
+  });
+
+  /** The next call placed is `call`. */
+  placesCall(call: CometChat.Call): void {
+    this.next.push(call);
+  }
+}
+
+/** Puts a fake ringing call service in `svc`. */
+function fakeRinging(svc: CallButtonsService): FakeRingingCallService {
+  const ringing = new FakeRingingCallService(svc);
+  (svc as any).ringingService = ringing;
+  return ringing;
+}
 
 /**
  * Creates a component instance without calling the constructor
@@ -310,16 +352,17 @@ function createComponentWithService(svc: CallButtonsService): CometChatCallButto
 describe('CometChatCallButtonsComponent', () => {
   let component: CometChatCallButtonsComponent;
   let service: CallButtonsService;
+  let ringing: ReturnType<typeof fakeRinging>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(CometChat.getLoggedinUser).mockResolvedValue(createMockUser('loggedin-user'));
     vi.mocked(CometChat.addCallListener).mockImplementation(() => {});
     vi.mocked(CometChat.removeCallListener).mockImplementation(() => {});
-    vi.mocked(CometChat.initiateCall).mockResolvedValue({} as CometChat.Call);
 
     service = new CallButtonsService();
     component = createComponentWithService(service);
+    ringing = fakeRinging(service);
   });
 
   afterEach(() => {
@@ -393,11 +436,14 @@ describe('CometChatCallButtonsComponent', () => {
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValue(mockCall);
+      ringing.placesCall(mockCall);
 
       await component.onVoiceCallButtonClick();
 
-      expect(CometChat.initiateCall).toHaveBeenCalled();
+      expect(ringing.placeRingingCall).toHaveBeenCalledWith(
+        expect.objectContaining({ receiver: mockUser, type: 'audio' })
+      );
+      expect(CometChat.initiateCall).not.toHaveBeenCalled();
     });
 
     it('video call button click initiates video call via service for user target', async () => {
@@ -407,11 +453,14 @@ describe('CometChatCallButtonsComponent', () => {
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValue(mockCall);
+      ringing.placesCall(mockCall);
 
       await component.onVideoCallButtonClick();
 
-      expect(CometChat.initiateCall).toHaveBeenCalled();
+      expect(ringing.placeRingingCall).toHaveBeenCalledWith(
+        expect.objectContaining({ receiver: mockUser, type: 'video' })
+      );
+      expect(CometChat.initiateCall).not.toHaveBeenCalled();
     });
 
     it('emits error output when call initiation fails', async () => {
@@ -419,7 +468,7 @@ describe('CometChatCallButtonsComponent', () => {
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockRejectedValue(new Error('call failed'));
+      ringing.placeRingingCall.mockResolvedValueOnce({ status: 'failed', error: new Error('call failed') });
 
       const errorSpy = vi.fn();
       component.error.subscribe(errorSpy);
@@ -429,12 +478,29 @@ describe('CometChatCallButtonsComponent', () => {
       expect(errorSpy).toHaveBeenCalled();
     });
 
+    it('reports CALLS_SDK_UNAVAILABLE, code intact, when the Calls SDK has no ringing methods', async () => {
+      // The real ringing service, with a Calls SDK before 5.1.
+      (service as any).ringingService = null;
+      const mockUser = createMockUser('old-sdk-user', 'OldSdkUser');
+      service.setActiveUser(mockUser);
+      component.user = mockUser;
+      const onErrorCb = vi.fn();
+      component.onError = onErrorCb;
+
+      await component.onVoiceCallButtonClick();
+
+      expect(onErrorCb).toHaveBeenCalledTimes(1);
+      expect(onErrorCb.mock.calls[0][0]).toMatchObject({ code: 'CALLS_SDK_UNAVAILABLE' });
+      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(component.isDisabled()).toBe(false);
+    });
+
     it('invokes onError callback when call initiation fails', async () => {
       const mockUser = createMockUser('err-cb-user', 'ErrCbUser');
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockRejectedValue(new Error('call failed'));
+      ringing.placeRingingCall.mockResolvedValueOnce({ status: 'failed', error: new Error('call failed') });
 
       const onErrorCb = vi.fn();
       component.onError = onErrorCb;
@@ -469,7 +535,7 @@ describe('CometChatCallButtonsComponent', () => {
 
       await component.onVoiceCallButtonClick();
 
-      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(ringing.placeRingingCall).not.toHaveBeenCalled();
     });
 
     it('video call click does nothing when disabled', async () => {
@@ -481,7 +547,7 @@ describe('CometChatCallButtonsComponent', () => {
 
       await component.onVideoCallButtonClick();
 
-      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(ringing.placeRingingCall).not.toHaveBeenCalled();
     });
 
     it('custom click handlers are NOT invoked when disabled', async () => {
@@ -511,7 +577,7 @@ describe('CometChatCallButtonsComponent', () => {
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValueOnce(mockCall);
+      ringing.placesCall(mockCall);
 
       await service.initiateAudioCall();
 
@@ -526,7 +592,7 @@ describe('CometChatCallButtonsComponent', () => {
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValueOnce(mockCall);
+      ringing.placesCall(mockCall);
 
       await service.initiateVideoCall();
 
@@ -572,7 +638,7 @@ describe('CometChatCallButtonsComponent', () => {
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValueOnce(mockCall);
+      ringing.placesCall(mockCall);
       await service.initiateAudioCall();
       expect(component.showOutgoingCall()).toBe(true);
 
@@ -602,7 +668,7 @@ describe('CometChatCallButtonsComponent', () => {
       await component.onVoiceCallButtonClick();
 
       expect(customHandler).toHaveBeenCalledOnce();
-      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(ringing.placeRingingCall).not.toHaveBeenCalled();
     });
 
     it('custom onVideoCallClick overrides default call initiation', async () => {
@@ -616,7 +682,7 @@ describe('CometChatCallButtonsComponent', () => {
       await component.onVideoCallButtonClick();
 
       expect(customHandler).toHaveBeenCalledOnce();
-      expect(CometChat.initiateCall).not.toHaveBeenCalled();
+      expect(ringing.placeRingingCall).not.toHaveBeenCalled();
     });
 
     it('default call initiation is used when no custom handler is provided', async () => {
@@ -627,12 +693,11 @@ describe('CometChatCallButtonsComponent', () => {
       component.user = mockUser;
       component.onVoiceCallClick = null;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValueOnce(mockCall);
+      ringing.placesCall(mockCall);
 
       await component.onVoiceCallButtonClick();
 
-      // initiateCall is called once by the service (the beforeEach default mock is overridden)
-      expect(CometChat.initiateCall).toHaveBeenCalled();
+      expect(ringing.placeRingingCall).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -669,33 +734,35 @@ describe('CometChatCallButtonsComponent', () => {
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValueOnce(mockCall);
+      ringing.placesCall(mockCall);
       await service.initiateAudioCall();
-
-      vi.mocked(CometChat.rejectCall).mockResolvedValueOnce({} as any);
 
       await component.onOutgoingCallCanceled();
 
-      expect(CometChat.rejectCall).toHaveBeenCalled();
+      expect(ringing.endRingingCall).toHaveBeenCalledWith('cancelled', undefined);
+      expect(CometChat.rejectCall).not.toHaveBeenCalled();
       expect(component.showOutgoingCall()).toBe(false);
     });
 
-    it('emits error when cancelOutgoingCall fails', async () => {
+    it('does not throw when the Calls SDK refuses the cancel', async () => {
       const mockUser = createMockUser('cancel-err', 'CancelErrUser');
       const mockCall = createMockCall('cancel-err', 'audio');
 
       service.setActiveUser(mockUser);
       component.user = mockUser;
 
-      vi.mocked(CometChat.initiateCall).mockResolvedValueOnce(mockCall);
+      ringing.placesCall(mockCall);
       await service.initiateAudioCall();
 
-      vi.mocked(CometChat.rejectCall).mockRejectedValueOnce(new Error('reject failed'));
+      ringing.endRingingCall.mockImplementationOnce(async (_status: string, onError?: unknown) => {
+        service.store.reset();
+        (onError as ((error: unknown) => void) | undefined)?.(new Error('cancel failed'));
+      });
 
-      // The service catches errors internally and logs them (doesn't re-throw).
-      // So the component's error EventEmitter won't fire from cancelOutgoingCall.
-      // Verify the cancel completes without throwing.
+      // The ringing service reports a refused cancel to the error callback it is given, and
+      // cancelOutgoingCall gives none. The screen still closes.
       await expect(component.onOutgoingCallCanceled()).resolves.not.toThrow();
+      expect(component.showOutgoingCall()).toBe(false);
     });
   });
 });
@@ -705,16 +772,17 @@ describe('CometChatCallButtonsComponent', () => {
 describe('CometChatCallButtonsComponent Property Tests', () => {
   let component: CometChatCallButtonsComponent;
   let service: CallButtonsService;
+  let ringing: ReturnType<typeof fakeRinging>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(CometChat.getLoggedinUser).mockResolvedValue(createMockUser('loggedin-user'));
     vi.mocked(CometChat.addCallListener).mockImplementation(() => {});
     vi.mocked(CometChat.removeCallListener).mockImplementation(() => {});
-    vi.mocked(CometChat.initiateCall).mockResolvedValue({} as CometChat.Call);
 
     service = new CallButtonsService();
     component = createComponentWithService(service);
+    ringing = fakeRinging(service);
   });
 
   afterEach(() => {
@@ -799,7 +867,7 @@ describe('CometChatCallButtonsComponent Property Tests', () => {
           const mockUser = createMockUser(uid, name);
           const mockCall = createMockCall(uid, callType);
 
-          vi.mocked(CometChat.initiateCall).mockResolvedValue(mockCall);
+          ringing.placesCall(mockCall);
 
           service.setActiveUser(mockUser);
           component.user = mockUser;
@@ -837,7 +905,7 @@ describe('CometChatCallButtonsComponent Property Tests', () => {
    * Property: Custom click handlers override default behavior
    *
    * For any provided onVoiceCallClick or onVideoCallClick callback,
-   * the callback is invoked and CometChat.initiateCall() is NOT called.
+   * the callback is invoked and no call is placed.
    *
    * **Validates: Requirements 4.1, 4.2**
    */
@@ -866,7 +934,7 @@ describe('CometChatCallButtonsComponent Property Tests', () => {
             }
 
             expect(customHandler).toHaveBeenCalledOnce();
-            expect(CometChat.initiateCall).not.toHaveBeenCalled();
+            expect(ringing.placeRingingCall).not.toHaveBeenCalled();
           }
         ),
         { numRuns: 100 }
@@ -920,7 +988,7 @@ describe('CometChatCallButtonsComponent Property Tests', () => {
 
           expect(voiceHandler).not.toHaveBeenCalled();
           expect(videoHandler).not.toHaveBeenCalled();
-          expect(CometChat.initiateCall).not.toHaveBeenCalled();
+          expect(ringing.placeRingingCall).not.toHaveBeenCalled();
         }),
         { numRuns: 100 }
       );

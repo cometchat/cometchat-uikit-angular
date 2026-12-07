@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Copied to clipboard.",
   "copy_failed": "Could not copy.",
   "no_conversation_to_send_to": "No conversation to send to.",
-  "call_initiated": "Call initiated.",
   "card_action_no_handler": "No handler for \"{id}\".",
   "group_member_count_one": "Members",
   "group_member_count_other": "Members"

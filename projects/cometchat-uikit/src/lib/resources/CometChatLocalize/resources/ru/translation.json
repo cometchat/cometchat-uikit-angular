@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Исходящий звонок",
     "calls_cancelled_call": "Звонок отменён",
     "calls_rejected_call": "Звонок отклонён",
+    "calls_ringing": "Идёт вызов...",
     "calls_missed_call": "Пропущенный звонок",
     "calls_ended_call": "Звонок завершён",
     "calls_answered_call": "Звонок принят",

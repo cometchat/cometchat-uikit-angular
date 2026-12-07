@@ -8,6 +8,7 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatLogger } from '../utils/CometChatLogger';
 import { CometChatUIKit } from '../cometchat-uikit';
 import { CometChatUIKitConstants } from '../constants';
+import { CometChatUIKitUtility } from '../CometChatUIKitUtility';
 import { CometChatLocalize } from '../resources/CometChatLocalize/cometchat-localize';
 
 // ─── Error Helpers ────────────────────────────────────────────────────────────
@@ -96,6 +97,35 @@ export function getConversationEntityId(conversation: CometChat.Conversation): s
 
 export function findConversationIndex(conversations: CometChat.Conversation[], entityId: string): number {
   return conversations.findIndex(conv => getConversationEntityId(conv) === entityId);
+}
+
+/** When a conversation's last message was sent, in seconds, or 0. */
+function lastActivityOf(conversation: CometChat.Conversation): number {
+  const message = conversation.getLastMessage?.() as { getSentAt?: () => number } | undefined;
+  return typeof message?.getSentAt === 'function' ? message.getSentAt() : 0;
+}
+
+/**
+ * `conversations` with `conversation` placed by its last message's time, for activity learned
+ * late: a call's outcome, fetched a while after the call ended. Unlike a move to the top, it doesn't
+ * jump above a chat whose newer message came in meanwhile. A pinned conversation keeps its place
+ * (pins are shown first anyway), and pinned chats don't count when placing an unpinned one.
+ */
+export function placeByLastActivity(
+  conversations: CometChat.Conversation[],
+  conversation: CometChat.Conversation
+): CometChat.Conversation[] {
+  const id = getConversationEntityId(conversation);
+  const index = findConversationIndex(conversations, id);
+  if (conversation.isPinned?.() && index !== -1) {
+    const next = [...conversations];
+    next[index] = conversation;
+    return next;
+  }
+  const rest = conversations.filter(c => getConversationEntityId(c) !== id);
+  const activity = lastActivityOf(conversation);
+  const at = rest.findIndex(c => !c.isPinned?.() && lastActivityOf(c) <= activity);
+  return at === -1 ? [...rest, conversation] : [...rest.slice(0, at), conversation, ...rest.slice(at)];
 }
 
 /**
@@ -281,11 +311,14 @@ export function applyReceiptToConversations(
     const matches = isGroup ? convId === receiverId : convId === sender?.getUid?.();
     if (!matches) continue;
 
-    const lastMessage = conversation.getLastMessage();
-    if (!lastMessage) continue;
+    const shared = conversation.getLastMessage();
+    if (!shared) continue;
 
-    const lastMessageId = lastMessage.getId();
+    const lastMessageId = shared.getId();
     if (receiptMessageId >= lastMessageId || lastMessageId === 0) {
+      // The open chat's message list can hold this same message object. Stamp a copy: stamped in
+      // place, the list would find the receipt already applied and never redraw the bubble.
+      const lastMessage = CometChatUIKitUtility.clone(shared);
       if (readAt) {
         lastMessage.setReadAt(readAt);
         if (!lastMessage.getDeliveredAt()) lastMessage.setDeliveredAt(readAt);

@@ -172,13 +172,18 @@ async function openThread(page: Page, row: Locator, parentText: string) {
   await firstLoad;
 }
 
-/** Send `text` from the open thread's composer and wait for it in the thread. */
+/**
+ * Send `text` from the open thread's composer and wait until the server has accepted it. With
+ * offline support on, a reply still sending offers only Retry and Delete, so its other options
+ * (Reply among them) only show once it is sent.
+ */
 async function replyInThread(page: Page, text: string): Promise<Locator> {
   await threadPanel(page).locator('cometchat-message-composer [contenteditable="true"]').first().click();
   await page.keyboard.type(text);
   await page.keyboard.press('Enter');
   const reply = threadPanel(page).locator('.cometchat-message-list__message').filter({ hasText: text }).last();
   await expect(reply).toBeVisible({ timeout: 30_000 });
+  await expectAccepted(reply);
   return reply;
 }
 

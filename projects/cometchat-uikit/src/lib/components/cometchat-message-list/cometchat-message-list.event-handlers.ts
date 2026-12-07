@@ -13,6 +13,9 @@ import {MessageStatus} from '../../Enums/Enums';
 import {CometChatUIKitConstants} from '../../constants';
 import {CometChatLocalize} from '../../resources/CometChatLocalize/cometchat-localize';
 import {MessageListService} from '../../services/message-list.service';
+import {fetchAfterCallEnd, isCallOutcome, onRingingCallEnded} from '../../services/ringing-call-end';
+import {isOfflineOn} from '../../utils/offline/offline-gate';
+import {fetchAfterNewestOffline, upsertOffline, type OfflineListContext} from '../../services/message-list.offline';
 
 export interface MessageEventContext {
   destroyRef: DestroyRef;
@@ -133,10 +136,32 @@ export interface CallEventContext {
   cdr: ChangeDetectorRef;
   parentMessageId: number | null;
   messageListService: MessageListService;
+  /** Whether older messages are shown, so the newest are not loaded yet (they load on scrolling down). */
+  hasMoreNext?: () => boolean;
   isCallForCurrentConversation(call: CometChat.Call): boolean;
   scrollToBottom(smooth: boolean): void;
   showCallScreen: { set(v: boolean): void };
   ongoingCallView: { set(v: any): void };
+}
+
+/** A call's message goes in like a live message: with offline on, into its sorted place, above unsent ones. */
+function addCallMessage(ctx: CallEventContext, call: CometChat.Call): void {
+  if (isOfflineOn()) upsertOffline(offlineList(ctx), [call]);
+  else ctx.messageListService.addMessage(call);
+}
+
+/** The list service as the offline code sees it. */
+function offlineList(ctx: CallEventContext): OfflineListContext {
+  return ctx.messageListService as unknown as OfflineListContext;
+}
+
+/**
+ * Read the messages after the newest one shown. With offline on, the reconnect path fetches nothing
+ * (the SDK's sweep covers a reconnect, and after a call nothing reconnects), so the offline code reads.
+ */
+function readNewerMessages(ctx: CallEventContext): Promise<unknown> {
+  if (isOfflineOn()) return fetchAfterNewestOffline(offlineList(ctx));
+  return ctx.messageListService.handleReconnection();
 }
 
 export function subscribeToCallEventsImpl(ctx: CallEventContext): void {
@@ -144,23 +169,47 @@ export function subscribeToCallEventsImpl(ctx: CallEventContext): void {
     ctx.showCallScreen.set(false);
     ctx.ongoingCallView.set(null);
     if (call && !ctx.parentMessageId) {
-      if (ctx.isCallForCurrentConversation(call)) { ctx.messageListService.addMessage(call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
+      if (ctx.isCallForCurrentConversation(call)) { addCallMessage(ctx, call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
     }
   });
   CometChatCallEvents.ccCallRejected.pipe(takeUntilDestroyed(ctx.destroyRef)).subscribe((call: CometChat.Call) => {
     if (call && !ctx.parentMessageId) {
-      if (ctx.isCallForCurrentConversation(call)) { ctx.messageListService.addMessage(call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
+      if (ctx.isCallForCurrentConversation(call)) { addCallMessage(ctx, call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
     }
   });
   CometChatCallEvents.ccOutgoingCall.pipe(takeUntilDestroyed(ctx.destroyRef)).subscribe((call: CometChat.Call) => {
     if (call && !ctx.parentMessageId) {
-      if (ctx.isCallForCurrentConversation(call)) { ctx.messageListService.addMessage(call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
+      if (ctx.isCallForCurrentConversation(call)) { addCallMessage(ctx, call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
     }
   });
   CometChatCallEvents.ccCallAccepted.pipe(takeUntilDestroyed(ctx.destroyRef)).subscribe((call: CometChat.Call) => {
     if (call && !ctx.parentMessageId) {
-      if (ctx.isCallForCurrentConversation(call)) { ctx.messageListService.addMessage(call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
+      if (ctx.isCallForCurrentConversation(call)) { addCallMessage(ctx, call); ctx.scrollToBottom(false); ctx.cdr.markForCheck(); }
     }
+  });
+  subscribeToRingingCallEndImpl(ctx);
+}
+
+/**
+ * A ringing-flow call in this chat ended: its later call messages reach no tab, so fetch the messages
+ * after the last one shown until the call's outcome is there.
+ */
+function subscribeToRingingCallEndImpl(ctx: CallEventContext): void {
+  const stops: (() => void)[] = [];
+  const unsubscribe = onRingingCallEnded((call: CometChat.Call) => {
+    if (ctx.parentMessageId || !ctx.isCallForCurrentConversation(call)) return;
+    const sessionId = call.getSessionId();
+    stops.push(fetchAfterCallEnd(async () => {
+      // Only when the newest messages are shown: otherwise they load on scrolling down.
+      if (ctx.hasMoreNext?.()) return true;
+      await readNewerMessages(ctx);
+      ctx.cdr.markForCheck();
+      return ctx.messageListService.messages().some(message => isCallOutcome(message, sessionId));
+    }));
+  });
+  ctx.destroyRef.onDestroy(() => {
+    unsubscribe();
+    stops.forEach(stop => stop());
   });
 }
 

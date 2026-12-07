@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Utgående samtal",
     "calls_cancelled_call": "Samtal avbrutet",
     "calls_rejected_call": "Samtal avvisat",
+    "calls_ringing": "Det ringer...",
     "calls_missed_call": "Missat samtal",
     "calls_ended_call": "Samtal avslutat",
     "calls_answered_call": "Samtal besvarat",

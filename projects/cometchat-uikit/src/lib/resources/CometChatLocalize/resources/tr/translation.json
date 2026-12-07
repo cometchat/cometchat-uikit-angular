@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Giden Arama",
     "calls_cancelled_call": "Arama İptal Edildi",
     "calls_rejected_call": "Arama Reddedildi",
+    "calls_ringing": "Çalıyor...",
     "calls_missed_call": "Kaçırılan Arama",
     "calls_ended_call": "Arama Sonlandırıldı",
     "calls_answered_call": "Arama Cevaplandı",

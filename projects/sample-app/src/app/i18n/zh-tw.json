@@ -118,7 +118,6 @@
   "copied_to_clipboard": "已複製到剪貼簿。",
   "copy_failed": "複製失敗。",
   "no_conversation_to_send_to": "沒有可傳送的對話。",
-  "call_initiated": "通話已發起。",
   "card_action_no_handler": "沒有「{id}」的處理常式。",
   "group_member_count_one": "成員",
   "group_member_count_other": "成員"

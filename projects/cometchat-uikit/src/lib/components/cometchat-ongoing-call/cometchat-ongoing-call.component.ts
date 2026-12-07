@@ -72,13 +72,19 @@ export class CometChatOngoingCallComponent implements OnInit, AfterViewInit, OnC
   /** Session ID for the call. Required for the call to render. */
   @Input() sessionID = '';
 
-  /** Custom call settings builder. Overrides the default builder when provided. */
+  /**
+   * Custom session settings (a plain SessionSettings object), laid over the defaults. Without
+   * them the global config's `callSettingsBuilder` is used.
+   */
   @Input() callSettingsBuilder: typeof CometChatUIKitCalls.CallSettingsBuilder = null;
 
   /** Call workflow type: defaultCalling or directCalling. */
   @Input() callWorkflow: CallWorkflow = CallWorkflow.defaultCalling;
 
-  /** Whether this is an audio-only call. Passed to OngoingCallService for CallSettings. */
+  /**
+   * Whether this is an audio-only call. When bound, it sets the session type over the settings';
+   * when not, the settings' own `sessionType` is kept.
+   */
   @Input({ transform: booleanAttribute }) isAudioOnly = false;
 
   /** Error callback invoked for any error during call operations. */
@@ -120,6 +126,8 @@ export class CometChatOngoingCallComponent implements OnInit, AfterViewInit, OnC
   /** Guard to prevent double-starting the call session. */
   private readonly destroyRef = inject(DestroyRef);
   private callSessionStarted = false;
+  /** Whether `isAudioOnly` was bound, so the call's type is known. */
+  private isAudioOnlyGiven = false;
 
   // ==================== Lifecycle ====================
 
@@ -163,6 +171,7 @@ export class CometChatOngoingCallComponent implements OnInit, AfterViewInit, OnC
    * @see Requirement 5.3 - Start call when sessionID changes to non-empty
    */
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['isAudioOnly']) this.isAudioOnlyGiven = true;
     if (changes['sessionID']) {
       this.syncInputsToService();
 
@@ -203,7 +212,8 @@ export class CometChatOngoingCallComponent implements OnInit, AfterViewInit, OnC
     this.ongoingCallService.setSessionID(this.sessionID);
     this.ongoingCallService.setCallWorkflow(this.callWorkflow);
     this.ongoingCallService.setCallSettingsBuilder(this.callSettingsBuilder);
-    this.ongoingCallService.setIsAudioOnly(this.isAudioOnly);
+    const typeKnown = this.isAudioOnlyGiven || this.isAudioOnly;
+    this.ongoingCallService.setIsAudioOnly(typeKnown ? this.isAudioOnly : null);
   }
 
   // ==================== Private: Call Session ====================

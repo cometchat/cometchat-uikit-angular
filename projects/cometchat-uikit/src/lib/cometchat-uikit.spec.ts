@@ -23,6 +23,9 @@ import { CometChat, CometChatSettings } from '@cometchat/chat-sdk-javascript';
 import { CometChatUIKitLoginListener } from './CometChatUIKitLoginListener';
 import { _setCallsSDKForTesting } from './CometChatCalls';
 import { CometChatMessageEvents } from './events/CometChatMessageEvents';
+import { onRingingLogout } from './services/ringing-lifecycle';
+import { hasClosingSessions, releaseSession, trackSession } from './services/ringing-sessions';
+import { createFakeSession } from './testing/ringing-fakes';
 
 describe('CometChatUIKit Type Safety', () => {
   describe('InitResult interface', () => {
@@ -305,7 +308,7 @@ describe('CometChatUIKit Calls SDK init routing', () => {
     await CometChatUIKit.init(createCallingSettings())!;
     await CometChatUIKit.callingReady;
 
-    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us' });
+    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us', storageMode: 'local' });
     expect(callsSDKMock.initFromSettings).not.toHaveBeenCalled();
   });
 
@@ -459,13 +462,13 @@ describe('CometChatUIKit Calls SDK init routing', () => {
     await CometChatUIKit.init(createCallingSettings())!;
     await CometChatUIKit.callingReady;
 
-    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us' });
+    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us', storageMode: 'local' });
     expect(callsSDKMock.initFromSettings).not.toHaveBeenCalled();
   });
 
   it('falls back to plain init() when the installed Calls SDK predates initFromSettings', async () => {
-    // The Calls SDK is an optional peer dependency — apps pinned below 5.0.3
-    // must keep working instead of throwing.
+    // initFromSettings arrived in Calls SDK 5.0.3; an app that installed an older
+    // one despite the peer range must keep working instead of throwing.
     delete (callsSDKMock as any).initFromSettings;
     vi.spyOn(CometChat, 'initFromSettings').mockResolvedValue(true as any);
     vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue(createMockUser());
@@ -473,7 +476,251 @@ describe('CometChatUIKit Calls SDK init routing', () => {
     await CometChatUIKit.initFromSettings(createAgentSettings());
     await CometChatUIKit.callingReady;
 
-    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us' });
+    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us', storageMode: 'local' });
+  });
+});
+
+// ==================== 1c. Calls SDK login groundwork (storage mode, logout order) ====================
+
+describe('CometChatUIKit Calls SDK login groundwork', () => {
+  let callsSDKMock: ReturnType<typeof createCallsSDKMock> & { logout: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    resetStaticState();
+    callsSDKMock = { ...createCallsSDKMock(), logout: vi.fn().mockResolvedValue('Logout successful') };
+    _setCallsSDKForTesting(callsSDKMock);
+    vi.spyOn(CometChat, 'getConversationUpdateSettings').mockResolvedValue({} as any);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    _setCallsSDKForTesting(null);
+    resetStaticState();
+  });
+
+  it('tells the Calls SDK the kit\'s storage mode on init', async () => {
+    vi.spyOn(CometChat, 'init').mockResolvedValue(true as any);
+    vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue(createMockUser());
+    const settings = createCallingSettings();
+    settings.storageMode = 'session' as any;
+
+    await CometChatUIKit.init(settings)!;
+    await CometChatUIKit.callingReady;
+
+    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us', storageMode: 'session' });
+  });
+
+  it('keeps a storageMode the app set on its own call app settings, and does not change its object', async () => {
+    vi.spyOn(CometChat, 'init').mockResolvedValue(true as any);
+    vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue(createMockUser());
+    const own = { appId: 'test-app-id', region: 'us', storageMode: 'local' };
+    const settings = createCallingSettings();
+    settings.callAppSettings = own;
+    settings.storageMode = 'session' as any;
+
+    await CometChatUIKit.init(settings)!;
+    await CometChatUIKit.callingReady;
+
+    expect(callsSDKMock.init).toHaveBeenCalledWith(own);
+    expect(own.storageMode).toBe('local');
+  });
+
+  it('copies app call settings that lack a storageMode instead of changing them', async () => {
+    vi.spyOn(CometChat, 'init').mockResolvedValue(true as any);
+    vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue(createMockUser());
+    const own = { appId: 'test-app-id', region: 'us' };
+    const settings = createCallingSettings();
+    settings.callAppSettings = own;
+
+    await CometChatUIKit.init(settings)!;
+    await CometChatUIKit.callingReady;
+
+    expect(callsSDKMock.init).toHaveBeenCalledWith({ appId: 'test-app-id', region: 'us', storageMode: 'local' });
+    expect(own).toEqual({ appId: 'test-app-id', region: 'us' });
+  });
+
+  it('does not log in to the Calls SDK, which reads the Chat SDK\'s user itself', async () => {
+    vi.spyOn(CometChat, 'init').mockResolvedValue(true as any);
+    const user = createMockUser();
+    vi.spyOn(user, 'getAuthToken').mockReturnValue('chat-token');
+    vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue(user);
+
+    await CometChatUIKit.init(createCallingSettings())!;
+    await CometChatUIKit.callingReady;
+
+    expect(callsSDKMock.init).toHaveBeenCalled();
+    expect(callsSDKMock.loginWithAuthToken).not.toHaveBeenCalled();
+  });
+
+  it('is ready for calls only once the Calls SDK has initialised', async () => {
+    vi.spyOn(CometChat, 'init').mockResolvedValue(true as any);
+    vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue(createMockUser());
+    const pending: ((value: unknown) => void)[] = [];
+    callsSDKMock.init.mockImplementation(() => new Promise(resolve => { pending.push(resolve); }));
+
+    await CometChatUIKit.init(createCallingSettings())!;
+    const callingReady = CometChatUIKit.callingReady;
+    const beforeInit = await Promise.race([
+      callingReady.then(() => 'ready'),
+      new Promise(resolve => setTimeout(() => resolve('waiting'), 10)),
+    ]);
+    expect(pending.length).toBeGreaterThan(0);
+    expect(beforeInit).toBe('waiting');
+
+    pending.forEach(resolve => resolve({ success: true }));
+    await expect(callingReady).resolves.toBeUndefined();
+  });
+
+  it('logs out of the Chat SDK first and then the Calls SDK', async () => {
+    const order: string[] = [];
+    vi.spyOn(CometChat, 'logout').mockImplementation(async () => {
+      order.push('chat');
+      return { message: 'Logout successful' } as any;
+    });
+    callsSDKMock.logout.mockImplementation(async () => {
+      order.push('calls');
+      return 'Logout successful';
+    });
+    CometChatUIKit.uiKitSettings = createCallingSettings();
+
+    const result = await CometChatUIKit.logout();
+
+    expect(order).toEqual(['chat', 'calls']);
+    expect(result.message).toBe('Logout successful');
+  });
+
+  it('logs out of the Calls SDK in session storage mode too', async () => {
+    vi.spyOn(CometChat, 'logout').mockResolvedValue({ message: 'Logout successful' } as any);
+    const settings = createCallingSettings();
+    settings.storageMode = 'session' as any;
+    CometChatUIKit.uiKitSettings = settings;
+
+    await CometChatUIKit.logout();
+
+    expect(callsSDKMock.logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores an error from the Calls SDK logout', async () => {
+    vi.spyOn(CometChat, 'logout').mockResolvedValue({ message: 'Logout successful' } as any);
+    callsSDKMock.logout.mockRejectedValue(new Error('no user'));
+    CometChatUIKit.uiKitSettings = createCallingSettings();
+
+    await expect(CometChatUIKit.logout()).resolves.toEqual({ message: 'Logout successful' });
+  });
+
+  it('does not wait more than 3 seconds for a Calls SDK logout that never answers', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.spyOn(CometChat, 'logout').mockResolvedValue({ message: 'Logout successful' } as any);
+      callsSDKMock.logout.mockImplementation(() => new Promise(() => undefined));
+      CometChatUIKit.uiKitSettings = createCallingSettings();
+
+      let finished = false;
+      const done = CometChatUIKit.logout().then(result => {
+        finished = true;
+        return result;
+      });
+      await vi.advanceTimersByTimeAsync(2_999);
+      expect(finished).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(done).resolves.toEqual({ message: 'Logout successful' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('forgets the sessions the ringing flow tracked, so the next user\'s first call does not wait on them', async () => {
+    vi.spyOn(CometChat, 'logout').mockResolvedValue({ message: 'Logout successful' } as any);
+    CometChatUIKit.uiKitSettings = createCallingSettings();
+    const { session } = createFakeSession();
+    trackSession(session);
+    releaseSession(session);
+    expect(hasClosingSessions()).toBe(true);
+
+    await CometChatUIKit.logout();
+
+    expect(hasClosingSessions()).toBe(false);
+  });
+
+  it('does not touch the Calls SDK on logout when calling is off', async () => {
+    vi.spyOn(CometChat, 'logout').mockResolvedValue({ message: 'Logout successful' } as any);
+    CometChatUIKit.uiKitSettings = createValidSettings();
+
+    await CometChatUIKit.logout();
+
+    expect(callsSDKMock.logout).not.toHaveBeenCalled();
+  });
+
+  describe('ending calls on logout', () => {
+    const unregister: (() => void)[] = [];
+    afterEach(() => unregister.splice(0).forEach(off => off()));
+
+    it('ends a ringing or joined call first, then logs out of the Chat SDK and the Calls SDK', async () => {
+      const order: string[] = [];
+      unregister.push(onRingingLogout(async () => { order.push('calls ended'); }));
+      vi.spyOn(CometChat, 'logout').mockImplementation(async () => {
+        order.push('chat');
+        return { message: 'Logout successful' } as any;
+      });
+      callsSDKMock.logout.mockImplementation(async () => { order.push('calls'); return 'Logout successful'; });
+      CometChatUIKit.uiKitSettings = createCallingSettings();
+
+      await CometChatUIKit.logout();
+
+      expect(order).toEqual(['calls ended', 'chat', 'calls']);
+    });
+
+    it('still logs out when a call will not end, after at most 3 seconds', async () => {
+      vi.useFakeTimers();
+      try {
+        unregister.push(onRingingLogout(() => new Promise<void>(() => undefined)));
+        const chatLogout = vi.spyOn(CometChat, 'logout').mockResolvedValue({ message: 'Logout successful' } as any);
+        chatLogout.mockClear();
+        CometChatUIKit.uiKitSettings = createCallingSettings();
+
+        const done = CometChatUIKit.logout();
+        await vi.advanceTimersByTimeAsync(2_999);
+        expect(chatLogout).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        await expect(done).resolves.toEqual({ message: 'Logout successful' });
+        expect(chatLogout).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('with calling off, ends nothing and logs out', async () => {
+      const handler = vi.fn();
+      unregister.push(onRingingLogout(handler));
+      const chatLogout = vi.spyOn(CometChat, 'logout').mockResolvedValue({ message: 'Logout successful' } as any);
+      chatLogout.mockClear();
+      CometChatUIKit.uiKitSettings = createValidSettings();
+
+      await CometChatUIKit.logout();
+
+      expect(handler).not.toHaveBeenCalled();
+      expect(chatLogout).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('stays logged in to the Calls SDK when the Chat SDK logout fails with the user still in', async () => {
+    vi.spyOn(CometChat, 'logout').mockRejectedValue({ code: 'ERR_LOGOUT' });
+    vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue({ getUid: () => 'me' } as any);
+    CometChatUIKit.uiKitSettings = createCallingSettings();
+
+    await expect(CometChatUIKit.logout()).rejects.toEqual({ code: 'ERR_LOGOUT' });
+    expect(callsSDKMock.logout).not.toHaveBeenCalled();
+  });
+
+  it("logs out of the Calls SDK when the Chat SDK's logout ends the session but rejects", async () => {
+    // Offline: the Chat SDK clears the session on the device, then rejects.
+    const offline = { code: 'ERROR_INTERNET_UNAVAILABLE' };
+    vi.spyOn(CometChat, 'logout').mockRejectedValue(offline);
+    vi.spyOn(CometChat, 'getLoggedinUser').mockResolvedValue(null);
+    CometChatUIKit.uiKitSettings = createCallingSettings();
+
+    await expect(CometChatUIKit.logout()).rejects.toBe(offline);
+    expect(callsSDKMock.logout).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -9,6 +9,7 @@
     "calls_outgoing_call": "발신 통화",
     "calls_cancelled_call": "통화 취소됨",
     "calls_rejected_call": "통화 거절됨",
+    "calls_ringing": "벨이 울리는 중...",
     "calls_missed_call": "통화 놓침",
     "calls_ended_call": "통화 종료됨",
     "calls_answered_call": "통화 응답됨",

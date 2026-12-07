@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Скопировано в буфер обмена.",
   "copy_failed": "Не удалось скопировать.",
   "no_conversation_to_send_to": "Нет чата для отправки.",
-  "call_initiated": "Вызов начат.",
   "card_action_no_handler": "Нет обработчика для «{id}».",
   "group_member_count_one": "Член",
   "group_member_count_other": "Члены"

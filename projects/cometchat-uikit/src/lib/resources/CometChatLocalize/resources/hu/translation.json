@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Kimenő hívás",
     "calls_cancelled_call": "Hívás megszakítva",
     "calls_rejected_call": "Hívás elutasítva",
+    "calls_ringing": "Kicsöng...",
     "calls_missed_call": "Nem fogadott hívás",
     "calls_ended_call": "Hívás befejeződött",
     "calls_answered_call": "Hívást fogadták",

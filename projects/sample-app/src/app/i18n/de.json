@@ -118,7 +118,6 @@
   "copied_to_clipboard": "In die Zwischenablage kopiert.",
   "copy_failed": "Kopieren nicht möglich.",
   "no_conversation_to_send_to": "Keine Unterhaltung zum Senden ausgewählt.",
-  "call_initiated": "Anruf gestartet.",
   "card_action_no_handler": "Kein Handler für „{id}“.",
   "group_member_count_one": "Mitglied",
   "group_member_count_other": "Mitglieder"

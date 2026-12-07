@@ -9,6 +9,7 @@
     "calls_outgoing_call": "आउटगोइंग कॉल",
     "calls_cancelled_call": "कॉल रद्द की गई",
     "calls_rejected_call": "कॉल अस्वीकृत",
+    "calls_ringing": "घंटी बज रही है...",
     "calls_missed_call": "मिस्ड कॉल",
     "calls_ended_call": "कॉल समाप्त",
     "calls_answered_call": "कॉल का उत्तर दिया गया",

@@ -43,19 +43,31 @@
         [call]="activeCallObject()"
         [disableSoundForCalls]="effectiveOutgoingCallDisableSoundForCalls()"
         [customSoundForCalls]="effectiveOutgoingCallCustomSoundForCalls()"
+        [subtitleView]="calleeRinging() ? ringingSubtitle : null"
         (callCanceled)="onOutgoingCallCanceled()">
       </cometchat-outgoing-call>
+      <ng-template #ringingSubtitle>
+        <div class="cometchat-outgoing-call__subtitle">{{ 'calls_ringing' | translate }}</div>
+      </ng-template>
     </div>
   }
 
   <!-- Ongoing Call Screen (after call accepted or group call initiated) -->
   @if (!hideOverlays && showOngoingCall()) {
-    <cometchat-ongoing-call
-      [sessionID]="ongoingCallSessionId()"
-      [callWorkflow]="ongoingCallWorkflow()"
-      [callSettingsBuilder]="effectiveCallSettingsBuilder"
-      [isAudioOnly]="ongoingCallIsAudioOnly()">
-    </cometchat-ongoing-call>
+    @if (preparedSession(); as session) {
+      <cometchat-prepared-call
+        [session]="session"
+        [call]="activeCallObject()"
+        [onError]="onError">
+      </cometchat-prepared-call>
+    } @else {
+      <cometchat-ongoing-call
+        [sessionID]="ongoingCallSessionId()"
+        [callWorkflow]="ongoingCallWorkflow()"
+        [callSettingsBuilder]="effectiveCallSettingsBuilder"
+        [isAudioOnly]="ongoingCallIsAudioOnly()">
+      </cometchat-ongoing-call>
+    }
   }
 }
 </cometchat-error-boundary>

@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Chiamata in uscita",
     "calls_cancelled_call": "Chiamata annullata",
     "calls_rejected_call": "Chiamata rifiutata",
+    "calls_ringing": "Squilla...",
     "calls_missed_call": "Chiamata persa",
     "calls_ended_call": "Chiamata terminata",
     "calls_answered_call": "Chiamata risposta",

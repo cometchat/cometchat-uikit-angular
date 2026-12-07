@@ -49,6 +49,7 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { ensureSdkReady, sdkCleanup, fetchTestUser, fetchTestGroup } from '../test-setup';
 import { CometChatCallEvents } from '../events/CometChatCallEvents';
 import { CallWorkflow } from '../Enums/Enums';
+import { COMETCHAT_GLOBAL_CONFIG } from './global-config.service';
 
 // ==================== Helpers ====================
 
@@ -272,11 +273,84 @@ describe('OngoingCallService', () => {
       expect(result.sessionType).toBe('VOICE');
     });
 
-    it('should return custom settings object when set', () => {
+    it('lays custom settings over the defaults, rather than using them in their place', () => {
       const customSettings = { sessionType: 'VOICE', layout: 'SIDEBAR', custom: true };
       service.setCallSettingsBuilder(customSettings);
+      service.setIsAudioOnly(true);
       const result = service.getCallSettings('sess-custom');
-      expect(result).toBe(customSettings);
+      expect(result).toMatchObject({
+        sessionType: 'VOICE',
+        layout: 'SIDEBAR',
+        custom: true,
+        hideRecordingButton: true,
+        startAudioMuted: false,
+      });
+      expect(customSettings).toEqual({ sessionType: 'VOICE', layout: 'SIDEBAR', custom: true });
+    });
+
+    it('joins a voice call as VOICE when the custom settings have no sessionType', () => {
+      service.setCallSettingsBuilder({ layout: 'SIDEBAR' });
+      service.setIsAudioOnly(true);
+      expect(service.getCallSettings('sess-voice').sessionType).toBe('VOICE');
+    });
+
+    it('lets the call\'s type win over the custom settings\' sessionType', () => {
+      service.setCallSettingsBuilder({ sessionType: 'VIDEO' });
+      service.setIsAudioOnly(true);
+      expect(service.getCallSettings('sess-voice').sessionType).toBe('VOICE');
+      service.setCallSettingsBuilder({ sessionType: 'VOICE' });
+      service.setIsAudioOnly(false);
+      expect(service.getCallSettings('sess-video').sessionType).toBe('VIDEO');
+    });
+
+    it('keeps the custom settings\' own sessionType when the call\'s type is not known', () => {
+      service.setCallSettingsBuilder({ sessionType: 'VOICE', layout: 'SIDEBAR' });
+      service.setIsAudioOnly(null);
+      expect(service.getCallSettings('sess-1')).toMatchObject({ sessionType: 'VOICE', layout: 'SIDEBAR' });
+      service.setCallSettingsBuilder({ layout: 'SIDEBAR' });
+      expect(service.getCallSettings('sess-1').sessionType).toBe('VIDEO');
+    });
+
+    it('adds no isPeerCall to a call that is not on the ringing flow', () => {
+      service.setCallSettingsBuilder({ layout: 'SIDEBAR' });
+      service.setIsAudioOnly(true);
+      expect(service.getCallSettings('sess-1')).not.toHaveProperty('isPeerCall');
+    });
+
+    describe('with the global config\'s callSettingsBuilder', () => {
+      const globalSettings = { layout: 'SIDEBAR', startAudioMuted: true };
+      let injected: any;
+
+      beforeEach(() => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+          providers: [{ provide: COMETCHAT_GLOBAL_CONFIG, useValue: { callSettingsBuilder: globalSettings } }],
+        });
+        injected = TestBed.inject(OngoingCallService);
+      });
+
+      afterEach(() => TestBed.resetTestingModule());
+
+      it('uses them, over the defaults and with the call\'s type, when the screen has none', () => {
+        injected.setCallSettingsBuilder(null);
+        injected.setIsAudioOnly(true);
+        expect(injected.getCallSettings('sess-1')).toMatchObject({
+          layout: 'SIDEBAR',
+          startAudioMuted: true,
+          sessionType: 'VOICE',
+          hideRecordingButton: true,
+        });
+      });
+
+      it('uses the screen\'s own settings instead, when it has them', () => {
+        injected.setCallSettingsBuilder({ layout: 'SPOTLIGHT' });
+        injected.setIsAudioOnly(false);
+        expect(injected.getCallSettings('sess-1')).toMatchObject({
+          layout: 'SPOTLIGHT',
+          startAudioMuted: false,
+          sessionType: 'VIDEO',
+        });
+      });
     });
 
     it('should not call addEventListener when getCallSettings is called', () => {

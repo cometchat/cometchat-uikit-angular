@@ -118,7 +118,6 @@
   "copied_to_clipboard": "Vágólapra másolva.",
   "copy_failed": "Nem sikerült a másolás.",
   "no_conversation_to_send_to": "Nincs kiválasztva beszélgetés a küldéshez.",
-  "call_initiated": "A hívás elindult.",
   "card_action_no_handler": "Nincs kezelő a következőhöz: „{id}”.",
   "group_member_count_one": "Tag",
   "group_member_count_other": "Tagok"

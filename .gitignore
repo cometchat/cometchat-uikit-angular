@@ -39,12 +39,15 @@ public-docs-v5
 # Playwright
 /test-results/
 /playwright-report/
+/playwright-report-offline/
 /blob-report/
 /playwright/.cache/
 e2e/.env
 coverage-e2e
 coverage-merged
 .env
+/.off-baseline/
+/e2e/offline-baseline/baselines/*.current.json
 # tsc -b --noEmit build info (type-check cache)
 /out-tsc
 *.tsbuildinfo

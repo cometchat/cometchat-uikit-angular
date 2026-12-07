@@ -5,6 +5,7 @@ import {
   ICardActionEvent,
   ChatStateService,
   CometChatLocalize,
+  CallButtonsService,
 } from '@cometchat/chat-uikit-angular';
 import type { CometChatCardAction } from '@cometchat/cards-angular';
 
@@ -36,6 +37,7 @@ export class CardActionService {
   private readonly appState = inject(AppStateService);
   private readonly chatState = inject(ChatStateService);
   private readonly toast = inject(ToastService);
+  private readonly callButtons = inject(CallButtonsService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** App-defined hooks invoked by `customCallback` actions, keyed by callbackId. */
@@ -203,14 +205,32 @@ export class CardActionService {
   }
 
   private async initiateCall(a: Action<'initiateCall'>): Promise<void> {
-    const receiverId = a.uid || a.guid || '';
-    if (!receiverId) return;
-    const receiverType = a.uid ? CometChat.RECEIVER_TYPE.USER : CometChat.RECEIVER_TYPE.GROUP;
-    const call = new CometChat.Call(receiverId, a.callType, receiverType);
-    // Initiate via the Calls flow; the app's existing call-event handling surfaces
-    // the ongoing-call UI. (Reference impl — wire to the app's call screen as needed.)
-    await CometChat.initiateCall(call);
-    this.toast.showInfo(CometChatLocalize.getLocalizedString('call_initiated'));
+    if (!a.uid && !a.guid) return;
+    const calls = this.callButtons;
+    // A call already ringing or in progress: the call buttons are off too.
+    if (calls.buttonsDisabled()) return;
+    try {
+      const target = a.uid ? await CometChat.getUser(a.uid) : await CometChat.getGroup(a.guid ?? '');
+      // Placed through the kit's call buttons service, like a call from the call buttons: a 1:1
+      // call rings through the Calls SDK, a group call starts a meeting, and the call host draws
+      // the screens. The service is shared with the call buttons on screen, so their user or group
+      // is put back once the call is placed.
+      const previousUser = calls.activeUser();
+      const previousGroup = calls.activeGroup();
+      if (target instanceof CometChat.User) calls.setActiveUser(target);
+      else calls.setActiveGroup(target);
+      try {
+        await (a.callType === CometChat.CALL_TYPE.AUDIO
+          ? calls.initiateAudioCall()
+          : calls.initiateVideoCall());
+      } finally {
+        calls.setActiveUser(previousUser);
+        calls.setActiveGroup(previousGroup);
+      }
+    } catch (err) {
+      this.toast.showError(CometChatLocalize.getLocalizedString('card_action_failed'));
+      console.error('[CardActionService] initiateCall failed', err);
+    }
   }
 
   // ── App-defined action ────────────────────────────────────────────────────

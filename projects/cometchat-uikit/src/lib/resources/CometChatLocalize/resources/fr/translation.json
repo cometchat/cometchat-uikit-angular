@@ -9,6 +9,7 @@
     "calls_outgoing_call": "Appel sortant",
     "calls_cancelled_call": "Appel annulé",
     "calls_rejected_call": "Appel rejeté",
+    "calls_ringing": "Ça sonne...",
     "calls_missed_call": "Appel manqué",
     "calls_ended_call": "Appel terminé",
     "calls_answered_call": "Appel répondu",

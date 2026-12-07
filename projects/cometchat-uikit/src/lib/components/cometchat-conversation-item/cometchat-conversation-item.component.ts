@@ -478,8 +478,11 @@ export class CometChatConversationItemComponent implements OnInit, OnDestroy {
       default: return actionType;
     }
   }
+
   private getCallMessageText(): string {
     const call = this.lastMessage as CometChat.Call; const callStatus = call.getStatus?.() || ''; const callType = call.getType?.() || ''; const isOutgoing = this.isLastMessageByMe;
+    const missed = callStatus === CometChatUIKitConstants.calls.unanswered || callStatus === CometChatUIKitConstants.calls.cancelled || callStatus === CometChatUIKitConstants.calls.busy;
+    if (missed && this.isMissedCall(call)) return CometChatLocalize.getLocalizedString('conversation_subtitle_missed_call');
     switch (callStatus) {
       case 'initiated': return isOutgoing ? CometChatLocalize.getLocalizedString('conversation_subtitle_outgoing_call') : CometChatLocalize.getLocalizedString('conversation_subtitle_incoming_call');
       case 'ongoing': return callType === 'audio' ? CometChatLocalize.getLocalizedString('conversation_subtitle_voice_call') : CometChatLocalize.getLocalizedString('conversation_subtitle_video_call');

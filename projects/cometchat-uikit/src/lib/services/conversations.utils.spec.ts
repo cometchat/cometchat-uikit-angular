@@ -21,6 +21,7 @@ import {
   findConversationIndex,
   isAMessage,
   getTypingIndicatorKey,
+  placeByLastActivity,
 } from './conversations.utils';
 
 import { CometChatLocalize } from '../resources/CometChatLocalize/cometchat-localize';
@@ -273,6 +274,37 @@ describe('orderPinnedFirst', () => {
   });
 });
 
+describe('placeByLastActivity', () => {
+  const chat = (uid: string, sentAt: number, pinned = false) =>
+    ({
+      getConversationWith: () => new CometChat.User(uid),
+      getLastMessage: () => ({ getSentAt: () => sentAt }),
+      isPinned: () => pinned,
+    }) as unknown as CometChat.Conversation;
+  const uids = (list: CometChat.Conversation[]) =>
+    list.map(c => (c.getConversationWith() as CometChat.User).getUid());
+
+  it("places a call's late outcome below a chat with a newer message", () => {
+    const list = [chat('newer', 900), chat('call', 100), chat('older', 50)];
+    expect(uids(placeByLastActivity(list, chat('call', 500)))).toEqual(['newer', 'call', 'older']);
+  });
+
+  it('ignores pinned chats when placing an unpinned one, and keeps a pinned one where it is', () => {
+    const list = [chat('pin', 10, true), chat('newer', 900), chat('call', 100)];
+    expect(uids(placeByLastActivity(list, chat('call', 500)))).toEqual(['pin', 'newer', 'call']);
+    expect(uids(placeByLastActivity(list, chat('pin', 999, true)))).toEqual(['pin', 'newer', 'call']);
+  });
+
+  it('keeps a pinned chat in its slot even when its last activity is older than the unpinned ones', () => {
+    // Placed by time, it would go below every unpinned chat, and so to the end of the pinned block.
+    const list = [chat('pin', 10, true), chat('newer', 900), chat('call', 100)];
+    expect(uids(placeByLastActivity(list, chat('pin', 1, true)))).toEqual(['pin', 'newer', 'call']);
+  });
+
+  it('adds a conversation that is not listed yet, by its time', () => {
+    expect(uids(placeByLastActivity([chat('a', 900), chat('b', 100)], chat('new', 500)))).toEqual(['a', 'new', 'b']);
+  });
+});
 
 /**
  * mergeSilentRefresh — the reconnect refresh against live socket updates

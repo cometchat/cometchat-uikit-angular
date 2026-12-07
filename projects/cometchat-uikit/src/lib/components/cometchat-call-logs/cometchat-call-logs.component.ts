@@ -30,13 +30,14 @@ import { CometChatListItemComponent } from '../base-elements/cometchat-list-item
 import { CometChatDateComponent } from '../base-elements/cometchat-date/cometchat-date.component';
 import { CometChatOutgoingCallComponent } from '../cometchat-outgoing-call/cometchat-outgoing-call.component';
 import { CometChatOngoingCallComponent } from '../cometchat-ongoing-call/cometchat-ongoing-call.component';
+import { CometChatPreparedCallComponent } from '../cometchat-prepared-call/cometchat-prepared-call.component';
 
 import { CallLogsService } from '../../services/call-logs.service';
+import { CallStoreService } from '../../services/call-store.service';
 import { TranslatePipe } from '../../resources/CometChatLocalize/translate.pipe';
 import { CalendarObject } from '../../resources/CometChatLocalize/localization.interfaces';
 import { CallWorkflow, States } from '../../Enums/Enums';
 import { CometChatUIKitConstants } from '../../constants';
-import { CometChatCallEvents } from '../../events/CometChatCallEvents';
 import { verifyCallUser, isSentByMe, isMissedCall } from '../../utils/CallLogUtils';
 import { ListNavigationService } from '../../services/list-navigation.service';
 import { GlobalConfig, COMETCHAT_GLOBAL_CONFIG } from '../../services/global-config.service';
@@ -59,6 +60,7 @@ import { CometChatLayoutDirectionDirective } from '../../utils/layout-direction.
     CometChatDateComponent,
     CometChatOutgoingCallComponent,
     CometChatOngoingCallComponent,
+    CometChatPreparedCallComponent,
     CometChatErrorBoundaryComponent,
     TranslatePipe,
   ],
@@ -74,6 +76,7 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
   readonly shimmerList = CometChatUIKitConstants.shimmerList;
 
   private callLogsService = inject(CallLogsService);
+  private callStore = inject(CallStoreService);
   private listNavigationService = inject(ListNavigationService);
   private templatesService = inject(CometChatTemplatesService);
   private cdr = inject(ChangeDetectorRef);
@@ -146,6 +149,21 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
   readonly showOngoingCall = this.callLogsService.showOngoingCall;
   readonly activeCallObject = this.callLogsService.activeCallObject;
   readonly sessionId = this.callLogsService.sessionId;
+  /**
+   * The screens of the call placed from here are drawn here unless an app-level
+   * `cometchat-call-host` draws them.
+   */
+  protected readonly drawsScreens = computed(() => !this.callStore.hasHost());
+  /** The callee's device rings: the outgoing screen says "Ringing...". */
+  protected readonly calleeRinging = computed(() => this.callStore.calleeRinging());
+  /** The session the Calls SDK prepared while the call rang, which the ongoing screen joins. */
+  protected readonly preparedSession = computed(() =>
+    this.callStore.flow() === 'ringing' ? this.callStore.session() : null
+  );
+  /** Whether the call placed from here is a voice call. */
+  protected readonly isAudioOnlyCall = computed(
+    () => this.activeCallObject()?.getType() === CometChatUIKitConstants.MessageTypes.audio
+  );
 
   loggedInUser: CometChat.User | null = null;
   isFetchingMore = signal(false);
@@ -216,7 +234,10 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
         this.callButtonClicked.emit(call);
       } else {
         const entity = this.getCallUser(call);
-        if (entity?.uid) this.callLogsService.initiateCall(call?.type, entity.uid);
+        if (entity?.uid) {
+          this.callLogsService.setCallSettings(this.callSettingsBuilder);
+          this.callLogsService.initiateCall(call?.type, entity.uid, this.toUser(entity));
+        }
       }
     } catch (err) { this.handleError(err); }
   }
@@ -238,6 +259,22 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
 
   onOutgoingCallCanceled(): void { this.callLogsService.cancelOutgoingCall(); }
 
+  /** The user a call log names, as the outgoing call screen shows them. */
+  private toUser(entity: {
+    uid: string;
+    name?: string;
+    avatar?: string;
+    getName?: () => string;
+    getAvatar?: () => string;
+  }): CometChat.User {
+    const user = new CometChat.User(entity.uid);
+    const name = entity.getName?.() ?? entity.name;
+    if (name) user.setName(name);
+    const avatar = entity.getAvatar?.() ?? entity.avatar;
+    if (avatar) user.setAvatar(avatar);
+    return user;
+  }
+
   handleLoadMore(): void {
     if (this.isFetchingMore()) return;
     this.isFetchingMore.set(true);
@@ -248,42 +285,13 @@ export class CometChatCallLogsComponent implements OnInit, OnDestroy {
 
   // ==================== Ongoing Call Builder ====================
 
+  /**
+   * The app's session settings for the call screen: this component's, else the global config's.
+   * The screen lays them over its defaults, with the call's type.
+   */
   getCallBuilder(): any {
-    const call = this.activeCallObject();
-    const audioOnlyCall = call?.getType() === CometChatUIKitConstants.MessageTypes.audio;
-
-    let callsBuilder: any;
-    if (this.callSettingsBuilder !== undefined) {
-      callsBuilder = this.callSettingsBuilder;
-    } else if (this.globalConfig?.callSettingsBuilder !== undefined) {
-      callsBuilder = this.globalConfig.callSettingsBuilder;
-    } else {
-      callsBuilder = new CometChatUIKitCalls.CallSettingsBuilder()
-        .enableDefaultLayout(true)
-        .setIsAudioOnlyCall(audioOnlyCall);
-    }
-
-    const currentSessionId = this.sessionId();
-    callsBuilder.setCallListener(
-      new CometChatUIKitCalls.OngoingCallListener({
-        onCallEnded: () => {
-          CometChatUIKitCalls.endSession();
-          CometChat.clearActiveCall();
-          CometChatCallEvents.ccCallEnded.next(null as any);
-        },
-        onCallEndButtonPressed: () => {
-          CometChat.endCall(currentSessionId!)
-            .then((endedCall: CometChat.Call) => {
-              CometChatUIKitCalls.endSession();
-              CometChatCallEvents.ccCallEnded.next(endedCall);
-            })
-            .catch((err: CometChat.CometChatException) => this.handleError(err));
-        },
-        onError: (error: unknown) => this.handleError(error),
-      })
-    );
-
-    return callsBuilder;
+    if (this.callSettingsBuilder !== undefined) return this.callSettingsBuilder;
+    return this.globalConfig?.callSettingsBuilder ?? null;
   }
 
   // ==================== Active Call Matching ====================
