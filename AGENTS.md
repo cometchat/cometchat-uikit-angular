@@ -22,7 +22,7 @@ small fixes are welcome as pull requests and larger changes should start with an
 - E2E (Playwright, needs your own CometChat app keys in a git-ignored `.env`, see `e2e/.env.example`):
   `npm run e2e`. Do not run it without keys.
 - Local gate: `npm run verify` (lockfile, versions, lint, typecheck, related unit tests, library build).
-  In a fresh clone pass the base explicitly: `npm run verify -- --base origin/v5`.
+  It compares against `origin/v5` (run `git fetch origin` first); `--base <ref>` or `VERIFY_BASE` overrides it.
 - What this repository's CI runs on a PR to `v5` (the workflow file in .github/workflows): `npx tsc -b --noEmit`,
   `npx ng build cometchat-uikit`, `npx ng build sample-app`, and `npx vitest run` in four shards.
   A PR must pass those.

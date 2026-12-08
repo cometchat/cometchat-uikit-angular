@@ -18,6 +18,12 @@ scripts/
 
 # Project files
 README.md
+# Agent and contributor instructions (AGENTS.md is read by Codex, Cursor and Copilot; CLAUDE.md
+# imports it for Claude Code; .gemini/settings.json points Gemini CLI at it)
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+.gemini/
 CHANGELOG.md
 LICENSE.md
 SECURITY.md

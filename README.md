@@ -126,7 +126,7 @@ Every CI run costs GitHub Actions minutes, so changes are proven on your machine
 | `npm run verify` | Before every push (the pre-push hook runs it for you) | Lockfile, versions, lint, type check, the unit tests related to what you changed, library build. About 1–2 min. |
 | `npm run verify:full` | Before marking a PR ready for review | The full unit suite with the coverage floors, the sample-app build and the smoke E2E. Needs the `E2E_*` keys in `.env`; `--no-e2e` skips the E2E part. |
 
-`npm install` installs the git hooks (pre-commit safety checks and the pre-push `verify`) unless you already have your own hooks; `npm run hooks:install` installs them by hand. Skip a hook once, in an emergency only, with `--no-verify`. Both commands compare against the branch yours came from; in a fresh clone pass `--base origin/v5` (or set `VERIFY_BASE`).
+`npm install` installs the git hooks (pre-commit safety checks and the pre-push `verify`) unless you already have your own hooks; `npm run hooks:install` installs them by hand. Skip a hook once, in an emergency only, with `--no-verify`. Both commands compare against the branch yours came from (`origin/v5` in a clone or fork of this repository); pass `--base <ref>` or set `VERIFY_BASE` to use another.
 
 ### Unit Tests (Vitest)
 

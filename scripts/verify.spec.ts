@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { closestBase, relatedInputs, touchesLibrary } from './verify.mjs';
 import { foreignHooks } from './install-hooks-auto.mjs';
 
@@ -80,7 +80,8 @@ describe('install-hooks-auto: foreignHooks', () => {
 describe('sample-app builds for E2E', () => {
   // The Playwright dev server (playwright.config.ts) and verify --full build with `-c e2e`, which
   // keeps the kit's default, offline OFF. The workflow's E2E jobs must test the same app.
-  it('use -c e2e in verify and in every pr-gate job that runs Playwright on the build', () => {
+  // pr-gate.yml is not part of the public repository, so the check runs only where the workflow exists.
+  it.skipIf(!existsSync('.github/workflows/pr-gate.yml'))('use -c e2e in verify and in every pr-gate job that runs Playwright on the build', () => {
     expect(readFileSync('scripts/verify.mjs', 'utf8')).toContain("['ng', 'build', 'sample-app', '-c', 'e2e']");
     const workflow = readFileSync('.github/workflows/pr-gate.yml', 'utf8');
     const e2eBuilds = workflow

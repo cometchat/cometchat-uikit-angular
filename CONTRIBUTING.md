@@ -13,7 +13,7 @@ Open a [GitHub issue](https://github.com/cometchat/cometchat-uikit-angular/issue
 - The kit and version (`@cometchat/chat-uikit-angular`), and the Chat SDK version
 - Browser and OS, Angular version, and Node version
 - Steps to reproduce, expected result and actual result
-- Console output or logs, and a minimal repro if you can
+- Console output or logs (with App IDs, Auth Keys, auth tokens and user data removed), and a minimal repro if you can
 
 Security problems must not go in a public issue. Follow [SECURITY.md](SECURITY.md).
 
@@ -30,7 +30,7 @@ Security problems must not go in a public issue. Follow [SECURITY.md](SECURITY.m
    npx ng build cometchat-uikit
    npm test
    ```
-   `npm run verify -- --base origin/v5` runs most of these in one go.
+   `npm run verify` runs most of these in one go against `origin/v5`; the pre-push hook runs it too.
 5. Commit with a clear Conventional Commits message, `type(scope): summary`, for example
    `fix(users): keep selection while searching`.
 6. Push the branch to your fork.

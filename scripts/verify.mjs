@@ -13,14 +13,15 @@
 //
 //   --base <ref>   compare against this ref (default: VERIFY_BASE, or the closest of
 //                  origin/dev-v5 and origin/master-v5; origin/ci-sandbox-v5 is also tried while
-//                  that pre-release branch exists, and on a tie the earlier one wins)
+//                  that pre-release branch exists, then origin/v5, the public repo's branch, so a
+//                  fork of the public repo needs no --base; on a tie the earlier one wins)
 //   --no-e2e       with --full, skip the sample-app build and smoke E2E
 //
 // Stops at the first failing step and prints a summary of what ran.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
-const BASE_CANDIDATES = ['origin/dev-v5', 'origin/master-v5', 'origin/ci-sandbox-v5'];
+const BASE_CANDIDATES = ['origin/dev-v5', 'origin/master-v5', 'origin/ci-sandbox-v5', 'origin/v5'];
 const LIB_DIR = 'projects/cometchat-uikit/';
 const ENV_FILE = 'projects/sample-app/src/environments/environment.ts';
 const E2E_KEYS = ['E2E_APP_ID', 'E2E_REGION', 'E2E_AUTH_KEY', 'E2E_API_KEY'];

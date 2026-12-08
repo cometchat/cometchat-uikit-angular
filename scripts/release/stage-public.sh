@@ -7,7 +7,7 @@
 # 2. Keep only what may go public (A5, as React): scripts/release/allowlist.txt lists it,
 #    scripts/release/internal.txt what stays here, and a tracked path in neither stops the
 #    release (scripts/release/public-paths.mjs). The PR gate runs the same check on every PR.
-# 3. Add the public repo's workflows from scripts/public-repo/.
+# 3. Add the public repo's workflows and pull request template from scripts/public-repo/.
 # 4. Sanitise and verify: environment.ts must hold placeholders only, and no .env file may be
 #    present. The secret scan and the validation build run as separate CI steps on <out-dir>.
 set -euo pipefail
@@ -24,6 +24,8 @@ node "$ROOT/scripts/release/public-paths.mjs" prune "$REF" "$OUT"
 # Public workflows: CI on the public repo, and the npm release (provenance needs a public repo).
 mkdir -p "$OUT/.github/workflows"
 cp "$ROOT"/scripts/public-repo/workflows/*.yml "$OUT/.github/workflows/"
+# The public pull request template (the rest of .github/ stays internal).
+cp "$ROOT/scripts/public-repo/PULL_REQUEST_TEMPLATE.md" "$OUT/.github/PULL_REQUEST_TEMPLATE.md"
 
 # environment.ts: every credential field must be its own key name (the placeholder form the
 # pre-commit hook enforces), never a real value.
