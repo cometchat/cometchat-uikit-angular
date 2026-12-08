@@ -15,7 +15,7 @@ The CometChat Angular UI Kit provides pre-built Angular components to quickly in
 
 - Node.js >= 20.19
 - npm >= 10
-- Angular >= 18 (up to Angular 21)
+- Angular >= 18 (up to Angular 22)
 - A [CometChat](https://app.cometchat.com/) account to get your app credentials: _`App ID`_, _`Region`_, and _`Auth Key`_
 
 ## Getting Started

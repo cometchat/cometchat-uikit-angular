@@ -14,7 +14,7 @@ The CometChat Angular UI Kit provides a pre-built user interface kit that develo
 
 - Node.js >= 20.19
 - npm >= 10
-- Angular >= 18 (up to Angular 21)
+- Angular >= 18 (up to Angular 22)
 - Sign up for a [CometChat](https://app.cometchat.com/) account to get your app credentials: _`App ID`_, _`Region`_, and _`Auth Key`_
 
 ## Repository Structure
@@ -46,7 +46,7 @@ This is a monorepo containing the UI Kit library, a sample application, a Storyb
    npm install
    ```
 
-4. Enter your CometChat _`App ID`_, _`Region`_, and _`Auth Key`_ in `projects/sample-app/src/main.ts`.
+4. Enter your CometChat _`App ID`_, _`Region`_, and _`Auth Key`_ in `projects/sample-app/src/environments/environment.ts` (`appId`, `region`, `authKey`). Do not commit real keys.
 
 5. Run the sample app:
    ```sh
@@ -103,6 +103,10 @@ npm install
 npm run dev
 ```
 
+## Contributing
+
+Bug reports and small fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to submit a change. [AGENTS.md](AGENTS.md) holds the instructions for AI coding agents working in this repository.
+
 ## Help and Support
 
 For issues running the project or integrating with our UI Kits, consult our [documentation](https://www.cometchat.com/docs/ui-kit/angular/integration) or create a [support ticket](https://help.cometchat.com/hc/en-us) or seek real-time support via the [CometChat Dashboard](https://app.cometchat.com/).
@@ -122,7 +126,7 @@ Every CI run costs GitHub Actions minutes, so changes are proven on your machine
 | `npm run verify` | Before every push (the pre-push hook runs it for you) | Lockfile, versions, lint, type check, the unit tests related to what you changed, library build. About 1–2 min. |
 | `npm run verify:full` | Before marking a PR ready for review | The full unit suite with the coverage floors, the sample-app build and the smoke E2E. Needs the `E2E_*` keys in `.env`; `--no-e2e` skips the E2E part. |
 
-`npm install` installs the git hooks (pre-commit safety checks and the pre-push `verify`) unless you already have your own hooks; `npm run hooks:install` installs them by hand. Skip a hook once, in an emergency only, with `--no-verify`. Both commands compare against the branch yours came from (the closest of `origin/dev-v5` and `origin/master-v5`); pass `--base <ref>` (or set `VERIFY_BASE`) to choose another.
+`npm install` installs the git hooks (pre-commit safety checks and the pre-push `verify`) unless you already have your own hooks; `npm run hooks:install` installs them by hand. Skip a hook once, in an emergency only, with `--no-verify`. Both commands compare against the branch yours came from; in a fresh clone pass `--base origin/v5` (or set `VERIFY_BASE`).
 
 ### Unit Tests (Vitest)
 
