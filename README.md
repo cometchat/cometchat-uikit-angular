@@ -105,7 +105,7 @@ npm run dev
 
 ## Contributing
 
-Bug reports and small fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to submit a change. [AGENTS.md](AGENTS.md) holds the instructions for AI coding agents working in this repository.
+Bug reports and small fixes are welcome. See [CONTRIBUTING.md](https://github.com/cometchat/cometchat-uikit-angular/blob/v5/CONTRIBUTING.md) for how to submit a change. [AGENTS.md](https://github.com/cometchat/cometchat-uikit-angular/blob/v5/AGENTS.md) holds the instructions for AI coding agents working in this repository.
 
 ## Help and Support
 
